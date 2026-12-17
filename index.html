@@ -797,6 +797,7 @@
   let calReturnView = "home";
   let calDate = new Date();
   let selectedDateStr = null;
+  let swipeStart = null;
 
   function timeToSeconds(t) {
     if (!t) return Infinity;
@@ -964,6 +965,56 @@
     renderDetail(testId, "detail-content");
   }
 
+  function navigateBack() {
+    const activeView = document.querySelector(".view.active");
+    if (!activeView) return;
+
+    if (activeView.id === "calendario") {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(calReturnView).classList.add("active");
+    } else if (activeView.id === "detail-carrera") {
+      showView("carrera");
+    } else if (["natacion", "carrera", "cuerda"].includes(activeView.id)) {
+      showView("home");
+    }
+  }
+
+  document.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1) {
+      swipeStart = null;
+      return;
+    }
+
+    const target = event.target;
+    if (target.closest("button, a, input, textarea, select, [contenteditable='true']")) {
+      swipeStart = null;
+      return;
+    }
+
+    const touch = event.touches[0];
+    swipeStart = { x: touch.clientX, y: touch.clientY };
+  }, { passive: true });
+
+  document.addEventListener("touchend", event => {
+    if (!swipeStart || event.changedTouches.length !== 1) {
+      swipeStart = null;
+      return;
+    }
+
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - swipeStart.x;
+    const deltaY = touch.clientY - swipeStart.y;
+    swipeStart = null;
+
+    if (deltaX >= 80 && deltaX > Math.abs(deltaY) * 1.5) {
+      if (!document.getElementById("modal").classList.contains("open")) navigateBack();
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchcancel", () => {
+    swipeStart = null;
+  }, { passive: true });
+
   function openModal(id, name) {
     currentTest = id;
     document.getElementById("modal-title").textContent = name;
@@ -1047,10 +1098,7 @@
       day: "2-digit", month: "2-digit", year: "numeric"
     });
 
-    document.getElementById("cal-back-btn").onclick = () => {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById(calReturnView).classList.add("active");
-    };
+    document.getElementById("cal-back-btn").onclick = navigateBack;
 
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     document.getElementById("calendario").classList.add("active");
