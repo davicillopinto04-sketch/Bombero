@@ -591,22 +591,21 @@
     color: var(--muted);
     font-size: 0.85rem;
   }
-  .home-bottom-row {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    margin-top: 18px;
+  #home header {
+    margin-bottom: 4px;
   }
-  .home-bottom-row > .icon-btn {
-    position: static;
-    align-self: flex-end;
+  .home-calendar-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0;
+  }
+  #home .home-grid {
+    margin-top: 0;
   }
   #footer-text {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-top: 0;
   }
   .account-menu {
     position: relative;
@@ -762,6 +761,13 @@
       <p>Mis marcas de preparación</p>
     </header>
 
+    <div class="home-calendar-row">
+      <button class="icon-btn" onclick="openCalendar({ mode: 'all' }, 'home')">
+        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span>Calendario</span>
+      </button>
+    </div>
+
     <div class="home-grid">
       <button class="square-btn" onclick="showView('natacion')">
         <span class="photo-box">
@@ -799,22 +805,16 @@
         </span>
       </button>
     </div>
-    <div class="home-bottom-row">
-      <button class="icon-btn" onclick="openCalendar({ mode: 'all' }, 'home')">
-        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
-        <span>Calendario</span>
-      </button>
-      <footer id="footer-text">
-        <span>Cada décima te acerca</span>
-        <details class="account-menu">
-          <summary aria-label="Opciones de cuenta" title="Opciones de cuenta"></summary>
-          <div class="account-menu-panel">
-            <span id="auth-user-label"></span>
-            <button id="google-signout" class="account-menu-signout" type="button" hidden>Cerrar sesión</button>
-          </div>
-        </details>
-      </footer>
-    </div>
+    <footer id="footer-text">
+      <span>Cada décima te acerca</span>
+      <details class="account-menu">
+        <summary aria-label="Opciones de cuenta" title="Opciones de cuenta"></summary>
+        <div class="account-menu-panel">
+          <span id="auth-user-label"></span>
+          <button id="google-signout" class="account-menu-signout" type="button" hidden>Cerrar sesión</button>
+        </div>
+      </details>
+    </footer>
   </div>
 
   <!-- NATACIÓN -->
