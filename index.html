@@ -818,13 +818,6 @@
     };
   }
 
-  function getBest(entries) {
-    if (!entries || entries.length === 0) return null;
-    return entries.reduce((best, e) =>
-      timeToSeconds(e.time) < timeToSeconds(best.time) ? e : best
-    );
-  }
-
   function buildScaleHtml(testId) {
     const test = tests[testId];
     const usesMin = test.min.includes(":");
@@ -867,9 +860,9 @@
   function renderDetail(testId, containerId) {
     const test = tests[testId];
     const entries = data[testId] || [];
-    const best = getBest(entries);
-    const bestTime = best ? best.time : "—";
-    const bestInfo = best ? getGradeInfo(testId, best.time) : { color: "#f8fafc", noteLabel: "" };
+    const latest = entries[entries.length - 1];
+    const latestTime = latest ? latest.time : "—";
+    const latestInfo = latest ? getGradeInfo(testId, latest.time) : { color: "#f8fafc", noteLabel: "" };
 
     const html = `
       <div class="card">
@@ -878,8 +871,8 @@
         </div>
 
         <div class="best-wrap">
-          <div class="best" style="color:${bestInfo.color}">${bestTime}</div>
-          ${best ? `<div class="best-note">Nota estimada: <strong style="color:${bestInfo.color}">${bestInfo.noteLabel}</strong></div>` : ""}
+          <div class="best" style="color:${latestInfo.color}">${latestTime}</div>
+          ${latest ? `<div class="best-note">Nota estimada: <strong style="color:${latestInfo.color}">${latestInfo.noteLabel}</strong></div>` : ""}
         </div>
 
         <div class="targets">
