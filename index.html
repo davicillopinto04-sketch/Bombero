@@ -291,6 +291,10 @@
     color: var(--text);
     line-height: 1.1;
   }
+  .gold-score {
+    color: #FFD700 !important;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.4), 0 0 18px rgba(255, 215, 0, 0.18);
+  }
   .best-note {
     font-size: 0.9rem;
     color: var(--muted);
@@ -825,7 +829,7 @@
       return { color: "#f87171", noteLabel: "< 5" };
     }
     if (val <= maxS) {
-      return { color: "#facc15", noteLabel: "10" };
+      return { color: "#FFD700", noteLabel: "10", isGold: true };
     }
     const ratio = (minS - val) / (minS - maxS);
     const note = (5 + ratio * 5).toFixed(1);
@@ -850,7 +854,7 @@
       const info = getGradeInfo(testId, tStr);
       items.push(`
         <div class="scale-item">
-          <span class="n" style="color:${info.color}">${n}</span>
+          <span class="n ${info.isGold ? "gold-score" : ""}" style="color:${info.color}">${n}</span>
           <span class="t">${tStr}</span>
         </div>
       `);
@@ -902,8 +906,8 @@
         </div>
 
         <div class="best-wrap">
-          <div class="best" style="color:${latestInfo.color}">${latestTime}</div>
-          ${latest ? `<div class="best-note">Nota estimada: <strong style="color:${latestInfo.color}">${latestInfo.noteLabel}</strong></div>` : ""}
+          <div class="best ${latestInfo.isGold ? "gold-score" : ""}" style="color:${latestInfo.color}">${latestTime}</div>
+          ${latest ? `<div class="best-note">Nota estimada: <strong class="${latestInfo.isGold ? "gold-score" : ""}" style="color:${latestInfo.color}">${latestInfo.noteLabel}</strong></div>` : ""}
         </div>
 
         <div class="targets">
@@ -925,8 +929,8 @@
                 return `
                   <div class="entry">
                     <div class="entry-left">
-                      <span class="entry-time" style="color:${g.color}">${e.time}</span>
-                      <span class="entry-note">${g.noteLabel}</span>
+                      <span class="entry-time ${g.isGold ? "gold-score" : ""}" style="color:${g.color}">${e.time}</span>
+                      <span class="entry-note ${g.isGold ? "gold-score" : ""}">${g.noteLabel}</span>
                     </div>
                     <div class="entry-right">
                       <span class="date">${e.date}</span>
@@ -1187,8 +1191,8 @@
           <div class="entry">
             <span>${tests[item.testId].name}</span>
             <div class="entry-left">
-              <span class="entry-time" style="color:${g.color}">${item.time}</span>
-              <span class="entry-note">${g.noteLabel}</span>
+              <span class="entry-time ${g.isGold ? "gold-score" : ""}" style="color:${g.color}">${item.time}</span>
+              <span class="entry-note ${g.isGold ? "gold-score" : ""}">${g.noteLabel}</span>
             </div>
           </div>
         `;
