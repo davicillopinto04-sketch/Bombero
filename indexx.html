@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bomberos Comunidad de Madrid - Marcas</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #273549;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --red: #dc2626;
+    --red-dark: #b91c1c;
+    --red-soft: #f87171;
+    --gold: #facc15;
+    --border: #334155;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Top bar */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    min-height: 36px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  header h1 {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-top: 4px;
+  }
+
+  /* Botón discreto de calendario */
+  .icon-btn {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover {
+    color: var(--text);
+    border-color: var(--red);
+  }
+  .icon-btn:active {
+    transform: scale(0.96);
+  }
+  .cal-img-icon {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    display: inline-block;
+    filter: invert(1) brightness(0.85);
+    opacity: 0.9;
+  }
+  .icon-btn:hover .cal-img-icon {
+    filter: invert(1) brightness(1);
+    opacity: 1;
+  }
+
+  /* Cuadrados grandes del Home */
+  .home-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    margin-top: 12px;
+  }
+  @media (max-width: 640px) {
+    .home-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .square-btn {
+      aspect-ratio: auto !important;
+      padding: 14px !important;
+      flex-direction: row !important;
+      justify-content: flex-start !important;
+      text-align: left !important;
+      gap: 16px;
+    }
+    .square-btn .photo-box {
+      width: 84px !important;
+      height: 84px !important;
+      flex-shrink: 0;
+    }
+    .square-btn .photo-overlay {
+      display: none !important;
+    }
+    .square-btn .card-labels-mobile {
+      display: block !important;
+    }
+    .square-btn .card-labels-desktop {
+      display: none !important;
+    }
+  }
+
+  .square-btn {
+    background: var(--card);
+    border: 2px solid var(--border);
+    color: var(--text);
+    border-radius: 20px;
+    aspect-ratio: 1 / 1;
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    text-align: left;
+    overflow: hidden;
+    position: relative;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  }
+  .square-btn:hover {
+    background: var(--card-hover);
+    border-color: var(--red);
+  }
+  .square-btn:active {
+    transform: scale(0.97);
+    border-color: var(--red);
+  }
+
+  .square-btn .photo-box {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0b1120;
+  }
+  .square-btn .photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease;
+  }
+  .square-btn:hover .photo-box img {
+    transform: scale(1.04);
+  }
+  /* Recorte fino para quitar el marco negro exterior de la foto de cuerda */
+  .square-btn .photo-box img.rope-photo {
+    transform: scale(1.1);
+    object-position: center 25%;
+  }
+  .square-btn:hover .photo-box img.rope-photo {
+    transform: scale(1.14);
+  }
+  .square-btn .photo-box img.run-photo {
+    object-position: center 20%;
+  }
+
+  .photo-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(15, 23, 42, 0.92) 0%,
+      rgba(15, 23, 42, 0.35) 48%,
+      rgba(15, 23, 42, 0.05) 100%
+    );
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 16px;
+  }
+  .card-labels-mobile {
+    display: none;
+  }
+  .square-btn .title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+  }
+  .square-btn .subtitle {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    margin-top: 3px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Botones intermedios (Carrera) */
+  .big-btn {
+    display: block;
+    width: 100%;
+    background: var(--card);
+    border: 2px solid var(--border);
+    color: var(--text);
+    padding: 20px;
+    border-radius: 16px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-align: left;
+    margin-bottom: 14px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    position: relative;
+  }
+  .big-btn:hover {
+    background: var(--card-hover);
+    border-color: var(--red);
+  }
+  .big-btn:active {
+    transform: scale(0.98);
+    border-color: var(--red);
+  }
+  .big-btn::after {
+    content: "→";
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--red);
+    font-size: 1.4rem;
+  }
+
+  /* Botón volver */
+  .back {
+    background: none;
+    border: none;
+    color: var(--red);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Tarjeta de prueba */
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .card h2 {
+    font-size: 1.35rem;
+  }
+  .best-wrap {
+    margin: 12px 0 14px;
+  }
+  .best {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .best-note {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Referencias 5 y 10 en blanco limpio */
+  .targets {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .target-pill {
+    background: #334155;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+  .target-pill strong {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Botón añadir */
+  .btn-add {
+    width: 100%;
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-add:active { background: var(--red-dark); }
+
+  /* Tabla de equivalencias compacta */
+  .scale-box {
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .scale-toggle {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 4px 0;
+  }
+  .scale-toggle:hover { color: var(--text); }
+  .scale-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .scale-item {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 6px;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+  .scale-item .n {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .scale-item .t {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  /* Historial */
+  .history {
+    margin-top: 18px;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+  .history h3 {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 1rem;
+  }
+  .entry:last-child { border-bottom: none; }
+  .entry-left {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .entry-time {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .entry-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .entry-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .date { color: var(--muted); font-size: 0.88rem; }
+  .del-btn {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 6px;
+  }
+  .del-btn:hover { color: var(--red-soft); }
+  .empty { color: var(--muted); font-style: italic; padding: 8px 0; font-size: 0.92rem; }
+
+  /* Calendario */
+  .cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .cal-header h2 {
+    font-size: 1.15rem;
+    text-transform: capitalize;
+  }
+  .cal-nav {
+    background: #334155;
+    border: none;
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .cal-nav:active { background: var(--red); }
+  .cal-weekdays, .cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+  .cal-weekdays div {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+    padding-bottom: 6px;
+  }
+  .cal-day {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+    position: relative;
+  }
+  .cal-day.empty-day {
+    background: transparent;
+    cursor: default;
+  }
+  .cal-day.today {
+    border-color: var(--red);
+  }
+  .cal-day.selected {
+    background: #334155;
+    border-color: var(--text);
+  }
+  .cal-dots {
+    display: flex;
+    gap: 3px;
+    margin-top: 3px;
+    height: 5px;
+  }
+  .cal-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+  .cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .cal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cal-detail {
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+  .cal-detail h3 {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal.open { display: flex; }
+  .modal-content {
+    background: var(--card);
+    padding: 24px;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 360px;
+    border: 1px solid var(--border);
+  }
+  .modal-content h3 {
+    margin-bottom: 14px;
+    font-size: 1.2rem;
+  }
+  input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: white;
+    font-size: 1.2rem;
+    margin-bottom: 18px;
+  }
+  .modal-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  .modal-buttons button {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .save { background: var(--red); color: white; }
+  .cancel { background: #475569; color: white; }
+
+  footer {
+    text-align: center;
+    margin-top: 32px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+  <!-- HOME -->
+  <div id="home" class="view active">
+    <div class="top-bar" style="justify-content: flex-end;">
+      <button class="icon-btn" onclick="openCalendar({ mode: 'all' }, 'home')">
+        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span>Calendario</span>
+      </button>
+    </div>
+
+    <header>
+      <h1>Bomberos Comunidad de Madrid</h1>
+      <p>Mis marcas de preparación</p>
+    </header>
+
+    <div class="home-grid">
+      <button class="square-btn" onclick="showView('natacion')">
+        <span class="photo-box">
+          <img id="img-swim" src="GettyImages-633595672.webp" alt="Natación">
+          <span class="photo-overlay card-labels-desktop">
+            <span class="title">Natación</span>
+            <span class="subtitle">100 metros libre</span>
+          </span>
+        </span>
+        <span class="card-labels-mobile">
+          <span class="title">Natación</span>
+          <span class="subtitle">100 metros libre</span>
+        </span>
+      </button>
+
+      <button class="square-btn" onclick="showView('carrera')">
+        <span class="photo-box">
+          <img id="img-run" class="run-photo" src="b9dfa6a1474b4eb193313fe75f06429a.jpg" alt="Carrera">
+          <span class="photo-overlay card-labels-desktop">
+            <span class="title">Carrera</span>
+            <span class="subtitle">60 m · 300 m · 2.000 m</span>
+          </span>
+        </span>
+        <span class="card-labels-mobile">
+          <span class="title">Carrera</span>
+          <span class="subtitle">60 m · 300 m · 2.000 m</span>
+        </span>
+      </button>
+
+      <button class="square-btn" onclick="showView('cuerda')">
+        <span class="photo-box">
+          <img id="img-rope" class="rope-photo" src="Gemini_Generated_Image_52dd21a4127bf56b.jpg" alt="Cuerda">
+          <span class="photo-overlay card-labels-desktop">
+            <span class="title">Cuerda</span>
+            <span class="subtitle">6 metros a brazo</span>
+          </span>
+        </span>
+        <span class="card-labels-mobile">
+          <span class="title">Cuerda</span>
+          <span class="subtitle">6 metros a brazo</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- NATACIÓN -->
+  <div id="natacion" class="view">
+    <div class="top-bar">
+      <button class="back" onclick="showView('home')">← Volver</button>
+      <button class="icon-btn" onclick="openCalendar({ mode: 'single', testId: 'natacion' }, 'natacion')">
+        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span>Calendario</span>
+      </button>
+    </div>
+    <div id="detail-natacion"></div>
+  </div>
+
+  <!-- CARRERA (menú intermedio) -->
+  <div id="carrera" class="view">
+    <div class="top-bar">
+      <button class="back" onclick="showView('home')">← Volver</button>
+      <button class="icon-btn" onclick="openCalendar({ mode: 'running' }, 'carrera')">
+        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span>Calendario</span>
+      </button>
+    </div>
+    <header>
+      <h1>Carrera</h1>
+      <p>Elige la distancia</p>
+    </header>
+    <button class="big-btn" onclick="showDetail('m60')">Carrera 60 m</button>
+    <button class="big-btn" onclick="showDetail('m300')">Carrera 300 m</button>
+    <button class="big-btn" onclick="showDetail('m2000')">Carrera 2.000 m</button>
+  </div>
+
+  <!-- Detalle de cada carrera -->
+  <div id="detail-carrera" class="view">
+    <div class="top-bar">
+      <button class="back" onclick="showView('carrera')">← Volver a Carrera</button>
+      <button class="icon-btn" id="btn-cal-carrera">
+        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span>Calendario</span>
+      </button>
+    </div>
+    <div id="detail-content"></div>
+  </div>
+
+  <!-- CUERDA -->
+  <div id="cuerda" class="view">
+    <div class="top-bar">
+      <button class="back" onclick="showView('home')">← Volver</button>
+      <button class="icon-btn" onclick="openCalendar({ mode: 'single', testId: 'cuerda' }, 'cuerda')">
+        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span>Calendario</span>
+      </button>
+    </div>
+    <div id="detail-cuerda"></div>
+  </div>
+
+  <!-- CALENDARIO (global, conjunto de carrera o individual) -->
+  <div id="calendario" class="view">
+    <div class="top-bar">
+      <button class="back" id="cal-back-btn">← Volver</button>
+    </div>
+    <div class="card">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+        <h2 id="cal-title"></h2>
+        <button class="cal-nav" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
+      </div>
+      <div class="cal-days" id="cal-days"></div>
+      <div class="cal-legend" id="cal-legend"></div>
+      <div class="cal-detail" id="cal-detail">
+        <h3>Toca un día para ver las marcas</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal añadir marca -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h3 id="modal-title">Nueva marca</h3>
+      <input type="text" id="time-input" placeholder="Ej: 1:32.50 o 8.40" inputmode="decimal">
+      <div class="modal-buttons">
+        <button class="cancel" onclick="closeModal()">Cancelar</button>
+        <button class="save" onclick="saveMark()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer id="footer-text">Cada décima te acerca</footer>
+
+<script>
+  // Icono de calendario incrustado
+  function makeCalendarIconUrl() {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    ctx.strokeStyle = "#000000";
+    ctx.fillStyle = "#000000";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 9;
+    ctx.strokeRect(20, 28, 88, 80);
+    ctx.beginPath();
+    ctx.moveTo(20, 50);
+    ctx.lineTo(108, 50);
+    ctx.moveTo(42, 16);
+    ctx.lineTo(42, 36);
+    ctx.moveTo(86, 16);
+    ctx.lineTo(86, 36);
+    ctx.stroke();
+    ctx.fillRect(38, 66, 12, 11);
+    ctx.fillRect(58, 66, 12, 11);
+    ctx.fillRect(78, 66, 12, 11);
+    ctx.fillRect(38, 85, 12, 11);
+    ctx.fillRect(58, 85, 12, 11);
+    return c.toDataURL("image/png");
+  }
+
+  document.querySelectorAll('img[data-icon="cal"]').forEach(img => {
+    img.src = makeCalendarIconUrl();
+  });
+
+  const tests = {
+    natacion: { id: "natacion", name: "Natación 100 m", min: "1:40.00", max: "1:05.00", group: "swim", color: "#38bdf8" },
+    cuerda:   { id: "cuerda",   name: "Cuerda 6 m",     min: "14.65",   max: "6.50",    group: "rope", color: "#fde047" },
+    m60:      { id: "m60",      name: "Carrera 60 m",   min: "10.00",   max: "7.50",    group: "run",  color: "#fb7185" },
+    m300:     { id: "m300",     name: "Carrera 300 m",  min: "50.00",   max: "38.00",   group: "run",  color: "#fb923c" },
+    m2000:    { id: "m2000",    name: "Carrera 2.000 m",min: "7:40.00", max: "6:20.00", group: "run",  color: "#a78bfa" }
+  };
+
+  let data = JSON.parse(localStorage.getItem("bomberosMarcas") || "{}");
+  let currentTest = null;
+
+  // Estado del calendario
+  let calConfig = { mode: "all", testId: null };
+  let calReturnView = "home";
+  let calDate = new Date();
+  let selectedDateStr = null;
+
+  function timeToSeconds(t) {
+    if (!t) return Infinity;
+    t = t.toString().trim().replace(",", ".");
+    if (t.includes(":")) {
+      const parts = t.split(":");
+      return parseFloat(parts[0]) * 60 + parseFloat(parts[1] || 0);
+    }
+    return parseFloat(t);
+  }
+
+  function secondsToFormat(sec, usesMinutes) {
+    if (usesMinutes) {
+      const m = Math.floor(sec / 60);
+      const s = (sec - m * 60).toFixed(2).padStart(5, "0");
+      return `${m}:${s}`;
+    }
+    return sec.toFixed(2);
+  }
+
+  // Nota y color progresivo según rendimiento
+  function getGradeInfo(testId, timeStr) {
+    const test = tests[testId];
+    const val = timeToSeconds(timeStr);
+    const minS = timeToSeconds(test.min); // Nota 5
+    const maxS = timeToSeconds(test.max); // Nota 10
+
+    if (!isFinite(val)) return { color: "#f8fafc", noteLabel: "" };
+
+    if (val > minS) {
+      return { color: "#f87171", noteLabel: "< 5" };
+    }
+    if (val <= maxS) {
+      return { color: "#facc15", noteLabel: "10" };
+    }
+    const ratio = (minS - val) / (minS - maxS);
+    const note = (5 + ratio * 5).toFixed(1);
+    const lightness = Math.round(38 + ratio * 30);
+    const sat = Math.round(70 + ratio * 15);
+    return {
+      color: `hsl(142, ${sat}%, ${lightness}%)`,
+      noteLabel: `~${note}`
+    };
+  }
+
+  function getBest(entries) {
+    if (!entries || entries.length === 0) return null;
+    return entries.reduce((best, e) =>
+      timeToSeconds(e.time) < timeToSeconds(best.time) ? e : best
+    );
+  }
+
+  function buildScaleHtml(testId) {
+    const test = tests[testId];
+    const usesMin = test.min.includes(":");
+    const minS = timeToSeconds(test.min);
+    const maxS = timeToSeconds(test.max);
+    const items = [];
+    for (let n = 5; n <= 10; n++) {
+      const ratio = (n - 5) / 5;
+      const sec = minS - ratio * (minS - maxS);
+      const tStr = secondsToFormat(sec, usesMin);
+      const info = getGradeInfo(testId, tStr);
+      items.push(`
+        <div class="scale-item">
+          <span class="n" style="color:${info.color}">${n}</span>
+          <span class="t">${tStr}</span>
+        </div>
+      `);
+    }
+    return `
+      <div class="scale-box">
+        <button class="scale-toggle" onclick="toggleScale(this)">
+          <span>Tabla de equivalencias (5 – 10)</span>
+          <span class="arrow">▾</span>
+        </button>
+        <div class="scale-grid" style="display:none;">
+          ${items.join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleScale(btn) {
+    const grid = btn.nextElementSibling;
+    const arrow = btn.querySelector(".arrow");
+    const open = grid.style.display === "grid";
+    grid.style.display = open ? "none" : "grid";
+    arrow.textContent = open ? "▾" : "▴";
+  }
+
+  function renderDetail(testId, containerId) {
+    const test = tests[testId];
+    const entries = data[testId] || [];
+    const best = getBest(entries);
+    const bestTime = best ? best.time : "—";
+    const bestInfo = best ? getGradeInfo(testId, best.time) : { color: "#f8fafc", noteLabel: "" };
+
+    const html = `
+      <div class="card">
+        <div class="card-header">
+          <h2>${test.name}</h2>
+        </div>
+
+        <div class="best-wrap">
+          <div class="best" style="color:${bestInfo.color}">${bestTime}</div>
+          ${best ? `<div class="best-note">Nota estimada: <strong style="color:${bestInfo.color}">${bestInfo.noteLabel}</strong></div>` : ""}
+        </div>
+
+        <div class="targets">
+          <span class="target-pill"><strong>5</strong> = ${test.min}</span>
+          <span class="target-pill"><strong>10</strong> = ${test.max}</span>
+        </div>
+
+        <button class="btn-add" onclick="openModal('${testId}', '${test.name}')">+ Añadir marca</button>
+
+        ${buildScaleHtml(testId)}
+
+        <div class="history">
+          <h3>Historial reciente</h3>
+          ${entries.length === 0
+            ? '<div class="empty">Todavía no hay marcas</div>'
+            : entries.slice().reverse().slice(0, 8).map((e, revIdx) => {
+                const realIdx = entries.length - 1 - revIdx;
+                const g = getGradeInfo(testId, e.time);
+                return `
+                  <div class="entry">
+                    <div class="entry-left">
+                      <span class="entry-time" style="color:${g.color}">${e.time}</span>
+                      <span class="entry-note">${g.noteLabel}</span>
+                    </div>
+                    <div class="entry-right">
+                      <span class="date">${e.date}</span>
+                      <button class="del-btn" title="Borrar" onclick="deleteMark('${testId}', ${realIdx}, '${containerId}')">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")
+          }
+        </div>
+      </div>
+    `;
+    document.getElementById(containerId).innerHTML = html;
+  }
+
+  function showView(viewId) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(viewId).classList.add("active");
+
+    if (viewId === "natacion") renderDetail("natacion", "detail-natacion");
+    if (viewId === "cuerda")   renderDetail("cuerda", "detail-cuerda");
+  }
+
+  function showDetail(testId) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById("detail-carrera").classList.add("active");
+    const calBtn = document.getElementById("btn-cal-carrera");
+    calBtn.onclick = () => openCalendar({ mode: "single", testId }, "detail-carrera");
+    renderDetail(testId, "detail-content");
+  }
+
+  function openModal(id, name) {
+    currentTest = id;
+    document.getElementById("modal-title").textContent = name;
+    document.getElementById("time-input").value = "";
+    document.getElementById("modal").classList.add("open");
+    setTimeout(() => document.getElementById("time-input").focus(), 100);
+  }
+
+  function closeModal() {
+    document.getElementById("modal").classList.remove("open");
+    currentTest = null;
+  }
+
+  function saveMark() {
+    const time = document.getElementById("time-input").value.trim();
+    if (!time) return alert("Escribe una marca");
+
+    const today = new Date();
+    const date = today.toLocaleDateString("es-ES", {
+      day: "2-digit", month: "2-digit", year: "numeric"
+    });
+
+    if (!data[currentTest]) data[currentTest] = [];
+    data[currentTest].push({ time, date });
+
+    localStorage.setItem("bomberosMarcas", JSON.stringify(data));
+    const t = currentTest;
+    closeModal();
+
+    if (t === "natacion") renderDetail("natacion", "detail-natacion");
+    else if (t === "cuerda") renderDetail("cuerda", "detail-cuerda");
+    else renderDetail(t, "detail-content");
+  }
+
+  function deleteMark(testId, index, containerId) {
+    if (!confirm("¿Borrar esta marca?")) return;
+    data[testId].splice(index, 1);
+    localStorage.setItem("bomberosMarcas", JSON.stringify(data));
+    renderDetail(testId, containerId);
+  }
+
+  // Calendario
+  function openCalendar(config, returnView) {
+    calConfig = config;
+    calReturnView = returnView;
+    calDate = new Date();
+    selectedDateStr = calDate.toLocaleDateString("es-ES", {
+      day: "2-digit", month: "2-digit", year: "numeric"
+    });
+
+    document.getElementById("cal-back-btn").onclick = () => {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(calReturnView).classList.add("active");
+    };
+
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById("calendario").classList.add("active");
+    renderCalendar();
+  }
+
+  function changeMonth(delta) {
+    calDate.setMonth(calDate.getMonth() + delta);
+    renderCalendar();
+  }
+
+  function getActiveTestIds() {
+    if (calConfig.mode === "single") return [calConfig.testId];
+    if (calConfig.mode === "running") return ["m60", "m300", "m2000"];
+    return Object.keys(tests);
+  }
+
+  function getEntriesByDate() {
+    const map = {};
+    getActiveTestIds().forEach(id => {
+      (data[id] || []).forEach(e => {
+        if (!map[e.date]) map[e.date] = [];
+        map[e.date].push({ testId: id, time: e.time, date: e.date });
+      });
+    });
+    return map;
+  }
+
+  function getDayDots(dayEntries) {
+    if (!dayEntries || dayEntries.length === 0) return [];
+
+    if (calConfig.mode === "all") {
+      const groupsPresent = [];
+      if (dayEntries.some(e => tests[e.testId].group === "swim")) groupsPresent.push("#38bdf8");
+      if (dayEntries.some(e => tests[e.testId].group === "run"))  groupsPresent.push("#fb7185");
+      if (dayEntries.some(e => tests[e.testId].group === "rope")) groupsPresent.push("#fde047");
+      return groupsPresent;
+    }
+
+    if (calConfig.mode === "running") {
+      const distColors = [];
+      ["m60", "m300", "m2000"].forEach(id => {
+        if (dayEntries.some(e => e.testId === id)) distColors.push(tests[id].color);
+      });
+      return distColors;
+    }
+
+    return dayEntries.slice(0, 3).map(e => getGradeInfo(e.testId, e.time).color);
+  }
+
+  function renderLegend() {
+    const legend = document.getElementById("cal-legend");
+    if (calConfig.mode === "all") {
+      legend.innerHTML = `
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#fb7185"></span>Carrera</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#fde047"></span>Cuerda</span>
+      `;
+    } else if (calConfig.mode === "running") {
+      legend.innerHTML = `
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#fb7185"></span>60 m</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#fb923c"></span>300 m</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#a78bfa"></span>2.000 m</span>
+      `;
+    } else {
+      legend.innerHTML = "";
+    }
+  }
+
+  function renderCalendar() {
+    const year = calDate.getFullYear();
+    const month = calDate.getMonth();
+    const monthName = calDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+
+    let suffix = "";
+    if (calConfig.mode === "single") suffix = ` · ${tests[calConfig.testId].name}`;
+    else if (calConfig.mode === "running") suffix = " · Carrera";
+
+    document.getElementById("cal-title").textContent = monthName + suffix;
+
+    const firstDay = new Date(year, month, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const byDate = getEntriesByDate();
+    const todayStr = new Date().toLocaleDateString("es-ES", {
+      day: "2-digit", month: "2-digit", year: "numeric"
+    });
+
+    let html = "";
+    for (let i = 0; i < startOffset; i++) {
+      html += `<div class="cal-day empty-day"></div>`;
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dd = String(d).padStart(2, "0");
+      const mm = String(month + 1).padStart(2, "0");
+      const dateStr = `${dd}/${mm}/${year}`;
+      const dayEntries = byDate[dateStr] || [];
+
+      const classes = ["cal-day"];
+      if (dateStr === todayStr) classes.push("today");
+      if (dateStr === selectedDateStr) classes.push("selected");
+
+      const dots = getDayDots(dayEntries)
+        .map(color => `<span class="cal-dot" style="background:${color}"></span>`)
+        .join("");
+
+      html += `
+        <div class="${classes.join(" ")}" onclick="selectCalendarDay('${dateStr}')">
+          <span>${d}</span>
+          <div class="cal-dots">${dots}</div>
+        </div>
+      `;
+    }
+
+    document.getElementById("cal-days").innerHTML = html;
+    renderLegend();
+    renderCalendarDetail(selectedDateStr, byDate);
+  }
+
+  function selectCalendarDay(dateStr) {
+    selectedDateStr = dateStr;
+    renderCalendar();
+  }
+
+  function renderCalendarDetail(dateStr, byDate) {
+    const box = document.getElementById("cal-detail");
+    const items = byDate[dateStr] || [];
+    if (items.length === 0) {
+      box.innerHTML = `<h3>${dateStr}</h3><div class="empty">Sin marcas registradas este día</div>`;
+      return;
+    }
+    box.innerHTML = `
+      <h3>${dateStr}</h3>
+      ${items.map(item => {
+        const g = getGradeInfo(item.testId, item.time);
+        return `
+          <div class="entry">
+            <span>${tests[item.testId].name}</span>
+            <div class="entry-left">
+              <span class="entry-time" style="color:${g.color}">${item.time}</span>
+              <span class="entry-note">${g.noteLabel}</span>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    `;
+  }
+
+  document.getElementById("modal").addEventListener("click", function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+</body>
+</html>
