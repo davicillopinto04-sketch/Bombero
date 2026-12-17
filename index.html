@@ -592,16 +592,15 @@
     font-size: 0.85rem;
   }
   .home-bottom-row {
-    position: relative;
     display: flex;
-    min-height: 52px;
-    justify-content: center;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
     margin-top: 18px;
   }
   .home-bottom-row > .icon-btn {
-    position: absolute;
-    top: 0;
-    right: 0;
+    position: static;
+    align-self: flex-end;
   }
   #footer-text {
     display: flex;
@@ -677,18 +676,6 @@
   .account-menu-signout:hover {
     border-color: var(--red);
     color: var(--text);
-  }
-  @media (max-width: 640px) {
-    .home-bottom-row {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 12px;
-    }
-    .home-bottom-row > .icon-btn {
-      position: static;
-      align-self: flex-end;
-    }
-    #footer-text { order: 1; }
   }
   #home header h1 {
     font-family: "Avenir Next", Avenir, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -812,6 +799,10 @@
       </button>
     </div>
     <div class="home-bottom-row">
+      <button class="icon-btn" onclick="openCalendar({ mode: 'all' }, 'home')">
+        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span>Calendario</span>
+      </button>
       <footer id="footer-text">
         <span>Cada décima te acerca</span>
         <details class="account-menu">
@@ -822,10 +813,6 @@
           </div>
         </details>
       </footer>
-      <button class="icon-btn" onclick="openCalendar({ mode: 'all' }, 'home')">
-        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
-        <span>Calendario</span>
-      </button>
     </div>
   </div>
 
