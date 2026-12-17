@@ -1368,16 +1368,17 @@
   const signOutButton = document.getElementById("google-signout");
   const gateSignOutButton = document.getElementById("google-signout-gate");
   const authUserLabel = document.getElementById("auth-user-label");
+  let loginErrorMessage = "";
 
   signInButton.addEventListener("click", async () => {
+    loginErrorMessage = "";
     signInButton.disabled = true;
     authMessage.textContent = "Conectando con Google…";
     try {
-      const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent);
-      if (isAppleMobile) await auth.signInWithRedirect(googleProvider);
-      else await auth.signInWithPopup(googleProvider);
+      await auth.signInWithPopup(googleProvider);
     } catch (error) {
-      authMessage.textContent = `No se pudo iniciar sesión: ${error.message}`;
+      loginErrorMessage = `No se pudo iniciar sesión: ${error.message}`;
+      authMessage.textContent = loginErrorMessage;
       signInButton.disabled = false;
     }
   });
@@ -1397,11 +1398,6 @@
     }
   });
 
-  auth.getRedirectResult().catch(error => {
-    authMessage.textContent = `No se pudo completar el acceso con Google: ${error.message}`;
-    signInButton.disabled = false;
-  });
-
   auth.onAuthStateChanged(async user => {
     if (unsubscribeMarks) {
       unsubscribeMarks();
@@ -1418,7 +1414,8 @@
       authGate.hidden = false;
       signInButton.hidden = false;
       signInButton.disabled = false;
-      authMessage.textContent = "Inicia sesión con una cuenta de Google autorizada para consultar y guardar las marcas compartidas.";
+      authMessage.textContent = loginErrorMessage
+        || "Inicia sesión con una cuenta de Google autorizada para consultar y guardar las marcas compartidas.";
       return;
     }
 
