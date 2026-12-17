@@ -1094,11 +1094,6 @@
           ${latest ? `<div class="best-note">Nota estimada: <strong class="${latestInfo.isPerfect ? "perfect-score" : ""}" style="color:${latestInfo.color}">${latestInfo.noteLabel}</strong></div>` : ""}
         </div>
 
-        <div class="targets">
-          <span class="target-pill"><strong>5</strong> = ${test.min}</span>
-          <span class="target-pill"><strong>10</strong> = ${test.max}</span>
-        </div>
-
         <button class="btn-add" onclick="openModal('${testId}', '${test.name}')">+ Añadir marca</button>
 
         ${buildScaleHtml(testId)}
