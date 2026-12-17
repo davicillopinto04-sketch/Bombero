@@ -603,13 +603,73 @@
   #home header p {
     margin-top: 8px;
   }
+  #auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--bg);
+  }
+  #auth-gate[hidden] { display: none; }
+  .auth-panel {
+    width: 100%;
+    max-width: 420px;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--card);
+    text-align: center;
+  }
+  .auth-panel h2 { margin-bottom: 12px; }
+  .auth-panel p { color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+  #google-signin {
+    width: 100%;
+    padding: 13px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--red);
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .account-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  #auth-user-label {
+    max-width: 180px;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 </style>
 </head>
 <body>
 
+  <div id="auth-gate">
+    <div class="auth-panel">
+      <h2>Marcas sincronizadas</h2>
+      <p id="auth-message">Inicia sesión con una cuenta de Google autorizada para consultar y guardar las marcas compartidas.</p>
+      <button id="google-signin" type="button">Continuar con Google</button>
+      <button id="google-signout-gate" class="icon-btn" type="button" hidden>Cambiar cuenta</button>
+    </div>
+  </div>
+
   <!-- HOME -->
   <div id="home" class="view active">
     <div class="top-bar" style="justify-content: flex-end;">
+      <div class="account-controls">
+        <span id="auth-user-label"></span>
+        <button id="google-signout" class="icon-btn" type="button" hidden>Cerrar sesión</button>
+      </div>
       <button class="icon-btn" onclick="openCalendar({ mode: 'all' }, 'home')">
         <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
         <span>Calendario</span>
@@ -749,6 +809,9 @@
     </div>
   </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
   // Icono de calendario incrustado
   function makeCalendarIconUrl() {
@@ -789,8 +852,23 @@
     m2000:    { id: "m2000",    name: "Carrera 2.000 m",min: "7:40.00", max: "6:20.00", group: "run",  color: "#a78bfa" }
   };
 
-  let data = JSON.parse(localStorage.getItem("bomberosMarcas") || "{}");
+  const firebaseConfig = {
+    apiKey: "AIzaSyCIzgGI4h5a20e-aZKWUTGfMZE2xY85pwY",
+    authDomain: "marcas-d9706.firebaseapp.com",
+    projectId: "marcas-d9706",
+    storageBucket: "marcas-d9706.firebasestorage.app",
+    messagingSenderId: "878304607293",
+    appId: "1:878304607293:web:b5d2c93fda48730b46fe54"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  const googleProvider = new firebase.auth.GoogleAuthProvider();
+  let data = {};
+  let currentUser = null;
+  let unsubscribeMarks = null;
   let currentTest = null;
+  let currentDetailTest = null;
 
   // Estado del calendario
   let calConfig = { mode: "all", testId: null };
@@ -889,8 +967,26 @@
     return new Date(Number(year), Number(month) - 1, Number(day)).getTime();
   }
 
+  function createdAtTimestamp(createdAt) {
+    if (createdAt && typeof createdAt.toMillis === "function") return createdAt.toMillis();
+    return 0;
+  }
+
   function sortEntriesByDate(entries) {
-    return entries.slice().sort((a, b) => dateToTimestamp(b.date) - dateToTimestamp(a.date));
+    return entries.slice().sort((a, b) =>
+      dateToTimestamp(b.date) - dateToTimestamp(a.date)
+      || createdAtTimestamp(b.createdAt) - createdAtTimestamp(a.createdAt)
+    );
+  }
+
+  function renderActiveView() {
+    const activeView = document.querySelector(".view.active");
+    if (!activeView) return;
+    if (activeView.id === "natacion") renderDetail("natacion", "detail-natacion");
+    else if (activeView.id === "cuerda") renderDetail("cuerda", "detail-cuerda");
+    else if (activeView.id === "detail-carrera" && currentDetailTest) {
+      renderDetail(currentDetailTest, "detail-content");
+    } else if (activeView.id === "calendario") renderCalendar();
   }
 
   function renderDetail(testId, containerId) {
@@ -936,8 +1032,8 @@
                     </div>
                     <div class="entry-right">
                       <span class="date">${e.date}</span>
-                      <button class="edit-btn" title="Editar fecha" onclick="editMarkDate('${testId}', ${realIdx}, '${containerId}')">✎</button>
-                      <button class="del-btn" title="Borrar" onclick="deleteMark('${testId}', ${realIdx}, '${containerId}')">✕</button>
+                      <button class="edit-btn" title="Editar fecha" onclick="editMarkDate('${testId}', ${realIdx})">✎</button>
+                      <button class="del-btn" title="Borrar" onclick="deleteMark('${testId}', ${realIdx})">✕</button>
                     </div>
                   </div>
                 `;
@@ -960,6 +1056,7 @@
   function showDetail(testId) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     document.getElementById("detail-carrera").classList.add("active");
+    currentDetailTest = testId;
     const calBtn = document.getElementById("btn-cal-carrera");
     calBtn.onclick = () => openCalendar({ mode: "single", testId }, "detail-carrera");
     renderDetail(testId, "detail-content");
@@ -1032,41 +1129,46 @@
     currentTest = null;
   }
 
-  function saveMark() {
+  async function saveMark() {
     const time = document.getElementById("time-input").value.trim().replace(",", ".");
     if (!time) return alert("Escribe una marca");
     if (!/^\d+(?::\d{1,2}(?:\.\d{1,3})?|\.\d{1,3})?$/.test(time)) {
       return alert("Usa un formato como 1:32.50 o 8.40");
     }
+    if (!currentUser || !currentTest) return alert("Inicia sesión para guardar marcas");
 
     const today = new Date();
     const date = today.toLocaleDateString("es-ES", {
       day: "2-digit", month: "2-digit", year: "numeric"
     });
 
-    if (!data[currentTest]) data[currentTest] = [];
-    data[currentTest].push({ time, date });
-    data[currentTest] = sortEntriesByDate(data[currentTest]);
-
-    localStorage.setItem("bomberosMarcas", JSON.stringify(data));
-    const t = currentTest;
-    closeModal();
-
-    if (t === "natacion") renderDetail("natacion", "detail-natacion");
-    else if (t === "cuerda") renderDetail("cuerda", "detail-cuerda");
-    else renderDetail(t, "detail-content");
+    try {
+      await db.collection("marks").add({
+        testId: currentTest,
+        time,
+        date,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      closeModal();
+    } catch (error) {
+      alert(`No se pudo guardar la marca: ${error.message}`);
+    }
   }
 
-  function deleteMark(testId, index, containerId) {
+  async function deleteMark(testId, index) {
     if (!confirm("¿Borrar esta marca?")) return;
-    data[testId].splice(index, 1);
-    localStorage.setItem("bomberosMarcas", JSON.stringify(data));
-    renderDetail(testId, containerId);
+    const entry = data[testId] && data[testId][index];
+    if (!entry || !entry.id) return;
+    try {
+      await db.collection("marks").doc(entry.id).delete();
+    } catch (error) {
+      alert(`No se pudo borrar la marca: ${error.message}`);
+    }
   }
 
-  function editMarkDate(testId, index, containerId) {
+  async function editMarkDate(testId, index) {
     const entry = data[testId] && data[testId][index];
-    if (!entry) return;
+    if (!entry || !entry.id) return;
 
     const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(entry.date);
     const newDate = prompt("Nueva fecha (DD/MM/AAAA)", match ? entry.date : "");
@@ -1083,10 +1185,11 @@
       || date.getDate() !== Number(day)
     ) return alert("La fecha no es válida");
 
-    entry.date = `${day}/${month}/${year}`;
-    data[testId] = sortEntriesByDate(data[testId]);
-    localStorage.setItem("bomberosMarcas", JSON.stringify(data));
-    renderDetail(testId, containerId);
+    try {
+      await db.collection("marks").doc(entry.id).update({ date: `${day}/${month}/${year}` });
+    } catch (error) {
+      alert(`No se pudo cambiar la fecha: ${error.message}`);
+    }
   }
 
   // Calendario
@@ -1251,6 +1354,104 @@
 
   document.getElementById("modal").addEventListener("click", function(e) {
     if (e.target === this) closeModal();
+  });
+
+  const authGate = document.getElementById("auth-gate");
+  const authMessage = document.getElementById("auth-message");
+  const signInButton = document.getElementById("google-signin");
+  const signOutButton = document.getElementById("google-signout");
+  const gateSignOutButton = document.getElementById("google-signout-gate");
+  const authUserLabel = document.getElementById("auth-user-label");
+
+  signInButton.addEventListener("click", async () => {
+    signInButton.disabled = true;
+    authMessage.textContent = "Conectando con Google…";
+    try {
+      const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent);
+      if (isAppleMobile) await auth.signInWithRedirect(googleProvider);
+      else await auth.signInWithPopup(googleProvider);
+    } catch (error) {
+      authMessage.textContent = `No se pudo iniciar sesión: ${error.message}`;
+      signInButton.disabled = false;
+    }
+  });
+
+  signOutButton.addEventListener("click", async () => {
+    try {
+      await auth.signOut();
+    } catch (error) {
+      alert(`No se pudo cerrar sesión: ${error.message}`);
+    }
+  });
+  gateSignOutButton.addEventListener("click", async () => {
+    try {
+      await auth.signOut();
+    } catch (error) {
+      authMessage.textContent = `No se pudo cerrar sesión: ${error.message}`;
+    }
+  });
+
+  auth.getRedirectResult().catch(error => {
+    authMessage.textContent = `No se pudo completar el acceso con Google: ${error.message}`;
+    signInButton.disabled = false;
+  });
+
+  auth.onAuthStateChanged(async user => {
+    if (unsubscribeMarks) {
+      unsubscribeMarks();
+      unsubscribeMarks = null;
+    }
+
+    currentUser = null;
+    authUserLabel.textContent = "";
+    signOutButton.hidden = true;
+    gateSignOutButton.hidden = true;
+
+    if (!user) {
+      data = {};
+      authGate.hidden = false;
+      signInButton.hidden = false;
+      signInButton.disabled = false;
+      authMessage.textContent = "Inicia sesión con una cuenta de Google autorizada para consultar y guardar las marcas compartidas.";
+      return;
+    }
+
+    const email = (user.email || "").toLowerCase();
+    currentUser = user;
+    authGate.hidden = false;
+    signInButton.hidden = true;
+    authMessage.textContent = "Cargando tus marcas compartidas…";
+    authUserLabel.textContent = email;
+    signOutButton.hidden = false;
+
+    unsubscribeMarks = db.collection("marks").onSnapshot(snapshot => {
+      const nextData = Object.fromEntries(Object.keys(tests).map(testId => [testId, []]));
+      snapshot.forEach(markDoc => {
+        const mark = markDoc.data();
+        if (
+          tests[mark.testId]
+          && typeof mark.time === "string"
+          && typeof mark.date === "string"
+        ) {
+          nextData[mark.testId].push({ id: markDoc.id, ...mark });
+        }
+      });
+      Object.keys(nextData).forEach(testId => {
+        nextData[testId] = sortEntriesByDate(nextData[testId]);
+      });
+      data = nextData;
+      authGate.hidden = true;
+      gateSignOutButton.hidden = true;
+      renderActiveView();
+    }, error => {
+      console.error("No se pudieron sincronizar las marcas:", error);
+      authGate.hidden = false;
+      signInButton.hidden = true;
+      gateSignOutButton.hidden = false;
+      authMessage.textContent = error.code === "permission-denied"
+        ? "Esta cuenta no está autorizada o las reglas de Firestore aún no están configuradas. Revisa las cuentas permitidas e inténtalo de nuevo."
+        : "No se pudieron cargar las marcas. Comprueba la conexión y vuelve a intentarlo.";
+    });
   });
 </script>
 </body>
