@@ -596,12 +596,34 @@
   }
   .home-calendar-row {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
     margin-bottom: 12px;
   }
   #home .home-grid {
     margin-top: 0;
   }
+  .track-list {
+    display: grid;
+    width: 100%;
+    gap: 8px;
+  }
+  .track-list[hidden] { display: none; }
+  .track-placeholder {
+    margin-bottom: 0;
+    padding: 14px 16px;
+    border-width: 1px;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: default;
+  }
+  .track-placeholder:disabled {
+    background: var(--card);
+    color: var(--text);
+    opacity: 1;
+  }
+  .track-placeholder::after { content: none; }
   #footer-text {
     display: flex;
     flex-direction: column;
@@ -766,6 +788,21 @@
         <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
         <span>Calendario</span>
       </button>
+      <button class="icon-btn" type="button" aria-expanded="false" aria-controls="track-list" onclick="toggleTracks(this)">
+        <span>Pistas</span>
+      </button>
+      <div id="track-list" class="track-list" hidden>
+        <button class="big-btn track-placeholder" type="button" disabled>Pista 1</button>
+        <button class="big-btn track-placeholder" type="button" disabled>Pista 2</button>
+        <button class="big-btn track-placeholder" type="button" disabled>Pista 3</button>
+        <button class="big-btn track-placeholder" type="button" disabled>Pista 4</button>
+        <button class="big-btn track-placeholder" type="button" disabled>Pista 5</button>
+        <button class="big-btn track-placeholder" type="button" disabled>Pista 6</button>
+        <button class="big-btn track-placeholder" type="button" disabled>Pista 7</button>
+        <button class="big-btn track-placeholder" type="button" disabled>Pista 8</button>
+        <button class="big-btn track-placeholder" type="button" disabled>Pista 9</button>
+        <button class="big-btn track-placeholder" type="button" disabled>Pista 10</button>
+      </div>
     </div>
 
     <div class="home-grid">
@@ -1056,6 +1093,13 @@
     const open = grid.style.display === "grid";
     grid.style.display = open ? "none" : "grid";
     arrow.textContent = open ? "▾" : "▴";
+  }
+
+  function toggleTracks(button) {
+    const trackList = document.getElementById(button.getAttribute("aria-controls"));
+    const expanded = button.getAttribute("aria-expanded") === "true";
+    button.setAttribute("aria-expanded", String(!expanded));
+    trackList.hidden = expanded;
   }
 
   function dateToTimestamp(dateStr) {
