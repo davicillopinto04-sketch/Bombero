@@ -424,6 +424,16 @@
     border-radius: 6px;
   }
   .del-btn:hover { color: var(--red-soft); }
+  .edit-btn {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 6px;
+  }
+  .edit-btn:hover { color: var(--text); }
   .empty { color: var(--muted); font-style: italic; padding: 8px 0; font-size: 0.92rem; }
 
   /* Calendario */
@@ -857,10 +867,22 @@
     arrow.textContent = open ? "▾" : "▴";
   }
 
+  function dateToTimestamp(dateStr) {
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dateStr || "");
+    if (!match) return 0;
+    const [, day, month, year] = match;
+    return new Date(Number(year), Number(month) - 1, Number(day)).getTime();
+  }
+
+  function sortEntriesByDate(entries) {
+    return entries.slice().sort((a, b) => dateToTimestamp(b.date) - dateToTimestamp(a.date));
+  }
+
   function renderDetail(testId, containerId) {
     const test = tests[testId];
-    const entries = data[testId] || [];
-    const latest = entries[entries.length - 1];
+    const entries = sortEntriesByDate(data[testId] || []);
+    data[testId] = entries;
+    const latest = entries[0];
     const latestTime = latest ? latest.time : "—";
     const latestInfo = latest ? getGradeInfo(testId, latest.time) : { color: "#f8fafc", noteLabel: "" };
 
@@ -888,8 +910,8 @@
           <h3>Historial reciente</h3>
           ${entries.length === 0
             ? '<div class="empty">Todavía no hay marcas</div>'
-            : entries.slice().reverse().slice(0, 8).map((e, revIdx) => {
-                const realIdx = entries.length - 1 - revIdx;
+            : entries.slice(0, 8).map((e) => {
+                const realIdx = entries.indexOf(e);
                 const g = getGradeInfo(testId, e.time);
                 return `
                   <div class="entry">
@@ -899,6 +921,7 @@
                     </div>
                     <div class="entry-right">
                       <span class="date">${e.date}</span>
+                      <button class="edit-btn" title="Editar fecha" onclick="editMarkDate('${testId}', ${realIdx}, '${containerId}')">✎</button>
                       <button class="del-btn" title="Borrar" onclick="deleteMark('${testId}', ${realIdx}, '${containerId}')">✕</button>
                     </div>
                   </div>
@@ -958,6 +981,7 @@
 
     if (!data[currentTest]) data[currentTest] = [];
     data[currentTest].push({ time, date });
+    data[currentTest] = sortEntriesByDate(data[currentTest]);
 
     localStorage.setItem("bomberosMarcas", JSON.stringify(data));
     const t = currentTest;
@@ -971,6 +995,31 @@
   function deleteMark(testId, index, containerId) {
     if (!confirm("¿Borrar esta marca?")) return;
     data[testId].splice(index, 1);
+    localStorage.setItem("bomberosMarcas", JSON.stringify(data));
+    renderDetail(testId, containerId);
+  }
+
+  function editMarkDate(testId, index, containerId) {
+    const entry = data[testId] && data[testId][index];
+    if (!entry) return;
+
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(entry.date);
+    const newDate = prompt("Nueva fecha (DD/MM/AAAA)", match ? entry.date : "");
+    if (newDate === null) return;
+
+    const newMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(newDate.trim());
+    if (!newMatch) return alert("Introduce la fecha como DD/MM/AAAA");
+
+    const [, day, month, year] = newMatch;
+    const date = new Date(Number(year), Number(month) - 1, Number(day));
+    if (
+      date.getFullYear() !== Number(year)
+      || date.getMonth() !== Number(month) - 1
+      || date.getDate() !== Number(day)
+    ) return alert("La fecha no es válida");
+
+    entry.date = `${day}/${month}/${year}`;
+    data[testId] = sortEntriesByDate(data[testId]);
     localStorage.setItem("bomberosMarcas", JSON.stringify(data));
     renderDetail(testId, containerId);
   }
