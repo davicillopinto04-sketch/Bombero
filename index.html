@@ -720,7 +720,7 @@
   <div class="modal" id="modal">
     <div class="modal-content">
       <h3 id="modal-title">Nueva marca</h3>
-      <input type="text" id="time-input" placeholder="Ej: 1:32.50 o 8.40" inputmode="decimal">
+      <input type="text" id="time-input" placeholder="Ej: 1:32.50 o 8.40" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" pattern="[0-9:,\.]+">
       <div class="modal-buttons">
         <button class="cancel" onclick="closeModal()">Cancelar</button>
         <button class="save" onclick="saveMark()">Guardar</button>
@@ -945,14 +945,21 @@
     setTimeout(() => document.getElementById("time-input").focus(), 100);
   }
 
+  document.getElementById("time-input").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") saveMark();
+  });
+
   function closeModal() {
     document.getElementById("modal").classList.remove("open");
     currentTest = null;
   }
 
   function saveMark() {
-    const time = document.getElementById("time-input").value.trim();
+    const time = document.getElementById("time-input").value.trim().replace(",", ".");
     if (!time) return alert("Escribe una marca");
+    if (!/^\d+(?::\d{1,2}(?:\.\d{1,3})?|\.\d{1,3})?$/.test(time)) {
+      return alert("Usa un formato como 1:32.50 o 8.40");
+    }
 
     const today = new Date();
     const date = today.toLocaleDateString("es-ES", {
