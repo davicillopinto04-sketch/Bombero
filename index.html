@@ -614,8 +614,9 @@
   }
   #loading-screen[hidden] { display: none; }
   #loading-screen img {
-    width: clamp(110px, 28vw, 260px);
-    height: auto;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   #auth-gate {
     position: fixed;
@@ -680,12 +681,12 @@
 <body>
 
   <div id="loading-screen" role="status" aria-label="Cargando marcas">
-    <img src="DC369461-D210-447F-8CA5-9839AE3BB6B5.jpeg" alt="Logo Bomberos Comunidad de Madrid">
+    <img src="imagen0.png" alt="Logo Bomberos Comunidad de Madrid">
   </div>
 
   <div id="auth-gate" hidden>
     <div class="auth-panel">
-      <img class="auth-logo" src="DC369461-D210-447F-8CA5-9839AE3BB6B5.jpeg" alt="Logo Bomberos Comunidad de Madrid">
+      <img class="auth-logo" src="imagen0.png" alt="Logo Bomberos Comunidad de Madrid">
       <h2>Marcas sincronizadas</h2>
       <p id="auth-message">Inicia sesión con una cuenta de Google autorizada para consultar y guardar las marcas compartidas.</p>
       <button id="google-signin" type="button">Continuar con Google</button>
