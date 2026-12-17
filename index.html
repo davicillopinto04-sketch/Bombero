@@ -75,6 +75,7 @@
     gap: 7px;
     transition: all 0.15s;
   }
+  .icon-btn[hidden] { display: none; }
   .icon-btn:hover {
     color: var(--text);
     border-color: var(--red);
@@ -649,6 +650,11 @@
     font-size: 0.8rem;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    #auth-user-label { max-width: 90px; }
+    .account-controls { gap: 4px; }
+    #google-signout { padding: 7px 8px; font-size: 0.75rem; }
   }
 </style>
 </head>
