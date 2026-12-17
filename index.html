@@ -603,6 +603,20 @@
   #home header p {
     margin-top: 8px;
   }
+  #loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+  }
+  #loading-screen[hidden] { display: none; }
+  #loading-screen img {
+    width: clamp(110px, 28vw, 260px);
+    height: auto;
+  }
   #auth-gate {
     position: fixed;
     inset: 0;
@@ -622,6 +636,12 @@
     border-radius: 18px;
     background: var(--card);
     text-align: center;
+  }
+  .auth-logo {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 20px;
+    object-fit: cover;
   }
   .auth-panel h2 { margin-bottom: 12px; }
   .auth-panel p { color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
@@ -659,8 +679,13 @@
 </head>
 <body>
 
-  <div id="auth-gate">
+  <div id="loading-screen" role="status" aria-label="Cargando marcas">
+    <img src="DC369461-D210-447F-8CA5-9839AE3BB6B5.jpeg" alt="Logo Bomberos Comunidad de Madrid">
+  </div>
+
+  <div id="auth-gate" hidden>
     <div class="auth-panel">
+      <img class="auth-logo" src="DC369461-D210-447F-8CA5-9839AE3BB6B5.jpeg" alt="Logo Bomberos Comunidad de Madrid">
       <h2>Marcas sincronizadas</h2>
       <p id="auth-message">Inicia sesión con una cuenta de Google autorizada para consultar y guardar las marcas compartidas.</p>
       <button id="google-signin" type="button">Continuar con Google</button>
@@ -1364,6 +1389,7 @@
   });
 
   const authGate = document.getElementById("auth-gate");
+  const loadingScreen = document.getElementById("loading-screen");
   const authMessage = document.getElementById("auth-message");
   const signInButton = document.getElementById("google-signin");
   const signOutButton = document.getElementById("google-signout");
@@ -1375,12 +1401,16 @@
     loginErrorMessage = "";
     signInButton.disabled = true;
     authMessage.textContent = "Conectando con Google…";
+    authGate.hidden = true;
+    loadingScreen.hidden = false;
     try {
       await auth.signInWithPopup(googleProvider);
     } catch (error) {
       loginErrorMessage = `No se pudo iniciar sesión: ${error.message}`;
       authMessage.textContent = loginErrorMessage;
       signInButton.disabled = false;
+      loadingScreen.hidden = true;
+      authGate.hidden = false;
     }
   });
 
@@ -1412,6 +1442,7 @@
 
     if (!user) {
       data = {};
+      loadingScreen.hidden = true;
       authGate.hidden = false;
       signInButton.hidden = false;
       signInButton.disabled = false;
@@ -1422,7 +1453,8 @@
 
     const email = (user.email || "").toLowerCase();
     currentUser = user;
-    authGate.hidden = false;
+    loadingScreen.hidden = false;
+    authGate.hidden = true;
     signInButton.hidden = true;
     authMessage.textContent = "Cargando tus marcas compartidas…";
     authUserLabel.textContent = email;
@@ -1444,11 +1476,13 @@
         nextData[testId] = sortEntriesByDate(nextData[testId]);
       });
       data = nextData;
+      loadingScreen.hidden = true;
       authGate.hidden = true;
       gateSignOutButton.hidden = true;
       renderActiveView();
     }, error => {
       console.error("No se pudieron sincronizar las marcas:", error);
+      loadingScreen.hidden = true;
       authGate.hidden = false;
       signInButton.hidden = true;
       gateSignOutButton.hidden = false;
