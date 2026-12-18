@@ -483,6 +483,9 @@
     font-weight: 600;
     padding-bottom: 6px;
   }
+  .cal-weekdays div:nth-child(n+6) {
+    color: #cbd5e1;
+  }
   .cal-day {
     background: rgba(15, 23, 42, 0.5);
     border: 1px solid transparent;
@@ -500,6 +503,9 @@
   .cal-day.empty-day {
     background: transparent;
     cursor: default;
+  }
+  .cal-day.weekend {
+    background: rgba(148, 163, 184, 0.12);
   }
   .cal-day.today {
     border-color: var(--red);
@@ -1478,6 +1484,7 @@
       const dayEntries = byDate[dateStr] || [];
 
       const classes = ["cal-day"];
+      if ((startOffset + d - 1) % 7 >= 5) classes.push("weekend");
       if (dateStr === todayStr) classes.push("today");
       if (dateStr === selectedDateStr) classes.push("selected");
 
