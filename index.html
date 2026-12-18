@@ -464,7 +464,6 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
     padding: 2px;
     border: 0;
     background: transparent;
@@ -475,13 +474,6 @@
   .cal-title-button span {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-  .cal-title-button svg {
-    flex: none;
-    color: var(--muted);
-  }
-  .cal-title-button[aria-expanded="true"] svg {
-    transform: rotate(180deg);
   }
   .cal-nav {
     background: #334155;
@@ -1019,7 +1011,6 @@
         <h2>
           <button class="cal-title-button" id="cal-year-toggle" type="button" aria-controls="cal-year-months" aria-expanded="false" onclick="toggleCalendarYear()">
             <span id="cal-title"></span>
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
           </button>
         </h2>
         <button class="cal-nav" id="cal-next" aria-label="Mes siguiente" onclick="changeMonth(1)">›</button>
