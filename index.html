@@ -17,6 +17,11 @@
     --red-soft: #f87171;
     --gold: #facc15;
     --border: #334155;
+    --running-dot-texture:
+      radial-gradient(circle at 30% 25%, #dc795f 0 12%, transparent 22%),
+      radial-gradient(circle at 72% 60%, #5f201c 0 14%, transparent 24%),
+      radial-gradient(circle at 30% 80%, #b95440 0 12%, transparent 22%),
+      #96372e;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1086,7 +1091,7 @@
     m2000:    { id: "m2000",    name: "Carrera 2.000 m",min: "7:40.00", max: "6:20.00", group: "run",  color: "#a78bfa" }
   };
 
-  const generalRunningColor = "#f05a64";
+  const generalRunningColor = "var(--running-dot-texture)";
   const generalRopeColor = "#ffff00";
   const runningCalendarColors = {
     m60: "#ffd6d6",
