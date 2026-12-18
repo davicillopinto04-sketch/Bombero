@@ -460,8 +460,28 @@
   .cal-header h2 {
     font-size: 1.15rem;
   }
-  .cal-header h2::first-letter {
-    text-transform: uppercase;
+  .cal-title-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .cal-title-button span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .cal-title-button svg {
+    flex: none;
+    color: var(--muted);
+  }
+  .cal-title-button[aria-expanded="true"] svg {
+    transform: rotate(180deg);
   }
   .cal-nav {
     background: #334155;
@@ -506,6 +526,7 @@
       text-align: center;
       overflow-wrap: anywhere;
     }
+    .cal-title-button { width: 100%; }
     .cal-nav { flex: 0 0 34px; }
   }
   .cal-weekdays, .cal-days {
@@ -991,12 +1012,16 @@
   <div id="calendario" class="view">
     <div class="top-bar">
       <button class="back" id="cal-back-btn">← Volver</button>
-      <button class="icon-btn" id="cal-year-toggle" type="button" aria-controls="cal-year-months" aria-expanded="false" onclick="toggleCalendarYear()">Ver año</button>
     </div>
     <div class="card">
       <div class="cal-header">
         <button class="cal-nav" id="cal-prev" aria-label="Mes anterior" onclick="changeMonth(-1)">‹</button>
-        <h2 id="cal-title"></h2>
+        <h2>
+          <button class="cal-title-button" id="cal-year-toggle" type="button" aria-controls="cal-year-months" aria-expanded="false" onclick="toggleCalendarYear()">
+            <span id="cal-title"></span>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
+          </button>
+        </h2>
         <button class="cal-nav" id="cal-next" aria-label="Mes siguiente" onclick="changeMonth(1)">›</button>
       </div>
       <div class="cal-year-grid" id="cal-year-months" hidden></div>
@@ -1521,15 +1546,17 @@
   function renderCalendar() {
     const year = calDate.getFullYear();
     const month = calDate.getMonth();
-    const monthName = calDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+    const formattedMonth = calDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+    const monthName = formattedMonth.charAt(0).toLocaleUpperCase("es-ES") + formattedMonth.slice(1);
 
     let suffix = "";
     if (calConfig.mode === "single") suffix = ` · ${tests[calConfig.testId].name}`;
     else if (calConfig.mode === "running") suffix = " · Carrera";
 
-    document.getElementById("cal-title").textContent = (calYearView ? calYear : monthName) + suffix;
+    const title = (calYearView ? calYear : monthName) + suffix;
+    document.getElementById("cal-title").textContent = title;
     const toggle = document.getElementById("cal-year-toggle");
-    toggle.textContent = calYearView ? "Volver al mes" : "Ver año";
+    toggle.setAttribute("aria-label", `${title}. ${calYearView ? "Volver al mes" : "Ver meses del año"}`);
     toggle.setAttribute("aria-expanded", String(calYearView));
     document.getElementById("cal-prev").setAttribute("aria-label", calYearView ? "Año anterior" : "Mes anterior");
     document.getElementById("cal-next").setAttribute("aria-label", calYearView ? "Año siguiente" : "Mes siguiente");
