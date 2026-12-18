@@ -1021,6 +1021,12 @@
     m2000:    { id: "m2000",    name: "Carrera 2.000 m",min: "7:40.00", max: "6:20.00", group: "run",  color: "#a78bfa" }
   };
 
+  const runningCalendarColors = {
+    m60: "#ff5353",
+    m300: "#ff2c2c",
+    m2000: "#ff0000"
+  };
+
   const firebaseConfig = {
     apiKey: "AIzaSyCIzgGI4h5a20e-aZKWUTGfMZE2xY85pwY",
     authDomain: "marcas-d9706.firebaseapp.com",
@@ -1414,7 +1420,7 @@
     if (calConfig.mode === "running") {
       const distColors = [];
       ["m60", "m300", "m2000"].forEach(id => {
-        if (dayEntries.some(e => e.testId === id)) distColors.push(tests[id].color);
+        if (dayEntries.some(e => e.testId === id)) distColors.push(runningCalendarColors[id]);
       });
       return distColors;
     }
@@ -1432,9 +1438,9 @@
       `;
     } else if (calConfig.mode === "running") {
       legend.innerHTML = `
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#fb7185"></span>60 m</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#fb923c"></span>300 m</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#a78bfa"></span>2.000 m</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:${runningCalendarColors.m60}"></span>60 m</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:${runningCalendarColors.m300}"></span>300 m</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:${runningCalendarColors.m2000}"></span>2.000 m</span>
       `;
     } else {
       legend.innerHTML = "";
