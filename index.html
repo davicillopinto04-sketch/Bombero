@@ -474,6 +474,30 @@
     cursor: pointer;
   }
   .cal-nav:active { background: var(--red); }
+  .cal-year-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .cal-year-grid[hidden] { display: none; }
+  .cal-month-btn {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+    padding: 14px 4px;
+    text-transform: capitalize;
+  }
+  .cal-month-btn:hover,
+  .cal-month-btn.current {
+    background: #334155;
+    border-color: var(--red);
+  }
+  @media (max-width: 360px) {
+    .cal-year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 640px) and (orientation: portrait) {
     .cal-header { gap: 8px; }
     .cal-header h2 {
@@ -967,20 +991,24 @@
   <div id="calendario" class="view">
     <div class="top-bar">
       <button class="back" id="cal-back-btn">← Volver</button>
+      <button class="icon-btn" id="cal-year-toggle" type="button" aria-controls="cal-year-months" aria-expanded="false" onclick="toggleCalendarYear()">Ver año</button>
     </div>
     <div class="card">
       <div class="cal-header">
-        <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+        <button class="cal-nav" id="cal-prev" aria-label="Mes anterior" onclick="changeMonth(-1)">‹</button>
         <h2 id="cal-title"></h2>
-        <button class="cal-nav" onclick="changeMonth(1)">›</button>
+        <button class="cal-nav" id="cal-next" aria-label="Mes siguiente" onclick="changeMonth(1)">›</button>
       </div>
-      <div class="cal-weekdays">
-        <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
-      </div>
-      <div class="cal-days" id="cal-days"></div>
-      <div class="cal-legend" id="cal-legend"></div>
-      <div class="cal-detail" id="cal-detail">
-        <h3>Toca un día para ver las marcas</h3>
+      <div class="cal-year-grid" id="cal-year-months" hidden></div>
+      <div id="cal-month-view">
+        <div class="cal-weekdays">
+          <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
+        </div>
+        <div class="cal-days" id="cal-days"></div>
+        <div class="cal-legend" id="cal-legend"></div>
+        <div class="cal-detail" id="cal-detail">
+          <h3>Toca un día para ver las marcas</h3>
+        </div>
       </div>
     </div>
   </div>
@@ -1071,6 +1099,8 @@
   let calConfig = { mode: "all", testId: null };
   let calReturnView = "home";
   let calDate = new Date();
+  let calYearView = false;
+  let calYear = calDate.getFullYear();
   let selectedDateStr = null;
   let swipeStart = null;
 
@@ -1261,6 +1291,10 @@
     if (!activeView) return;
 
     if (activeView.id === "calendario") {
+      if (calYearView) {
+        toggleCalendarYear();
+        return;
+      }
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById(calReturnView).classList.add("active");
     } else if (activeView.id === "detail-carrera") {
@@ -1391,6 +1425,7 @@
     calConfig = config;
     calReturnView = returnView;
     calDate = new Date();
+    calYearView = false;
     selectedDateStr = calDate.toLocaleDateString("es-ES", {
       day: "2-digit", month: "2-digit", year: "numeric"
     });
@@ -1403,7 +1438,25 @@
   }
 
   function changeMonth(delta) {
-    calDate.setMonth(calDate.getMonth() + delta);
+    if (calYearView) {
+      calYear += delta;
+    } else {
+      calDate = new Date(calDate.getFullYear(), calDate.getMonth() + delta, 1);
+      selectedDateStr = null;
+    }
+    renderCalendar();
+  }
+
+  function toggleCalendarYear() {
+    calYearView = !calYearView;
+    if (calYearView) calYear = calDate.getFullYear();
+    renderCalendar();
+  }
+
+  function selectCalendarMonth(month) {
+    calDate = new Date(calYear, month, 1);
+    selectedDateStr = null;
+    calYearView = false;
     renderCalendar();
   }
 
@@ -1474,7 +1527,23 @@
     if (calConfig.mode === "single") suffix = ` · ${tests[calConfig.testId].name}`;
     else if (calConfig.mode === "running") suffix = " · Carrera";
 
-    document.getElementById("cal-title").textContent = monthName + suffix;
+    document.getElementById("cal-title").textContent = (calYearView ? calYear : monthName) + suffix;
+    const toggle = document.getElementById("cal-year-toggle");
+    toggle.textContent = calYearView ? "Volver al mes" : "Ver año";
+    toggle.setAttribute("aria-expanded", String(calYearView));
+    document.getElementById("cal-prev").setAttribute("aria-label", calYearView ? "Año anterior" : "Mes anterior");
+    document.getElementById("cal-next").setAttribute("aria-label", calYearView ? "Año siguiente" : "Mes siguiente");
+    document.getElementById("cal-month-view").hidden = calYearView;
+    const yearMonths = document.getElementById("cal-year-months");
+    yearMonths.hidden = !calYearView;
+    if (calYearView) {
+      yearMonths.innerHTML = Array.from({ length: 12 }, (_, index) => {
+        const name = new Date(calYear, index, 1).toLocaleDateString("es-ES", { month: "long" });
+        const current = calYear === year && index === month;
+        return `<button type="button" class="cal-month-btn${current ? " current" : ""}"${current ? ' aria-current="date"' : ""} onclick="selectCalendarMonth(${index})">${name}</button>`;
+      }).join("");
+      return;
+    }
 
     const firstDay = new Date(year, month, 1);
     const startOffset = (firstDay.getDay() + 6) % 7;
@@ -1525,6 +1594,10 @@
 
   function renderCalendarDetail(dateStr, byDate) {
     const box = document.getElementById("cal-detail");
+    if (!dateStr) {
+      box.innerHTML = "<h3>Toca un día para ver las marcas</h3>";
+      return;
+    }
     const items = byDate[dateStr] || [];
     if (items.length === 0) {
       box.innerHTML = `<h3>${dateStr}</h3><div class="empty">Sin marcas registradas este día</div>`;
