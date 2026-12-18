@@ -474,6 +474,16 @@
     cursor: pointer;
   }
   .cal-nav:active { background: var(--red); }
+  @media (max-width: 640px) and (orientation: portrait) {
+    .cal-header { gap: 8px; }
+    .cal-header h2 {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .cal-nav { flex: 0 0 34px; }
+  }
   .cal-weekdays, .cal-days {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
