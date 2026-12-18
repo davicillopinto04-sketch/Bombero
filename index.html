@@ -458,13 +458,6 @@
     font-size: 1.15rem;
     text-transform: capitalize;
   }
-  .cal-title-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    vertical-align: middle;
-  }
   .cal-nav {
     background: #334155;
     border: none;
@@ -954,7 +947,7 @@
     <div class="top-bar">
       <button class="back" id="cal-back-btn">← Volver</button>
     </div>
-    <div class="card">
+    <div class="card" id="calendar-card">
       <div class="cal-header">
         <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
         <h2 id="cal-title"></h2>
@@ -1369,6 +1362,10 @@
   function openCalendar(config, returnView) {
     calConfig = config;
     calReturnView = returnView;
+    const test = config.mode === "single" ? tests[config.testId] : null;
+    document.getElementById("calendar-card").style.borderColor = test
+      ? (test.group === "run" ? tests.m60.color : test.color)
+      : "";
     calDate = new Date();
     selectedDateStr = calDate.toLocaleDateString("es-ES", {
       day: "2-digit", month: "2-digit", year: "numeric"
@@ -1449,18 +1446,11 @@
     const month = calDate.getMonth();
     const monthName = calDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
 
-    const title = document.getElementById("cal-title");
-    title.textContent = monthName;
-    if (calConfig.mode === "single") {
-      const test = tests[calConfig.testId];
-      const dot = document.createElement("span");
-      dot.className = "cal-title-dot";
-      dot.setAttribute("aria-hidden", "true");
-      dot.style.backgroundColor = test.group === "run" ? tests.m60.color : test.color;
-      title.append(" ", dot, " ", test.name);
-    } else if (calConfig.mode === "running") {
-      title.append(" · Carrera");
-    }
+    let suffix = "";
+    if (calConfig.mode === "single") suffix = ` · ${tests[calConfig.testId].name}`;
+    else if (calConfig.mode === "running") suffix = " · Carrera";
+
+    document.getElementById("cal-title").textContent = monthName + suffix;
 
     const firstDay = new Date(year, month, 1);
     const startOffset = (firstDay.getDay() + 6) % 7;
