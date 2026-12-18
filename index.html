@@ -95,6 +95,13 @@
     filter: invert(1) brightness(1);
     opacity: 1;
   }
+  .track-icon {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    color: var(--muted);
+  }
+  .icon-btn:hover .track-icon { color: var(--text); }
 
   /* Cuadrados grandes del Home */
   .home-grid {
@@ -606,10 +613,8 @@
   }
   .track-list {
     display: grid;
-    width: 100%;
     gap: 8px;
   }
-  .track-list[hidden] { display: none; }
   .track-placeholder {
     margin-bottom: 0;
     padding: 14px 16px;
@@ -624,6 +629,14 @@
     opacity: 1;
   }
   .track-placeholder::after { content: none; }
+  .track-link {
+    margin-bottom: 0;
+    padding: 14px 42px 14px 16px;
+    border-width: 1px;
+    border-radius: 12px;
+    font-size: 1rem;
+    text-decoration: none;
+  }
   #footer-text {
     display: flex;
     flex-direction: column;
@@ -788,21 +801,13 @@
         <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
         <span>Calendario</span>
       </button>
-      <button class="icon-btn" type="button" aria-expanded="false" aria-controls="track-list" onclick="toggleTracks(this)">
+      <button class="icon-btn" type="button" onclick="showView('pistas')">
+        <svg class="track-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 8h10a4 4 0 0 1 0 8h-10a4 4 0 0 1 0-8Z"/>
+          <path d="M4.5 10.5h10a1.5 1.5 0 0 1 0 3h-10a1.5 1.5 0 0 1 0-3Z"/>
+        </svg>
         <span>Pistas</span>
       </button>
-      <div id="track-list" class="track-list" hidden>
-        <button class="big-btn track-placeholder" type="button" disabled>Pista 1</button>
-        <button class="big-btn track-placeholder" type="button" disabled>Pista 2</button>
-        <button class="big-btn track-placeholder" type="button" disabled>Pista 3</button>
-        <button class="big-btn track-placeholder" type="button" disabled>Pista 4</button>
-        <button class="big-btn track-placeholder" type="button" disabled>Pista 5</button>
-        <button class="big-btn track-placeholder" type="button" disabled>Pista 6</button>
-        <button class="big-btn track-placeholder" type="button" disabled>Pista 7</button>
-        <button class="big-btn track-placeholder" type="button" disabled>Pista 8</button>
-        <button class="big-btn track-placeholder" type="button" disabled>Pista 9</button>
-        <button class="big-btn track-placeholder" type="button" disabled>Pista 10</button>
-      </div>
     </div>
 
     <div class="home-grid">
@@ -852,6 +857,29 @@
         </div>
       </details>
     </footer>
+  </div>
+
+  <!-- PISTAS -->
+  <div id="pistas" class="view">
+    <div class="top-bar">
+      <button class="back" onclick="showView('home')">← Volver</button>
+    </div>
+    <header>
+      <h1>Pistas de atletismo</h1>
+      <p>Selecciona una pista para reservar</p>
+    </header>
+    <div class="track-list">
+      <a class="big-btn track-link" href="https://deportesurjc.i2a.es/CronosWeb/Login" target="_blank" rel="noopener noreferrer">Pista 1: URJC Fuenlabrada: Estadio Raúl González</a>
+      <a class="big-btn track-link" href="https://deportes.ayto-fuenlabrada.es/index.php" target="_blank" rel="noopener noreferrer">Pista 2: Polideportivo Fermín Cacho. Fuenlabrada</a>
+      <button class="big-btn track-placeholder" type="button" disabled>Pista 3</button>
+      <button class="big-btn track-placeholder" type="button" disabled>Pista 4</button>
+      <button class="big-btn track-placeholder" type="button" disabled>Pista 5</button>
+      <button class="big-btn track-placeholder" type="button" disabled>Pista 6</button>
+      <button class="big-btn track-placeholder" type="button" disabled>Pista 7</button>
+      <button class="big-btn track-placeholder" type="button" disabled>Pista 8</button>
+      <button class="big-btn track-placeholder" type="button" disabled>Pista 9</button>
+      <button class="big-btn track-placeholder" type="button" disabled>Pista 10</button>
+    </div>
   </div>
 
   <!-- NATACIÓN -->
@@ -1095,13 +1123,6 @@
     arrow.textContent = open ? "▾" : "▴";
   }
 
-  function toggleTracks(button) {
-    const trackList = document.getElementById(button.getAttribute("aria-controls"));
-    const expanded = button.getAttribute("aria-expanded") === "true";
-    button.setAttribute("aria-expanded", String(!expanded));
-    trackList.hidden = expanded;
-  }
-
   function dateToTimestamp(dateStr) {
     const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dateStr || "");
     if (!match) return 0;
@@ -1208,7 +1229,7 @@
       document.getElementById(calReturnView).classList.add("active");
     } else if (activeView.id === "detail-carrera") {
       showView("carrera");
-    } else if (["natacion", "carrera", "cuerda"].includes(activeView.id)) {
+    } else if (["natacion", "carrera", "cuerda", "pistas"].includes(activeView.id)) {
       showView("home");
     }
   }
