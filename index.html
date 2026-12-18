@@ -1023,6 +1023,7 @@
     m2000:    { id: "m2000",    name: "Carrera 2.000 m",min: "7:40.00", max: "6:20.00", group: "run",  color: "#a78bfa" }
   };
 
+  const generalRunningColor = "#f05a64";
   const runningCalendarColors = {
     m60: "#ffd6d6",
     m300: "#ff7777",
@@ -1410,7 +1411,7 @@
     if (calConfig.mode === "all") {
       const groupsPresent = [];
       if (dayEntries.some(e => tests[e.testId].group === "swim")) groupsPresent.push("#38bdf8");
-      if (dayEntries.some(e => tests[e.testId].group === "run"))  groupsPresent.push("#fb7185");
+      if (dayEntries.some(e => tests[e.testId].group === "run"))  groupsPresent.push(generalRunningColor);
       if (dayEntries.some(e => tests[e.testId].group === "rope")) groupsPresent.push("#fde047");
       return groupsPresent;
     }
@@ -1431,7 +1432,7 @@
     if (calConfig.mode === "all") {
       legend.innerHTML = `
         <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#fb7185"></span>Carrera</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRunningColor}"></span>Carrera</span>
         <span class="cal-legend-item"><span class="cal-dot" style="background:#fde047"></span>Cuerda</span>
       `;
     } else if (calConfig.mode === "running") {
