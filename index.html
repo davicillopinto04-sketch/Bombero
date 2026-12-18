@@ -456,7 +456,6 @@
   }
   .cal-header h2 {
     font-size: 1.15rem;
-    text-transform: capitalize;
   }
   .cal-nav {
     background: #334155;
@@ -947,7 +946,7 @@
     <div class="top-bar">
       <button class="back" id="cal-back-btn">← Volver</button>
     </div>
-    <div class="card" id="calendar-card">
+    <div class="card">
       <div class="cal-header">
         <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
         <h2 id="cal-title"></h2>
@@ -1368,10 +1367,6 @@
   function openCalendar(config, returnView) {
     calConfig = config;
     calReturnView = returnView;
-    const test = config.mode === "single" ? tests[config.testId] : null;
-    document.getElementById("calendar-card").style.borderColor = test
-      ? (test.group === "run" ? tests.m60.color : test.color)
-      : "";
     calDate = new Date();
     selectedDateStr = calDate.toLocaleDateString("es-ES", {
       day: "2-digit", month: "2-digit", year: "numeric"
