@@ -86,14 +86,13 @@
   .cal-img-icon {
     width: 15px;
     height: 15px;
-    object-fit: contain;
     display: inline-block;
-    filter: invert(1) brightness(0.85);
-    opacity: 0.9;
-  }
-  .icon-btn:hover .cal-img-icon {
-    filter: invert(1) brightness(1);
-    opacity: 1;
+    flex: none;
+    background-color: currentColor;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
   }
   .track-icon {
     width: 15px;
@@ -798,7 +797,7 @@
 
     <div class="home-calendar-row">
       <button class="icon-btn" onclick="openCalendar({ mode: 'all' }, 'home')">
-        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span>
         <span>Calendario</span>
       </button>
       <button class="icon-btn" type="button" onclick="showView('pistas')">
@@ -890,7 +889,7 @@
     <div class="top-bar">
       <button class="back" onclick="showView('home')">← Volver</button>
       <button class="icon-btn" onclick="openCalendar({ mode: 'single', testId: 'natacion' }, 'natacion')">
-        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span>
         <span>Calendario</span>
       </button>
     </div>
@@ -902,7 +901,7 @@
     <div class="top-bar">
       <button class="back" onclick="showView('home')">← Volver</button>
       <button class="icon-btn" onclick="openCalendar({ mode: 'running' }, 'carrera')">
-        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span>
         <span>Calendario</span>
       </button>
     </div>
@@ -920,7 +919,7 @@
     <div class="top-bar">
       <button class="back" onclick="showView('carrera')">← Volver a Carrera</button>
       <button class="icon-btn" id="btn-cal-carrera">
-        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span>
         <span>Calendario</span>
       </button>
     </div>
@@ -932,7 +931,7 @@
     <div class="top-bar">
       <button class="back" onclick="showView('home')">← Volver</button>
       <button class="icon-btn" onclick="openCalendar({ mode: 'single', testId: 'cuerda' }, 'cuerda')">
-        <img class="cal-img-icon" src="" data-icon="cal" alt="Calendario">
+        <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span>
         <span>Calendario</span>
       </button>
     </div>
@@ -1004,8 +1003,10 @@
     return c.toDataURL("image/png");
   }
 
-  document.querySelectorAll('img[data-icon="cal"]').forEach(img => {
-    img.src = makeCalendarIconUrl();
+  const calendarIconMask = `url("${makeCalendarIconUrl()}")`;
+  document.querySelectorAll('[data-icon="cal"]').forEach(icon => {
+    icon.style.webkitMaskImage = calendarIconMask;
+    icon.style.maskImage = calendarIconMask;
   });
 
   const tests = {
