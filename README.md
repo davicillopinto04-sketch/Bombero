@@ -21,3 +21,5 @@ preferencia se guarda en el navegador de cada dispositivo.
 Los entrenamientos de natación y carrera se guardan por separado de las marcas,
 sin nota, y se sincronizan entre dispositivos. La distancia total se calcula
 automáticamente a partir del número de series y los metros por serie.
+Cada disciplina tiene su propio calendario de entrenamientos, separado del
+calendario de marcas.

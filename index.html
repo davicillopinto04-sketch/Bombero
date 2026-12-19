@@ -707,7 +707,7 @@
     padding: 7px 8px;
     justify-content: center;
   }
-  .workout-icon { width: 19px; height: 19px; flex: none; }
+  .workout-icon { width: 17px; height: 17px; flex: none; }
   .workout-grid {
     max-width: 640px;
     margin: 0 auto;
@@ -735,6 +735,7 @@
     border-top: 1px solid var(--border);
   }
   .workout-entry p { margin-top: 4px; color: var(--muted); font-size: 0.88rem; }
+  .workout-average { color: var(--text); font-size: 1rem; font-weight: 600; }
   @media (max-width: 640px) {
     .workout-grid { grid-template-columns: 1fr; }
   }
@@ -1118,9 +1119,9 @@
         <span>Pistas</span>
       </button>
       <button class="icon-btn" type="button" onclick="showView('entrenamiento')">
-        <svg class="workout-icon" viewBox="0 0 980 980" aria-hidden="true">
+        <svg class="workout-icon" viewBox="180 150 600 680" aria-hidden="true">
           <filter id="runner-mask" color-interpolation-filters="sRGB">
-            <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.85 -1.7 -0.17 0 2.1" result="mask"/>
+            <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.4 -6.8 -0.68 0 7.5" result="mask"/>
             <feFlood flood-color="currentColor" result="color"/>
             <feComposite in="color" in2="mask" operator="in"/>
           </filter>
@@ -1238,6 +1239,10 @@
   <div id="entrenamiento-detalle" class="view">
     <div class="top-bar">
       <button class="back" type="button" onclick="showView('entrenamiento')">← Volver</button>
+      <button class="icon-btn" type="button" onclick="openCalendar({ mode: 'workout', sport: currentSport }, 'entrenamiento-detalle')">
+        <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span>
+        <span>Calendario</span>
+      </button>
     </div>
     <header>
       <h1 id="workout-title"></h1>
@@ -1952,6 +1957,13 @@
 
   function getEntriesByDate() {
     const map = {};
+    if (calConfig.mode === "workout") {
+      sortEntriesByDate(workouts.filter(entry => entry.sport === calConfig.sport)).forEach(entry => {
+        if (!map[entry.date]) map[entry.date] = [];
+        map[entry.date].push(entry);
+      });
+      return map;
+    }
     getActiveTestIds().forEach(id => {
       (data[id] || []).forEach(e => {
         if (!map[e.date]) map[e.date] = [];
@@ -1964,6 +1976,9 @@
   function getDayDots(dayEntries) {
     if (!dayEntries || dayEntries.length === 0) return [];
 
+    if (calConfig.mode === "workout") {
+      return [calConfig.sport === "natacion" ? "#38bdf8" : generalRunningColor];
+    }
     if (calConfig.mode === "all") {
       const groupsPresent = [];
       if (dayEntries.some(e => tests[e.testId].group === "swim")) groupsPresent.push("#38bdf8");
@@ -2009,7 +2024,8 @@
     const monthName = formattedMonth.charAt(0).toLocaleUpperCase("es-ES") + formattedMonth.slice(1);
 
     const testTitle = document.getElementById("cal-test-title");
-    testTitle.textContent = calConfig.mode === "single" ? tests[calConfig.testId].name
+    testTitle.textContent = calConfig.mode === "workout" ? `Entrenamiento · ${calConfig.sport === "natacion" ? "Natación" : "Carrera"}`
+      : calConfig.mode === "single" ? tests[calConfig.testId].name
       : calConfig.mode === "running" ? "Carrera" : "";
     testTitle.hidden = !testTitle.textContent;
 
@@ -2081,6 +2097,26 @@
 
   function renderCalendarDetail(dateStr, byDate) {
     const box = document.getElementById("cal-detail");
+    if (calConfig.mode === "workout") {
+      if (workoutState === "loading") {
+        box.innerHTML = '<div class="empty">Cargando entrenamientos…</div>';
+        return;
+      }
+      if (workoutState === "error") {
+        box.innerHTML = '<div class="empty">No se pudieron cargar los entrenamientos. Comprueba la conexión y recarga la página o vuelve a iniciar sesión.</div>';
+        return;
+      }
+      const notice = workoutStatusNotice();
+      if (!dateStr) {
+        box.innerHTML = `${notice}<h3>Toca un día para ver los entrenamientos</h3>`;
+        return;
+      }
+      const items = byDate[dateStr] || [];
+      box.innerHTML = `${notice}<h3>${escapeHtml(dateStr)}</h3>${items.length
+        ? items.map(item => `<div class="workout-entry"><div>${workoutDetailsHtml(item, false)}</div></div>`).join("")
+        : '<div class="empty">Sin entrenamientos registrados este día</div>'}`;
+      return;
+    }
     if (!dateStr) {
       box.innerHTML = "<h3>Toca un día para ver las marcas</h3>";
       return;
@@ -2190,18 +2226,26 @@
       return;
     }
     const entries = sortEntriesByDate(workouts.filter(entry => entry.sport === currentSport));
-    const notice = (workoutFromCache ? '<p class="workout-status">Mostrando datos guardados en este dispositivo, que podrían estar incompletos; esperando conexión.</p>' : "")
-      + (invalidWorkouts ? '<p class="workout-status">Algunos entrenamientos tienen datos incorrectos y no se pueden mostrar.</p>' : "");
-    history.innerHTML = notice + (entries.length ? entries.map(entry => `
+    history.innerHTML = workoutStatusNotice() + (entries.length ? entries.map(entry => `
       <div class="workout-entry">
-        <div>
-          <strong>${escapeHtml(entry.series)} × ${escapeHtml(entry.distance)} m</strong>
-          <p>${escapeHtml(entry.date)} · Total: ${escapeHtml(workoutTotal(entry.series, entry.distance)?.toLocaleString("es-ES") ?? "—")} m</p>
-          <p>Tiempo medio: ${escapeHtml(entry.average)} · Descanso: ${escapeHtml(entry.rest)}</p>
-        </div>
+        <div>${workoutDetailsHtml(entry, true)}</div>
         <button class="del-btn" type="button" data-workout-id="${escapeHtmlAttribute(entry.id)}" aria-label="Borrar entrenamiento" title="Borrar entrenamiento">✕</button>
       </div>
     `).join("") : '<div class="empty">Todavía no hay entrenamientos</div>');
+  }
+
+  function workoutStatusNotice() {
+    return (workoutFromCache ? '<p class="workout-status">Mostrando datos guardados en este dispositivo, que podrían estar incompletos; esperando conexión.</p>' : "")
+      + (invalidWorkouts ? '<p class="workout-status">Algunos entrenamientos tienen datos incorrectos y no se pueden mostrar.</p>' : "");
+  }
+
+  function workoutDetailsHtml(entry, includeDate) {
+    const total = workoutTotal(entry.series, entry.distance);
+    return `
+      <strong>${escapeHtml(entry.series)} × ${escapeHtml(entry.distance)} m</strong>
+      <p>${includeDate ? `${escapeHtml(entry.date)} · ` : ""}Total: ${escapeHtml(total === null ? "—" : total.toLocaleString("es-ES"))} m</p>
+      <p>Tiempo medio: <span class="workout-average">${escapeHtml(entry.average)}</span> · Descanso: ${escapeHtml(entry.rest)}</p>
+    `;
   }
 
   async function saveWorkout(event) {
@@ -2472,6 +2516,7 @@
     document.getElementById("workout-save").disabled = false;
     document.getElementById("workout-save-status").textContent = "";
     renderWorkouts();
+    if (document.querySelector(".view.active")?.id === "calendario" && calConfig.mode === "workout") renderCalendar();
     setAccountDetailsOpen(false);
     tracks = {};
     authUserLabel.textContent = "";
@@ -2521,12 +2566,14 @@
       workoutState = "ready";
       workoutFromCache = snapshot.metadata.fromCache;
       renderWorkouts();
+      if (document.querySelector(".view.active")?.id === "calendario" && calConfig.mode === "workout") renderCalendar();
     }, error => {
       if (currentUser !== user) return;
       console.error("No se pudieron sincronizar los entrenamientos:", error);
       workouts = [];
       workoutState = "error";
       renderWorkouts();
+      if (document.querySelector(".view.active")?.id === "calendario" && calConfig.mode === "workout") renderCalendar();
     });
 
     unsubscribeTracks = Array.from({ length: 8 }, (_, index) => {

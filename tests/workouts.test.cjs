@@ -26,7 +26,7 @@ function setup({ fail = false } = {}) {
   const deleted = [];
   const alerts = [];
   const context = {
-    document: { getElementById: id => fields[id] },
+    document: { getElementById: id => fields[id], querySelector: () => null },
     currentUser: {},
     currentSport: "carrera",
     workouts: [],
@@ -96,6 +96,7 @@ test("separación por deporte, historial escapado y borrado limitado", async () 
   app.context.renderWorkouts();
   assert.match(app.fields["workout-history"].innerHTML, /4 × 300 m/);
   assert.match(app.fields["workout-history"].innerHTML, /&lt;1:05&gt;/);
+  assert.match(app.fields["workout-history"].innerHTML, /class="workout-average">&lt;1:05&gt;/);
   assert.doesNotMatch(app.fields["workout-history"].innerHTML, /5 × 100 m/);
   await app.context.deleteWorkout("swim");
   await app.context.deleteWorkout("run");
@@ -113,6 +114,10 @@ test("sincronización muestra caché, datos incorrectos y errores sin afectar a 
   );
   let success;
   let failure;
+  let calendarRenders = 0;
+  app.context.calConfig = { mode: "workout", sport: "carrera" };
+  app.context.document.querySelector = () => ({ id: "calendario" });
+  app.context.renderCalendar = () => { calendarRenders++; };
   app.context.user = app.context.currentUser;
   app.context.db = { collection: name => {
     assert.equal(name, "workouts");
@@ -135,6 +140,47 @@ test("sincronización muestra caché, datos incorrectos y errores sin afectar a 
   assert.match(app.fields["workout-history"].innerHTML, /podrían estar incompletos/);
   assert.match(app.fields["workout-history"].innerHTML, /datos incorrectos/);
   assert.match(app.fields["workout-history"].innerHTML, /4 × 300 m/);
+  assert.equal(calendarRenders, 1);
   failure(new Error("Permiso denegado"));
   assert.match(app.fields["workout-history"].textContent, /No se pudieron cargar/);
+  assert.equal(calendarRenders, 2);
+});
+
+test("calendarios filtran cada disciplina, muestran detalles y respetan estados de conexión", () => {
+  const app = setup();
+  const fields = { "cal-detail": {}, "cal-legend": {} };
+  app.context.document.getElementById = id => fields[id] || app.fields[id];
+  app.context.calConfig = { mode: "workout", sport: "natacion" };
+  app.context.data = { natacion: [{ date: "19/12/2026", time: "1:23" }] };
+  app.context.workouts = [
+    { sport: "natacion", series: 5, distance: 100, date: "19/12/2026", average: "<1:30>", rest: "30" },
+    { sport: "natacion", series: 3, distance: 50, date: "19/12/2026", average: "45", rest: "20" },
+    { sport: "carrera", series: 4, distance: 300, date: "19/12/2026", average: "1:05", rest: "2:00" }
+  ];
+  app.context.generalRunningColor = "#b52e2b";
+  const calendarCode = html.slice(html.indexOf("  function getActiveTestIds("), html.indexOf("  function getTrackList("));
+  vm.runInContext(calendarCode, app.context);
+  let byDate = app.context.getEntriesByDate();
+  assert.equal(byDate["19/12/2026"].length, 2);
+  assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"])], ["#38bdf8"]);
+  app.context.renderCalendarDetail("19/12/2026", byDate);
+  assert.match(fields["cal-detail"].innerHTML, /5 × 100 m/);
+  assert.match(fields["cal-detail"].innerHTML, /3 × 50 m/);
+  assert.match(fields["cal-detail"].innerHTML, /class="workout-average">&lt;1:30&gt;/);
+  assert.doesNotMatch(fields["cal-detail"].innerHTML, /4 × 300 m|Nota/);
+  app.context.calConfig.sport = "carrera";
+  byDate = app.context.getEntriesByDate();
+  assert.equal(byDate["19/12/2026"].length, 1);
+  assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"])], ["#b52e2b"]);
+  app.context.workoutFromCache = true;
+  app.context.renderCalendarDetail("18/12/2026", byDate);
+  assert.match(fields["cal-detail"].innerHTML, /podrían estar incompletos/);
+  assert.match(fields["cal-detail"].innerHTML, /Sin entrenamientos/);
+  app.context.workoutState = "error";
+  app.context.renderCalendarDetail("19/12/2026", byDate);
+  assert.match(fields["cal-detail"].innerHTML, /No se pudieron cargar/);
+  app.context.calConfig = { mode: "single", testId: "natacion" };
+  byDate = app.context.getEntriesByDate();
+  assert.equal(byDate["19/12/2026"][0].time, "1:23");
+  assert.equal(byDate["19/12/2026"].length, 1);
 });
