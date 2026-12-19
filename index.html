@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <link rel="apple-touch-icon" sizes="180x180" href="DC369461-D210-447F-8CA5-9839AE3BB6B5.jpeg">
 <title>Bomberos Comunidad de Madrid - Marcas</title>
+<script>
+  try {
+    if (localStorage.getItem("bombero-theme") === "light") {
+      document.documentElement.dataset.theme = "light";
+    }
+  } catch (error) {
+    console.warn("No se pudo recuperar el modo de apariencia:", error);
+  }
+</script>
 <style>
   :root {
     --bg: #0f172a;
@@ -17,12 +26,38 @@
     --red-soft: #f87171;
     --gold: #facc15;
     --border: #334155;
+    --grade-empty: #f8fafc;
+    --grade-low: #FFE500;
+    --grade-base: #E2E8F0;
+    --grade-seven: #00A64F;
+    --grade-eight: #25CA5D;
+    --grade-nine: #4AEE6A;
+    --grade-perfect: #D500F9;
+  }
+
+  html[data-theme="light"] {
+    --bg: #eeeeee;
+    --card: #ffffff;
+    --card-hover: #f1f1f1;
+    --text: #282828;
+    --muted: #555b61;
+    --border: #c9cdd1;
+    --grade-empty: #282828;
+    --grade-low: #806600;
+    --grade-base: #444b52;
+    --grade-seven: #087c3e;
+    --grade-eight: #087533;
+    --grade-nine: #076f2d;
+    --grade-perfect: #8d00a6;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   html {
     background: var(--bg) url("background-waves.svg") center / cover fixed no-repeat;
+  }
+  html[data-theme="light"] {
+    background-image: url("background-waves-light.svg");
   }
 
   body {
@@ -303,7 +338,7 @@
     line-height: 1.1;
   }
   .perfect-score {
-    color: #D500F9 !important;
+    color: var(--grade-perfect) !important;
   }
   .best-note {
     font-size: 0.9rem;
@@ -779,6 +814,10 @@
     border-color: var(--red);
     color: var(--text);
   }
+  .account-menu-actions {
+    display: flex;
+    justify-content: center;
+  }
   .account-menu-backup {
     display: grid;
     width: 40px;
@@ -804,6 +843,9 @@
   .account-menu-backup svg {
     width: 19px;
     height: 19px;
+  }
+  .account-menu-backup svg[hidden] {
+    display: none;
   }
   #home header h1 {
     font-family: "Avenir Next", Avenir, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -864,6 +906,54 @@
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
+  }
+
+  #loading-screen, #auth-gate {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    color: var(--text);
+  }
+  html[data-theme="light"] .view .icon-btn,
+  html[data-theme="light"] .account-menu-signout {
+    background: #f1f1f1;
+  }
+  html[data-theme="light"] .scale-item,
+  html[data-theme="light"] .cal-month-btn,
+  html[data-theme="light"] .cal-day {
+    background: #f2f2f2;
+  }
+  html[data-theme="light"] .cal-day.empty-day {
+    background: transparent;
+  }
+  html[data-theme="light"] .cal-day.weekend {
+    background: #e4e6e8;
+  }
+  html[data-theme="light"] .cal-nav,
+  html[data-theme="light"] .cal-month-btn:hover,
+  html[data-theme="light"] .cal-month-btn.current,
+  html[data-theme="light"] .cal-day.selected,
+  html[data-theme="light"] .target-pill,
+  html[data-theme="light"] .cancel {
+    background: #d7dadc;
+    color: var(--text);
+  }
+  html[data-theme="light"] .cal-weekdays div:nth-child(n+6) {
+    color: #444b52;
+  }
+  html[data-theme="light"] .modal input {
+    color: var(--text);
+  }
+  html[data-theme="light"] .account-menu summary::after {
+    background: #737b83;
+  }
+  @media (max-width: 640px) {
+    html[data-theme="light"] .square-btn .card-labels-mobile .title {
+      color: var(--text);
+      text-shadow: none;
+    }
   }
 </style>
 </head>
@@ -950,12 +1040,23 @@
         <summary aria-label="Opciones de cuenta" title="Opciones de cuenta"></summary>
         <div class="account-menu-panel">
           <span id="auth-user-label"></span>
-          <button id="download-backup" class="account-menu-backup" type="button" aria-label="Descargar copia de seguridad CSV" title="Descargar copia de seguridad CSV" hidden>
-            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M8.5 25h15a6.5 6.5 0 0 0-.8-12.95A8.5 8.5 0 0 0 6.4 13.5 5.8 5.8 0 0 0 8.5 25Z"/>
-              <path d="M13.5 22v-5h-2.3l4.8-5.8 4.8 5.8h-2.3v5Z"/>
-            </svg>
-          </button>
+          <div class="account-menu-actions">
+            <button id="download-backup" class="account-menu-backup" type="button" aria-label="Descargar copia de seguridad CSV" title="Descargar copia de seguridad CSV" hidden>
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8.5 25h15a6.5 6.5 0 0 0-.8-12.95A8.5 8.5 0 0 0 6.4 13.5 5.8 5.8 0 0 0 8.5 25Z"/>
+                <path d="M13.5 22v-5h-2.3l4.8-5.8 4.8 5.8h-2.3v5Z"/>
+              </svg>
+            </button>
+            <button id="theme-toggle" class="account-menu-backup" type="button" aria-label="Activar modo claro" title="Activar modo claro">
+              <svg id="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/>
+              </svg>
+              <svg id="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>
+              </svg>
+            </button>
+          </div>
           <button id="google-signout" class="account-menu-signout" type="button" hidden>Cerrar sesión</button>
         </div>
       </details>
@@ -1113,6 +1214,29 @@
     </div>
   </div>
 
+<script>
+  const themeToggle = document.getElementById("theme-toggle");
+  function updateThemeButton() {
+    const light = document.documentElement.dataset.theme === "light";
+    const label = light ? "Activar modo oscuro" : "Activar modo claro";
+    themeToggle.setAttribute("aria-label", label);
+    themeToggle.title = label;
+    document.getElementById("theme-sun").toggleAttribute("hidden", light);
+    document.getElementById("theme-moon").toggleAttribute("hidden", !light);
+  }
+  themeToggle.addEventListener("click", () => {
+    const light = document.documentElement.dataset.theme !== "light";
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+    updateThemeButton();
+    try {
+      localStorage.setItem("bombero-theme", light ? "light" : "dark");
+    } catch (error) {
+      console.warn("No se pudo guardar el modo de apariencia:", error);
+      alert("No se pudo recordar la apariencia para la próxima visita.");
+    }
+  });
+  updateThemeButton();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -1219,20 +1343,20 @@
     const minS = timeToSeconds(test.min); // Nota 5
     const maxS = timeToSeconds(test.max); // Nota 10
 
-    if (!isFinite(val)) return { color: "#f8fafc", noteLabel: "" };
+    if (!isFinite(val)) return { color: "var(--grade-empty)", noteLabel: "" };
 
     if (val > minS) {
-      return { color: "#FFE500", noteLabel: "< 5" };
+      return { color: "var(--grade-low)", noteLabel: "< 5" };
     }
     if (val <= maxS) {
-      return { color: "#D500F9", noteLabel: "10", isPerfect: true };
+      return { color: "var(--grade-perfect)", noteLabel: "10", isPerfect: true };
     }
     const ratio = (minS - val) / (minS - maxS);
     const note = Math.min(9.9, Number((5 + ratio * 5).toFixed(1)));
-    let color = "#E2E8F0";
-    if (note >= 9) color = "#4AEE6A";
-    else if (note >= 8) color = "#25CA5D";
-    else if (note >= 7) color = "#00A64F";
+    let color = "var(--grade-base)";
+    if (note >= 9) color = "var(--grade-nine)";
+    else if (note >= 8) color = "var(--grade-eight)";
+    else if (note >= 7) color = "var(--grade-seven)";
     return {
       color,
       noteLabel: `~${note}`
@@ -1315,7 +1439,7 @@
     data[testId] = entries;
     const latest = entries[0];
     const latestTime = latest ? latest.time : "—";
-    const latestInfo = latest ? getGradeInfo(testId, latest.time) : { color: "#f8fafc", noteLabel: "" };
+    const latestInfo = latest ? getGradeInfo(testId, latest.time) : { color: "var(--grade-empty)", noteLabel: "" };
 
     const html = `
       <div class="card">

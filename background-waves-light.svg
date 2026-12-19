@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2000" viewBox="0 0 1200 2000">
+  <defs>
+    <radialGradient id="glow" cx="85%" cy="20%" r="90%">
+      <stop stop-color="#ffffff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#eeeeee" stop-opacity="0"/>
+    </radialGradient>
+    <path id="wave" d="M-300-400C-85-400 50-375 150-255S210 15 390 120 690 170 820 280 980 555 1300 730"/>
+    <g id="wave-set">
+      <use href="#wave"/>
+      <use href="#wave" y="48"/>
+      <use href="#wave" y="96"/>
+      <use href="#wave" y="144"/>
+      <use href="#wave" y="192"/>
+      <use href="#wave" y="240"/>
+      <use href="#wave" y="288"/>
+      <use href="#wave" y="336"/>
+      <use href="#wave" y="384"/>
+      <use href="#wave" y="432"/>
+    </g>
+  </defs>
+  <rect width="1200" height="2000" fill="#eeeeee"/>
+  <rect width="1200" height="2000" fill="url(#glow)"/>
+  <g fill="none" stroke="#68727b" stroke-opacity=".14" stroke-width="1">
+    <use href="#wave-set" y="-960"/>
+    <use href="#wave-set" y="-480"/>
+    <use href="#wave-set"/>
+    <use href="#wave-set" y="480"/>
+    <use href="#wave-set" y="960"/>
+    <use href="#wave-set" y="1440"/>
+    <use href="#wave-set" y="1920"/>
+    <use href="#wave-set" y="2400"/>
+  </g>
+</svg>

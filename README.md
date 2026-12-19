@@ -11,3 +11,6 @@ y la página no incluye una función de restauración.
 El CSV usa UTF-8 y punto y coma como separador. Al importarlo en una hoja de
 cálculo, selecciona las columnas de marca y fecha como texto para evitar que
 se conviertan o se pierda precisión.
+
+El menú de cuenta también permite alternar entre modo claro y oscuro. La
+preferencia se guarda en el navegador de cada dispositivo.
