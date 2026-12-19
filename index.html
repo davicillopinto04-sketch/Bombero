@@ -714,13 +714,20 @@
     grid-template-columns: repeat(2, 1fr);
   }
   .workout-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .workout-form label { display: block; color: var(--muted); font-size: 0.85rem; }
+  .workout-form label { display: block; min-width: 0; color: var(--muted); font-size: 0.85rem; }
   .workout-form input {
     margin: 6px 0 0;
     padding: 11px;
     color: var(--text);
     font: inherit;
     font-size: 1rem;
+  }
+  .workout-form input[type="date"] {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
   }
   .workout-form .workout-wide { grid-column: 1 / -1; }
   .workout-total, .workout-status { color: var(--muted); font-size: 0.9rem; }
@@ -735,7 +742,7 @@
     border-top: 1px solid var(--border);
   }
   .workout-entry p { margin-top: 4px; color: var(--muted); font-size: 0.88rem; }
-  .workout-average { color: var(--text); font-size: 1rem; font-weight: 600; }
+  .workout-average { color: var(--text); font-size: 1rem; }
   @media (max-width: 640px) {
     .workout-grid { grid-template-columns: 1fr; }
   }
