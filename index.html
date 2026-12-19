@@ -863,7 +863,7 @@
     left: 50%;
     z-index: 30;
     display: flex;
-    min-width: 180px;
+    min-width: 0;
     flex-direction: column;
     align-items: center;
     gap: 4px;
@@ -875,12 +875,20 @@
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
   }
   #auth-user-label {
-    max-width: min(82vw, 260px);
-    overflow: hidden;
+    max-width: min(76vw, 260px);
+    overflow-wrap: anywhere;
     color: var(--muted);
     font-size: 0.76rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  }
+  .account-user-details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 4px;
+  }
+  .account-user-details[hidden] {
+    display: none;
   }
   .account-menu-signout {
     padding: 6px 10px;
@@ -1121,8 +1129,13 @@
       <details class="account-menu">
         <summary aria-label="Opciones de cuenta" title="Opciones de cuenta"></summary>
         <div class="account-menu-panel">
-          <span id="auth-user-label"></span>
           <div class="account-menu-actions">
+            <button id="account-user-toggle" class="account-menu-backup" type="button" aria-label="Mostrar cuenta" title="Mostrar cuenta" aria-expanded="false" aria-controls="account-user-details">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.5"/>
+                <path d="M5 20v-1a7 7 0 0 1 14 0v1Z"/>
+              </svg>
+            </button>
             <button id="download-backup" class="account-menu-backup" type="button" aria-label="Descargar copia de seguridad CSV" title="Descargar copia de seguridad CSV" hidden>
               <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M8.5 25h15a6.5 6.5 0 0 0-.8-12.95A8.5 8.5 0 0 0 6.4 13.5 5.8 5.8 0 0 0 8.5 25Z"/>
@@ -1139,7 +1152,10 @@
               </svg>
             </button>
           </div>
-          <button id="google-signout" class="account-menu-signout" type="button" hidden>Cerrar sesión</button>
+          <div id="account-user-details" class="account-user-details" hidden>
+            <span id="auth-user-label"></span>
+            <button id="google-signout" class="account-menu-signout" type="button" hidden>Cerrar sesión</button>
+          </div>
         </div>
       </details>
     </footer>
@@ -2085,7 +2101,25 @@
   const backupButton = document.getElementById("download-backup");
   const gateSignOutButton = document.getElementById("google-signout-gate");
   const authUserLabel = document.getElementById("auth-user-label");
+  const accountUserToggle = document.getElementById("account-user-toggle");
+  const accountUserDetails = document.getElementById("account-user-details");
+  const accountMenu = document.querySelector(".account-menu");
   let loginErrorMessage = "";
+
+  function setAccountDetailsOpen(open) {
+    accountUserDetails.hidden = !open;
+    accountUserToggle.setAttribute("aria-expanded", String(open));
+    const label = open ? "Ocultar cuenta" : "Mostrar cuenta";
+    accountUserToggle.setAttribute("aria-label", label);
+    accountUserToggle.title = label;
+  }
+
+  accountUserToggle.addEventListener("click", () => {
+    setAccountDetailsOpen(accountUserDetails.hidden);
+  });
+  accountMenu.addEventListener("toggle", () => {
+    if (!accountMenu.open) setAccountDetailsOpen(false);
+  });
 
   function csvCell(value) {
     let text = String(value);
@@ -2174,6 +2208,7 @@
     }
 
     currentUser = null;
+    setAccountDetailsOpen(false);
     tracks = {};
     authUserLabel.textContent = "";
     signOutButton.hidden = true;
