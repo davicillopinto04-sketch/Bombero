@@ -1074,6 +1074,12 @@
     background: #d7dadc;
     color: var(--text);
   }
+  html[data-theme="light"] .cal-nav {
+    color: var(--red-dark);
+  }
+  html[data-theme="light"] .cal-day.selected:not(.today) {
+    border-color: var(--red-dark);
+  }
   html[data-theme="light"] .cal-weekdays div:nth-child(n+6) {
     color: #444b52;
   }
