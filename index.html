@@ -713,6 +713,93 @@
     display: grid;
     gap: 8px;
   }
+  .track-menu {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    margin-top: 14px;
+  }
+  .track-menu summary {
+    display: grid;
+    width: 26px;
+    height: 20px;
+    place-items: center;
+    list-style: none;
+    cursor: pointer;
+  }
+  .track-menu summary::-webkit-details-marker { display: none; }
+  .track-menu summary::after {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.45);
+    content: "";
+  }
+  .track-menu[open] summary::after,
+  .track-menu summary:hover::after {
+    background: var(--muted);
+  }
+  .track-edit-toggle {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    transform: translateX(-50%);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .track-edit-toggle:hover {
+    border-color: var(--red);
+    color: var(--text);
+  }
+  .track-edit-toggle svg {
+    width: 17px;
+    height: 17px;
+  }
+  .track-editor-modal {
+    display: none;
+  }
+  .track-editor-modal.open {
+    display: flex;
+  }
+  .track-editor-list {
+    max-height: 58vh;
+    overflow-y: auto;
+    margin-bottom: 14px;
+  }
+  .track-editor-row {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .track-editor-row label {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .track-editor-fields {
+    display: grid;
+    gap: 6px;
+  }
+  .track-editor-fields input {
+    width: 100%;
+    margin: 0;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.88rem;
+  }
   .track-placeholder {
     margin-bottom: 0;
     padding: 14px 16px;
@@ -1067,17 +1154,26 @@
       <h1>Pistas de atletismo</h1>
       <p>Selecciona una pista para reservar</p>
     </header>
-    <div class="track-list">
-      <a class="big-btn track-link" href="https://deportesurjc.i2a.es/CronosWeb/Login" target="_blank" rel="noopener noreferrer">Pista 1: Estadio Raúl Gonzalez: URJC Fuenlabrada</a>
-      <a class="big-btn track-link" href="https://deportes.ayto-fuenlabrada.es/index.php" target="_blank" rel="noopener noreferrer">Pista 2: Polideportivo Fermín Cacho. Fuenlabrada</a>
-      <button class="big-btn track-placeholder" type="button" disabled>Pista 3</button>
-      <button class="big-btn track-placeholder" type="button" disabled>Pista 4</button>
-      <button class="big-btn track-placeholder" type="button" disabled>Pista 5</button>
-      <button class="big-btn track-placeholder" type="button" disabled>Pista 6</button>
-      <button class="big-btn track-placeholder" type="button" disabled>Pista 7</button>
-      <button class="big-btn track-placeholder" type="button" disabled>Pista 8</button>
-      <button class="big-btn track-placeholder" type="button" disabled>Pista 9</button>
-      <button class="big-btn track-placeholder" type="button" disabled>Pista 10</button>
+    <div class="track-list" id="track-list"></div>
+    <details class="track-menu">
+      <summary aria-label="Opciones de pistas" title="Opciones de pistas"></summary>
+      <button class="track-edit-toggle" type="button" onclick="openTrackEditor()" aria-label="Editar pistas" title="Editar pistas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 20h4l11-11a2.12 2.12 0 0 0-3-3L5 17v3Z"/>
+          <path d="m14.5 7.5 3 3"/>
+        </svg>
+      </button>
+    </details>
+  </div>
+
+  <div class="modal track-editor-modal" id="track-editor-modal">
+    <div class="modal-content">
+      <h3>Editar pistas</h3>
+      <div class="track-editor-list" id="track-editor-list"></div>
+      <div class="modal-buttons">
+        <button class="cancel" type="button" onclick="closeTrackEditor()">Cancelar</button>
+        <button class="save" type="button" onclick="saveTracks()">Guardar</button>
+      </div>
     </div>
   </div>
 
@@ -1300,8 +1396,21 @@
   let data = {};
   let currentUser = null;
   let unsubscribeMarks = null;
+  let unsubscribeTracks = [];
   let currentTest = null;
   let currentDetailTest = null;
+  let tracks = {};
+
+  const defaultTracks = {
+    "1": { name: "Pista 1: Estadio Raúl Gonzalez: URJC Fuenlabrada", url: "https://deportesurjc.i2a.es/CronosWeb/Login" },
+    "2": { name: "Pista 2: Polideportivo Fermín Cacho. Fuenlabrada", url: "https://deportes.ayto-fuenlabrada.es/index.php" },
+    "3": { name: "", url: "" },
+    "4": { name: "", url: "" },
+    "5": { name: "", url: "" },
+    "6": { name: "", url: "" },
+    "7": { name: "", url: "" },
+    "8": { name: "", url: "" }
+  };
 
   // Estado del calendario
   let calConfig = { mode: "all", testId: null };
@@ -1861,8 +1970,111 @@
     `;
   }
 
+  function getTrackList() {
+    const result = {};
+    for (let i = 1; i <= 8; i++) {
+      const id = String(i);
+      if (Object.prototype.hasOwnProperty.call(tracks, id)) {
+        result[id] = {
+          name: typeof tracks[id]?.name === "string" ? tracks[id].name.trim() : "",
+          url: typeof tracks[id]?.url === "string" ? tracks[id].url.trim() : ""
+        };
+      } else {
+        result[id] = { ...defaultTracks[id] };
+      }
+    }
+    return result;
+  }
+
+  function renderTrackList() {
+    const list = document.getElementById("track-list");
+    if (!list) return;
+    list.innerHTML = Array.from({ length: 8 }, (_, index) => {
+      const id = String(index + 1);
+      const track = getTrackList()[id];
+      if (!track.name || !isSafeTrackUrl(track.url)) return `<button class="big-btn track-placeholder" type="button" disabled>Pista ${id}</button>`;
+      return `<a class="big-btn track-link" href="${escapeHtmlAttribute(track.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(`Pista ${id}: ${track.name}`)}</a>`;
+    }).join("");
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function escapeHtmlAttribute(value) {
+    return escapeHtml(value).replace(/"/g, "&quot;");
+  }
+
+  function isSafeTrackUrl(value) {
+    try {
+      const parsed = new URL(String(value));
+      return ["http:", "https:"].includes(parsed.protocol);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function openTrackEditor() {
+    if (!currentUser) return alert("Inicia sesión para editar las pistas");
+    const list = document.getElementById("track-editor-list");
+    const trackList = getTrackList();
+    list.innerHTML = Array.from({ length: 8 }, (_, index) => {
+      const id = String(index + 1);
+      const track = trackList[id];
+      return `
+        <div class="track-editor-row">
+          <label for="track-name-${id}">Pista ${id}</label>
+          <div class="track-editor-fields">
+            <input id="track-name-${id}" data-track-name="${id}" type="text" maxlength="200" autocomplete="off" value="${escapeHtmlAttribute(track.name)}" placeholder="Nombre de la pista">
+            <input id="track-url-${id}" data-track-url="${id}" type="url" maxlength="2048" inputmode="url" autocomplete="off" value="${escapeHtmlAttribute(track.url)}" placeholder="https://...">
+          </div>
+        </div>
+      `;
+    }).join("");
+    document.getElementById("track-editor-modal").classList.add("open");
+  }
+
+  function closeTrackEditor() {
+    document.getElementById("track-editor-modal").classList.remove("open");
+  }
+
+  async function saveTracks() {
+    if (!currentUser) return alert("Inicia sesión para editar las pistas");
+    const updates = [];
+    for (let i = 1; i <= 8; i++) {
+      const id = String(i);
+      const name = document.getElementById(`track-name-${id}`).value.trim();
+      const url = document.getElementById(`track-url-${id}`).value.trim();
+      if (name && url) {
+        try {
+          const parsed = new URL(url);
+          if (!["http:", "https:"].includes(parsed.protocol)) throw new Error();
+        } catch (error) {
+          return alert(`Pista ${id}: introduce un enlace válido que empiece por http:// o https://`);
+        }
+      }
+      if (!name && url) return alert(`Pista ${id}: escribe el nombre de la pista`);
+      updates.push({ id, name, url });
+    }
+    try {
+      await Promise.all(updates.map(track =>
+        db.collection("tracks").doc(track.id).set({ name: track.name, url: track.url })
+      ));
+      closeTrackEditor();
+    } catch (error) {
+      alert(`No se pudieron guardar las pistas: ${error.message}`);
+    }
+  }
+
   document.getElementById("modal").addEventListener("click", function(e) {
     if (e.target === this) closeModal();
+  });
+
+  document.getElementById("track-editor-modal").addEventListener("click", function(e) {
+    if (e.target === this) closeTrackEditor();
   });
 
   const authGate = document.getElementById("auth-gate");
@@ -1955,8 +2167,14 @@
       unsubscribeMarks();
       unsubscribeMarks = null;
     }
+    if (unsubscribeTracks) {
+      if (typeof unsubscribeTracks === "function") unsubscribeTracks();
+      else unsubscribeTracks.forEach(unsubscribe => unsubscribe());
+      unsubscribeTracks = [];
+    }
 
     currentUser = null;
+    tracks = {};
     authUserLabel.textContent = "";
     signOutButton.hidden = true;
     backupButton.hidden = true;
@@ -1964,6 +2182,7 @@
 
     if (!user) {
       data = {};
+      renderTrackList();
       loadingScreen.hidden = true;
       authGate.hidden = false;
       signInButton.hidden = false;
@@ -1982,6 +2201,26 @@
     authUserLabel.textContent = email;
     signOutButton.hidden = false;
     backupButton.hidden = false;
+
+    unsubscribeTracks = Array.from({ length: 8 }, (_, index) => {
+      const id = String(index + 1);
+      return db.collection("tracks").doc(id).onSnapshot(trackDoc => {
+        if (trackDoc.exists) {
+          const track = trackDoc.data();
+          tracks[id] = {
+            name: typeof track.name === "string" ? track.name : "",
+            url: typeof track.url === "string" ? track.url : ""
+          };
+        } else {
+          delete tracks[id];
+        }
+        renderTrackList();
+      }, error => {
+        console.error(`No se pudo sincronizar la pista ${id}:`, error);
+        delete tracks[id];
+        renderTrackList();
+      });
+    });
 
     unsubscribeMarks = db.collection("marks").onSnapshot(snapshot => {
       const nextData = Object.fromEntries(Object.keys(tests).map(testId => [testId, []]));
