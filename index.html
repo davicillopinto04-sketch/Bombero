@@ -1400,9 +1400,14 @@
   function openModal(id, name) {
     currentTest = id;
     document.getElementById("modal-title").textContent = name;
-    document.getElementById("time-input").value = "";
+    const input = document.getElementById("time-input");
+    input.value = "";
+    input.placeholder = id === "natacion" ? "Ej: 1:23.50 o 59.50"
+      : id === "m2000" ? "Ej: 7:40.00"
+      : id === "m300" ? "Ej: 48.50 o 1:10"
+      : "Ej: 8.40";
     document.getElementById("modal").classList.add("open");
-    setTimeout(() => document.getElementById("time-input").focus(), 100);
+    setTimeout(() => input.focus(), 100);
   }
 
   document.getElementById("time-input").addEventListener("keydown", (event) => {
@@ -1428,6 +1433,22 @@
       return alert("La marca debe ser mayor que cero");
     }
     if (!currentUser || !currentTest) return alert("Inicia sesión para guardar marcas");
+
+    if (currentTest === "natacion") {
+      if (seconds < 50 || (!time.includes(":") && seconds >= 60)) {
+        return alert("En natación introduce desde 50 segundos. A partir de un minuto usa dos puntos, por ejemplo 1:23.");
+      }
+    } else if (currentTest === "m2000") {
+      if (!time.includes(":") || seconds < 60) {
+        return alert("En 2.000 m introduce al menos un minuto usando dos puntos, por ejemplo 7:40.");
+      }
+    } else if (currentTest === "cuerda" || currentTest === "m60") {
+      if (time.includes(":") || seconds >= 60) {
+        return alert("Para esta prueba introduce la marca en segundos, por ejemplo 8.40.");
+      }
+    } else if (currentTest === "m300" && seconds > 80) {
+      return alert("En 300 m introduce una marca de hasta 1:20.");
+    }
 
     const today = new Date();
     const date = today.toLocaleDateString("es-ES", {
