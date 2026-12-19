@@ -451,6 +451,9 @@
   .empty { color: var(--muted); font-style: italic; padding: 8px 0; font-size: 0.92rem; }
 
   /* Calendario */
+  .cal-test-title {
+    margin-bottom: 20px;
+  }
   .cal-header {
     display: flex;
     justify-content: space-between;
@@ -1042,6 +1045,7 @@
       <button class="back" id="cal-back-btn">← Volver</button>
     </div>
     <div class="card">
+      <h2 class="cal-test-title" id="cal-test-title" hidden></h2>
       <div class="cal-header">
         <button class="cal-nav" id="cal-prev" aria-label="Mes anterior" onclick="changeMonth(-1)">‹</button>
         <h2>
@@ -1584,11 +1588,12 @@
     const formattedMonth = calDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
     const monthName = formattedMonth.charAt(0).toLocaleUpperCase("es-ES") + formattedMonth.slice(1);
 
-    let suffix = "";
-    if (calConfig.mode === "single") suffix = ` · ${tests[calConfig.testId].name}`;
-    else if (calConfig.mode === "running") suffix = " · Carrera";
+    const testTitle = document.getElementById("cal-test-title");
+    testTitle.textContent = calConfig.mode === "single" ? tests[calConfig.testId].name
+      : calConfig.mode === "running" ? "Carrera" : "";
+    testTitle.hidden = !testTitle.textContent;
 
-    const title = (calYearView ? calYear : monthName) + suffix;
+    const title = String(calYearView ? calYear : monthName);
     document.getElementById("cal-title").textContent = title;
     const toggle = document.getElementById("cal-year-toggle");
     toggle.setAttribute("aria-label", `${title}. ${calYearView ? "Volver al mes" : "Ver meses del año"}`);
