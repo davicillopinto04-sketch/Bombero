@@ -1,0 +1,140 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const timeCode = html.slice(html.indexOf("  function timeToSeconds("), html.indexOf("  function secondsToFormat("));
+const workoutCode = html.slice(html.indexOf("  function workoutTimeValid("), html.indexOf('  document.getElementById("workout-series").addEventListener'));
+const sortCode = html.slice(html.indexOf("  function dateToTimestamp("), html.indexOf("  function renderActiveView("));
+const escapeCode = html.slice(html.indexOf("  function escapeHtml("), html.indexOf("  function workoutTimeValid("));
+
+function setup({ fail = false } = {}) {
+  const fields = {
+    "workout-series": { value: "4" },
+    "workout-distance": { value: "300" },
+    "workout-average": { value: "1:05,25" },
+    "workout-rest": { value: "2:00" },
+    "workout-date": { value: "2026-12-19", checkValidity: () => true },
+    "workout-save": { disabled: false },
+    "workout-save-status": { textContent: "" },
+    "workout-total": { textContent: "" },
+    "workout-history": { innerHTML: "", textContent: "" }
+  };
+  const saved = [];
+  const deleted = [];
+  const alerts = [];
+  const context = {
+    document: { getElementById: id => fields[id] },
+    currentUser: {},
+    currentSport: "carrera",
+    workouts: [],
+    workoutState: "ready",
+    workoutFromCache: false,
+    invalidWorkouts: 0,
+    alert: message => alerts.push(message),
+    confirm: () => true,
+    console: { error() {} },
+    db: { collection: name => {
+      assert.equal(name, "workouts");
+      return {
+        add: async value => {
+          if (fail) throw new Error("Sin conexión");
+          saved.push(value);
+        },
+        doc: id => ({ delete: async () => deleted.push(id) })
+      };
+    } },
+    firebase: { firestore: { FieldValue: { serverTimestamp: () => "timestamp" } } }
+  };
+  vm.createContext(context);
+  vm.runInContext(timeCode + sortCode + escapeCode + workoutCode, context);
+  return { context, fields, saved, deleted, alerts };
+}
+
+test("calcula distancias y valida tiempos sin imponer límites de simulacro", () => {
+  const { context } = setup();
+  assert.equal(context.workoutTotal("4", "300"), 1200);
+  for (const [series, distance] of [["0", "300"], ["1000", "300"], ["4", "1.5"], ["4", "100001"]]) {
+    assert.equal(context.workoutTotal(series, distance), null);
+  }
+  assert.equal(context.workoutTimeValid("1:05.25", false), true);
+  assert.equal(context.workoutTimeValid("65.5", false), true);
+  assert.equal(context.workoutTimeValid("1:60", false), false);
+  assert.equal(context.workoutTimeValid("0", false), false);
+  assert.equal(context.workoutTimeValid("0", true), true);
+});
+
+test("guarda los campos exigidos por Firestore y muestra errores", async () => {
+  const app = setup();
+  await app.context.saveWorkout({ preventDefault() {} });
+  assert.deepEqual({ ...app.saved[0] }, {
+    sport: "carrera", series: 4, distance: 300, average: "1:05.25",
+    rest: "2:00", date: "19/12/2026", createdAt: "timestamp"
+  });
+  assert.equal(app.fields["workout-series"].value, "");
+  assert.match(app.fields["workout-save-status"].textContent, /guardado/);
+  const failed = setup({ fail: true });
+  await failed.context.saveWorkout({ preventDefault() {} });
+  assert.equal(failed.fields["workout-series"].value, "4");
+  assert.equal(failed.fields["workout-save"].disabled, false);
+  assert.match(failed.fields["workout-save-status"].textContent, /No se pudo guardar/);
+  const invalid = setup();
+  invalid.fields["workout-rest"].value = "2:60";
+  await invalid.context.saveWorkout({ preventDefault() {} });
+  assert.equal(invalid.saved.length, 0);
+  assert.match(invalid.alerts[0], /descanso válido/);
+});
+
+test("separación por deporte, historial escapado y borrado limitado", async () => {
+  const app = setup();
+  app.context.workouts = [
+    { id: "run", sport: "carrera", series: 4, distance: 300, date: "19/12/2026", average: "<1:05>", rest: "2:00" },
+    { id: "swim", sport: "natacion", series: 5, distance: 100, date: "20/12/2026", average: "1:30", rest: "30" }
+  ];
+  app.context.renderWorkouts();
+  assert.match(app.fields["workout-history"].innerHTML, /4 × 300 m/);
+  assert.match(app.fields["workout-history"].innerHTML, /&lt;1:05&gt;/);
+  assert.doesNotMatch(app.fields["workout-history"].innerHTML, /5 × 100 m/);
+  await app.context.deleteWorkout("swim");
+  await app.context.deleteWorkout("run");
+  assert.deepEqual(app.deleted, ["run"]);
+  app.context.workoutState = "error";
+  app.context.renderWorkouts();
+  assert.match(app.fields["workout-history"].textContent, /No se pudieron cargar/);
+});
+
+test("sincronización muestra caché, datos incorrectos y errores sin afectar a marcas", () => {
+  const app = setup();
+  const subscription = html.slice(
+    html.indexOf('    unsubscribeWorkouts = db.collection("workouts").onSnapshot'),
+    html.indexOf("    unsubscribeTracks = Array.from", html.indexOf('    unsubscribeWorkouts = db.collection("workouts").onSnapshot'))
+  );
+  let success;
+  let failure;
+  app.context.user = app.context.currentUser;
+  app.context.db = { collection: name => {
+    assert.equal(name, "workouts");
+    return { onSnapshot: (options, onSuccess, onFailure) => {
+      assert.equal(options.includeMetadataChanges, true);
+      success = onSuccess;
+      failure = onFailure;
+      return () => {};
+    } };
+  } };
+  vm.runInContext(subscription, app.context);
+  const entries = [
+    { sport: "carrera", series: 4, distance: 300, average: "1:05", rest: "2:00", date: "19/12/2026" },
+    { sport: "carrera", series: 0 }
+  ];
+  success({
+    metadata: { fromCache: true },
+    forEach: callback => entries.forEach((value, i) => callback({ id: String(i), data: () => value }))
+  });
+  assert.match(app.fields["workout-history"].innerHTML, /podrían estar incompletos/);
+  assert.match(app.fields["workout-history"].innerHTML, /datos incorrectos/);
+  assert.match(app.fields["workout-history"].innerHTML, /4 × 300 m/);
+  failure(new Error("Permiso denegado"));
+  assert.match(app.fields["workout-history"].textContent, /No se pudieron cargar/);
+});

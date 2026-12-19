@@ -698,13 +698,49 @@
   .home-calendar-row {
     display: flex;
     justify-content: center;
-    gap: 20px;
+    gap: 8px;
     margin-top: 20px;
     margin-bottom: 20px;
   }
   .home-calendar-row .icon-btn {
-    width: 120px;
+    min-width: 0;
+    padding: 7px 8px;
     justify-content: center;
+  }
+  .workout-icon { width: 19px; height: 19px; flex: none; }
+  .workout-grid {
+    max-width: 640px;
+    margin: 0 auto;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .workout-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .workout-form label { display: block; color: var(--muted); font-size: 0.85rem; }
+  .workout-form input {
+    margin: 6px 0 0;
+    padding: 11px;
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+  }
+  .workout-form .workout-wide { grid-column: 1 / -1; }
+  .workout-total, .workout-status { color: var(--muted); font-size: 0.9rem; }
+  .workout-status { margin-top: 10px; }
+  .workout-history { margin-top: 22px; }
+  .workout-history h3 { margin-bottom: 10px; }
+  .workout-entry {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+  .workout-entry p { margin-top: 4px; color: var(--muted); font-size: 0.88rem; }
+  @media (max-width: 640px) {
+    .workout-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 360px) {
+    .home-calendar-row { gap: 4px; }
+    .home-calendar-row .icon-btn { gap: 4px; padding: 7px 5px; font-size: 0.76rem; }
   }
   #home .home-grid {
     margin-top: 0;
@@ -1081,6 +1117,17 @@
         </svg>
         <span>Pistas</span>
       </button>
+      <button class="icon-btn" type="button" onclick="showView('entrenamiento')">
+        <svg class="workout-icon" viewBox="0 0 980 980" aria-hidden="true">
+          <filter id="runner-mask" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.85 -1.7 -0.17 0 2.1" result="mask"/>
+            <feFlood flood-color="currentColor" result="color"/>
+            <feComposite in="color" in2="mask" operator="in"/>
+          </filter>
+          <image href="IMG_1898.jpeg" width="980" height="980" filter="url(#runner-mask)"/>
+        </svg>
+        <span>Entrenamiento</span>
+      </button>
       <button class="icon-btn" onclick="openCalendar({ mode: 'all' }, 'home')">
         <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span>
         <span>Calendario</span>
@@ -1136,7 +1183,7 @@
                 <path d="M5 20v-1a7 7 0 0 1 14 0v1Z"/>
               </svg>
             </button>
-            <button id="download-backup" class="account-menu-backup" type="button" aria-label="Descargar copia de seguridad CSV" title="Descargar copia de seguridad CSV" hidden>
+            <button id="download-backup" class="account-menu-backup" type="button" aria-label="Descargar copia de marcas CSV, sin entrenamientos" title="Descargar copia de marcas CSV, sin entrenamientos" hidden>
               <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M8.5 25h15a6.5 6.5 0 0 0-.8-12.95A8.5 8.5 0 0 0 6.4 13.5 5.8 5.8 0 0 0 8.5 25Z"/>
                 <path d="M13.5 22v-5h-2.3l4.8-5.8 4.8 5.8h-2.3v5Z"/>
@@ -1159,6 +1206,70 @@
         </div>
       </details>
     </footer>
+  </div>
+
+  <!-- ENTRENAMIENTO -->
+  <div id="entrenamiento" class="view">
+    <div class="top-bar">
+      <button class="back" type="button" onclick="showView('home')">← Volver</button>
+    </div>
+    <header>
+      <h1>Entrenamiento</h1>
+      <p>Elige una disciplina</p>
+    </header>
+    <div class="home-grid workout-grid">
+      <button class="square-btn" type="button" onclick="openWorkout('natacion')">
+        <span class="photo-box">
+          <img src="3A0FC1F6-F239-46CC-AC86-3693956C5913.jpeg" alt="">
+          <span class="photo-overlay card-labels-desktop"><span class="title">Natación</span></span>
+        </span>
+        <span class="card-labels-mobile"><span class="title">Natación</span></span>
+      </button>
+      <button class="square-btn" type="button" onclick="openWorkout('carrera')">
+        <span class="photo-box">
+          <img src="IMG_1889.jpeg" alt="">
+          <span class="photo-overlay card-labels-desktop"><span class="title">Carrera</span></span>
+        </span>
+        <span class="card-labels-mobile"><span class="title">Carrera</span></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="entrenamiento-detalle" class="view">
+    <div class="top-bar">
+      <button class="back" type="button" onclick="showView('entrenamiento')">← Volver</button>
+    </div>
+    <header>
+      <h1 id="workout-title"></h1>
+      <p>Registro de entrenamiento</p>
+    </header>
+    <div class="card">
+      <form id="workout-form" class="workout-form">
+        <label class="workout-wide">Fecha
+          <input id="workout-date" type="date" min="1000-01-01" max="9999-12-31" required>
+        </label>
+        <label>Series
+          <input id="workout-series" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="4" required>
+        </label>
+        <label>Metros por serie
+          <input id="workout-distance" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="300" required>
+        </label>
+        <div class="workout-total workout-wide" id="workout-total">Distancia total: —</div>
+        <label>Tiempo medio
+          <input id="workout-average" type="text" inputmode="text" maxlength="20" placeholder="Ej: 1:05 o 65.5" required>
+        </label>
+        <label>Descanso
+          <input id="workout-rest" type="text" inputmode="text" maxlength="20" placeholder="Ej: 2:00 o 90" required>
+        </label>
+        <div class="workout-total workout-wide">Tiempo medio y descanso en minutos:segundos o segundos.</div>
+        <button class="btn-add workout-wide" id="workout-save" type="submit">Guardar entrenamiento</button>
+      </form>
+      <p class="workout-status" id="workout-save-status" role="status"></p>
+      <div class="workout-history">
+        <h3>Historial</h3>
+        <div id="workout-history" aria-live="polite"></div>
+      </div>
+    </div>
   </div>
 
   <!-- PISTAS -->
@@ -1413,6 +1524,12 @@
   let currentUser = null;
   let unsubscribeMarks = null;
   let unsubscribeTracks = [];
+  let unsubscribeWorkouts = null;
+  let workouts = [];
+  let workoutState = "loading";
+  let workoutFromCache = false;
+  let invalidWorkouts = 0;
+  let currentSport = null;
   let currentTest = null;
   let currentDetailTest = null;
   let tracks = {};
@@ -1551,6 +1668,7 @@
     else if (activeView.id === "detail-carrera" && currentDetailTest) {
       renderDetail(currentDetailTest, "detail-content");
     } else if (activeView.id === "calendario") renderCalendar();
+    else if (activeView.id === "entrenamiento-detalle") renderWorkouts();
   }
 
   function renderDetail(testId, containerId) {
@@ -1610,6 +1728,7 @@
 
     if (viewId === "natacion") renderDetail("natacion", "detail-natacion");
     if (viewId === "cuerda")   renderDetail("cuerda", "detail-cuerda");
+    if (viewId === "entrenamiento-detalle") renderWorkouts();
   }
 
   function showDetail(testId) {
@@ -1634,7 +1753,9 @@
       document.getElementById(calReturnView).classList.add("active");
     } else if (activeView.id === "detail-carrera") {
       showView("carrera");
-    } else if (["natacion", "carrera", "cuerda", "pistas"].includes(activeView.id)) {
+    } else if (activeView.id === "entrenamiento-detalle") {
+      showView("entrenamiento");
+    } else if (["natacion", "carrera", "cuerda", "pistas", "entrenamiento"].includes(activeView.id)) {
       showView("home");
     }
   }
@@ -2024,6 +2145,138 @@
     return escapeHtml(value).replace(/"/g, "&quot;");
   }
 
+  function workoutTimeValid(value, allowZero) {
+    if (value.length > 20 || !/^\d+(?::\d{1,2}(?:\.\d{1,3})?|\.\d{1,3})?$/.test(value)) return false;
+    if (value.includes(":") && Number(value.split(":")[1]) >= 60) return false;
+    const seconds = timeToSeconds(value);
+    return Number.isFinite(seconds) && (allowZero ? seconds >= 0 : seconds > 0);
+  }
+
+  function workoutTotal(series, distance) {
+    const count = Number(series);
+    const meters = Number(distance);
+    if (!Number.isInteger(count) || count < 1 || count > 999
+      || !Number.isInteger(meters) || meters < 1 || meters > 100000) return null;
+    return count * meters;
+  }
+
+  function updateWorkoutTotal() {
+    const total = workoutTotal(document.getElementById("workout-series").value, document.getElementById("workout-distance").value);
+    document.getElementById("workout-total").textContent = `Distancia total: ${total === null ? "—" : total.toLocaleString("es-ES") + " m"}`;
+  }
+
+  function openWorkout(sport) {
+    if (!["natacion", "carrera"].includes(sport)) return;
+    if (document.getElementById("workout-save").disabled) return alert("Espera a que termine de guardarse el entrenamiento.");
+    currentSport = sport;
+    document.getElementById("workout-title").textContent = sport === "natacion" ? "Natación" : "Carrera";
+    const form = document.getElementById("workout-form");
+    form.reset();
+    const now = new Date();
+    document.getElementById("workout-date").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    document.getElementById("workout-save-status").textContent = "";
+    updateWorkoutTotal();
+    showView("entrenamiento-detalle");
+  }
+
+  function renderWorkouts() {
+    const history = document.getElementById("workout-history");
+    if (workoutState === "loading") {
+      history.textContent = "Cargando entrenamientos…";
+      return;
+    }
+    if (workoutState === "error") {
+      history.textContent = "No se pudieron cargar los entrenamientos. Comprueba la conexión y recarga la página o vuelve a iniciar sesión.";
+      return;
+    }
+    const entries = sortEntriesByDate(workouts.filter(entry => entry.sport === currentSport));
+    const notice = (workoutFromCache ? '<p class="workout-status">Mostrando datos guardados en este dispositivo, que podrían estar incompletos; esperando conexión.</p>' : "")
+      + (invalidWorkouts ? '<p class="workout-status">Algunos entrenamientos tienen datos incorrectos y no se pueden mostrar.</p>' : "");
+    history.innerHTML = notice + (entries.length ? entries.map(entry => `
+      <div class="workout-entry">
+        <div>
+          <strong>${escapeHtml(entry.series)} × ${escapeHtml(entry.distance)} m</strong>
+          <p>${escapeHtml(entry.date)} · Total: ${escapeHtml(workoutTotal(entry.series, entry.distance)?.toLocaleString("es-ES") ?? "—")} m</p>
+          <p>Tiempo medio: ${escapeHtml(entry.average)} · Descanso: ${escapeHtml(entry.rest)}</p>
+        </div>
+        <button class="del-btn" type="button" data-workout-id="${escapeHtmlAttribute(entry.id)}" aria-label="Borrar entrenamiento" title="Borrar entrenamiento">✕</button>
+      </div>
+    `).join("") : '<div class="empty">Todavía no hay entrenamientos</div>');
+  }
+
+  async function saveWorkout(event) {
+    event.preventDefault();
+    if (!currentUser || !["natacion", "carrera"].includes(currentSport)) return alert("Inicia sesión para guardar entrenamientos.");
+    const button = document.getElementById("workout-save");
+    if (button.disabled) return;
+    const series = document.getElementById("workout-series").value;
+    const distance = document.getElementById("workout-distance").value;
+    const average = document.getElementById("workout-average").value.trim().replace(",", ".");
+    const rest = document.getElementById("workout-rest").value.trim().replace(",", ".");
+    const dateInput = document.getElementById("workout-date");
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateInput.value);
+    if (!match || !dateInput.checkValidity()) return alert("Introduce una fecha válida.");
+    if (workoutTotal(series, distance) === null) return alert("Introduce un número válido de series y metros por serie.");
+    if (!workoutTimeValid(average, false)) return alert("Introduce un tiempo medio válido, por ejemplo 1:05 o 65.5.");
+    if (!workoutTimeValid(rest, true)) return alert("Introduce un descanso válido, por ejemplo 2:00 o 90.");
+
+    const status = document.getElementById("workout-save-status");
+    const user = currentUser;
+    const sport = currentSport;
+    button.disabled = true;
+    status.textContent = "Guardando entrenamiento… Si no hay conexión, espera a que se restablezca.";
+    try {
+      await db.collection("workouts").add({
+        sport, series: Number(series), distance: Number(distance), average, rest,
+        date: `${match[3]}/${match[2]}/${match[1]}`,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      if (currentUser === user && currentSport === sport) {
+        if (document.getElementById("workout-series").value === series
+          && document.getElementById("workout-distance").value === distance
+          && document.getElementById("workout-average").value.trim().replace(",", ".") === average
+          && document.getElementById("workout-rest").value.trim().replace(",", ".") === rest
+          && dateInput.value === `${match[1]}-${match[2]}-${match[3]}`) {
+          document.getElementById("workout-series").value = "";
+          document.getElementById("workout-distance").value = "";
+          document.getElementById("workout-average").value = "";
+          document.getElementById("workout-rest").value = "";
+        }
+        updateWorkoutTotal();
+        status.textContent = "Entrenamiento guardado.";
+      }
+    } catch (error) {
+      console.error("No se pudo guardar el entrenamiento:", error);
+      if (currentUser === user) status.textContent = `No se pudo guardar el entrenamiento: ${error.message}`;
+    } finally {
+      if (currentUser === user) button.disabled = false;
+    }
+  }
+
+  async function deleteWorkout(id) {
+    if (!currentUser) return alert("Inicia sesión para borrar entrenamientos.");
+    if (!workouts.some(entry => entry.id === id && entry.sport === currentSport)) return alert("No se encontró el entrenamiento. Vuelve a intentarlo.");
+    if (!confirm("¿Borrar este entrenamiento?")) return;
+    const status = document.getElementById("workout-save-status");
+    const user = currentUser;
+    const sport = currentSport;
+    status.textContent = "Borrando entrenamiento… Si no hay conexión, espera a que se restablezca.";
+    try {
+      await db.collection("workouts").doc(id).delete();
+      if (currentUser === user && currentSport === sport) status.textContent = "Entrenamiento borrado.";
+    } catch (error) {
+      if (currentUser === user && currentSport === sport) status.textContent = `No se pudo borrar el entrenamiento: ${error.message}`;
+    }
+  }
+
+  document.getElementById("workout-series").addEventListener("input", updateWorkoutTotal);
+  document.getElementById("workout-distance").addEventListener("input", updateWorkoutTotal);
+  document.getElementById("workout-form").addEventListener("submit", saveWorkout);
+  document.getElementById("workout-history").addEventListener("click", event => {
+    const button = event.target.closest("[data-workout-id]");
+    if (button) deleteWorkout(button.dataset.workoutId);
+  });
+
   function isSafeTrackUrl(value) {
     try {
       const parsed = new URL(String(value));
@@ -2206,8 +2459,19 @@
       else unsubscribeTracks.forEach(unsubscribe => unsubscribe());
       unsubscribeTracks = [];
     }
+    if (unsubscribeWorkouts) {
+      unsubscribeWorkouts();
+      unsubscribeWorkouts = null;
+    }
 
     currentUser = null;
+    workouts = [];
+    workoutState = "loading";
+    workoutFromCache = false;
+    invalidWorkouts = 0;
+    document.getElementById("workout-save").disabled = false;
+    document.getElementById("workout-save-status").textContent = "";
+    renderWorkouts();
     setAccountDetailsOpen(false);
     tracks = {};
     authUserLabel.textContent = "";
@@ -2236,6 +2500,34 @@
     authUserLabel.textContent = email;
     signOutButton.hidden = false;
     backupButton.hidden = false;
+
+    unsubscribeWorkouts = db.collection("workouts").onSnapshot({ includeMetadataChanges: true }, snapshot => {
+      if (currentUser !== user) return;
+      const nextWorkouts = [];
+      let invalidCount = 0;
+      snapshot.forEach(doc => {
+        const workout = doc.data();
+        if (["natacion", "carrera"].includes(workout.sport)
+          && workoutTotal(workout.series, workout.distance) !== null
+          && typeof workout.average === "string" && typeof workout.rest === "string"
+          && typeof workout.date === "string") {
+          nextWorkouts.push({ ...workout, id: doc.id });
+        } else {
+          invalidCount++;
+        }
+      });
+      workouts = nextWorkouts;
+      invalidWorkouts = invalidCount;
+      workoutState = "ready";
+      workoutFromCache = snapshot.metadata.fromCache;
+      renderWorkouts();
+    }, error => {
+      if (currentUser !== user) return;
+      console.error("No se pudieron sincronizar los entrenamientos:", error);
+      workouts = [];
+      workoutState = "error";
+      renderWorkouts();
+    });
 
     unsubscribeTracks = Array.from({ length: 8 }, (_, index) => {
       const id = String(index + 1);
