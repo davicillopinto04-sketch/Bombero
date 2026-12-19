@@ -49,3 +49,23 @@ test("validación de marcas por prueba", async () => {
     assert.equal(result.alerts.length, valid ? 0 : 1, `${testId}: ${time}`);
   }
 });
+
+test("las tablas de natación y 2.000 m muestran segundos enteros", () => {
+  const tests = html.slice(html.indexOf("  const tests = {"), html.indexOf("  const generalRunningColor"));
+  const functions = html.slice(html.indexOf("  function timeToSeconds("), html.indexOf("  function toggleScale("));
+  const context = vm.createContext({});
+  vm.runInContext(tests + functions, context);
+
+  const times = id => [...context.buildScaleHtml(id).matchAll(/<span class="t">([^<]+)<\/span>/g)].map(match => match[1]);
+  assert.deepEqual(times("natacion"), ["1:40", "1:33", "1:26", "1:19", "1:12", "1:05"]);
+  assert.deepEqual(times("m2000"), ["7:40", "7:24", "7:08", "6:52", "6:36", "6:20"]);
+  assert.equal(times("m60")[0], "10.00");
+  assert.equal(context.getGradeInfo("natacion", "1:33.50").noteLabel, "~5.9");
+});
+
+test("las marcas guardadas conservan las centésimas", async () => {
+  for (const [testId, time] of [["natacion", "1:23.45"], ["m2000", "7:12.34"]]) {
+    const result = await save(testId, time);
+    assert.equal(result.saved[0].time, time);
+  }
+});

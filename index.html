@@ -1218,10 +1218,12 @@
       const sec = minS - ratio * (minS - maxS);
       const tStr = secondsToFormat(sec, usesMin);
       const info = getGradeInfo(testId, tStr);
+      const displayTime = (testId === "natacion" || testId === "m2000")
+        ? tStr.replace(/\.00$/, "") : tStr;
       items.push(`
         <div class="scale-item">
           <span class="n ${info.isPerfect ? "perfect-score" : ""}" style="color:${info.color}">${n}</span>
-          <span class="t">${tStr}</span>
+          <span class="t">${displayTime}</span>
         </div>
       `);
     }
