@@ -707,7 +707,14 @@
     padding: 7px 8px;
     justify-content: center;
   }
-  .workout-icon { width: 17px; height: 17px; flex: none; }
+  .workout-icon {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    background-color: currentColor;
+    -webkit-mask: url("runner-mask.png") center / contain no-repeat;
+    mask: url("runner-mask.png") center / contain no-repeat;
+  }
   .workout-grid {
     max-width: 640px;
     margin: 0 auto;
@@ -1166,14 +1173,7 @@
         <span>Pistas</span>
       </button>
       <button class="icon-btn" type="button" onclick="showView('entrenamiento')">
-        <svg class="workout-icon" viewBox="180 150 600 680" aria-hidden="true">
-          <filter id="runner-mask" color-interpolation-filters="sRGB">
-            <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.4 -6.8 -0.68 0 7.5" result="mask"/>
-            <feFlood flood-color="currentColor" result="color"/>
-            <feComposite in="color" in2="mask" operator="in"/>
-          </filter>
-          <image href="IMG_1898.jpeg" width="980" height="980" filter="url(#runner-mask)"/>
-        </svg>
+        <span class="workout-icon" aria-hidden="true"></span>
         <span>Entrenamiento</span>
       </button>
       <button class="icon-btn" onclick="openCalendar({ mode: 'all' }, 'home')">
