@@ -2494,7 +2494,7 @@
       const times = entry.times.split(";");
       return `<strong>${times.length} ${times.length === 1 ? "subida" : "subidas"}</strong>
         <p>${includeDate ? `${escapeHtml(entry.date)} · ` : ""}${times.map((time, index) => `${index + 1}: <span class="workout-average">${escapeHtml(time)}</span>`).join(" · ")}</p>
-        <p>Descanso: ${entry.rest ? escapeHtml(entry.rest) : "Sin especificar"}</p>
+        <p>Descanso: ${entry.rest ? escapeHtml(entry.rest) : "-"}</p>
         ${entry.ballast ? `<p>Con lastre${entry.ballastKg !== undefined ? `: ${escapeHtml(String(entry.ballastKg).replace(".", ","))} kg` : ""}</p>` : ""}`;
     }
     if (entry.sport === "press") {
@@ -2506,7 +2506,7 @@
     return `
       <strong>${escapeHtml(entry.series)} × ${escapeHtml(entry.distance)} m</strong>
       <p>${includeDate ? `${escapeHtml(entry.date)} · ` : ""}Total: ${escapeHtml(total === null ? "—" : total.toLocaleString("es-ES"))} m</p>
-      <p>Tiempo medio: ${entry.average ? `<span class="workout-average">${escapeHtml(entry.average)}</span>` : "Sin especificar"} · Descanso: ${entry.rest ? escapeHtml(entry.rest) : "Sin especificar"}</p>
+      <p>Tiempo medio: ${entry.average ? `<span class="workout-average">${escapeHtml(entry.average)}</span>` : "-"} · Descanso: ${entry.rest ? escapeHtml(entry.rest) : "-"}</p>
       ${typeof entry.times === "string" && entry.times
         ? `<p>Tiempos por serie: ${entry.times.split(";").map((time, index) => `${index + 1}: ${escapeHtml(time)}`).join(" · ")}</p>`
         : ""}

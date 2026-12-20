@@ -153,7 +153,7 @@ test("el historial muestra datos propios y no permite borrar otras disciplinas",
   ];
   app.context.renderExtraWorkouts();
   assert.match(app.fields["extra-history"].innerHTML, /2 subidas/);
-  assert.match(app.fields["extra-history"].innerHTML, /Sin especificar/);
+  assert.match(app.fields["extra-history"].innerHTML, /Descanso: -</);
   assert.doesNotMatch(app.fields["extra-history"].innerHTML, /55 repeticiones/);
   await app.context.deleteExtraWorkout("press");
   await app.context.deleteExtraWorkout("rope");
