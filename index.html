@@ -744,7 +744,22 @@
   .workout-entry p { margin-top: 4px; color: var(--muted); font-size: 0.88rem; }
   .workout-average { color: var(--text); font-size: 1rem; }
   @media (max-width: 640px) {
-    .workout-grid { grid-template-columns: 1fr; }
+    .workout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .workout-grid .square-btn {
+      aspect-ratio: 1 / 1 !important;
+      padding: 8px !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      gap: 0;
+    }
+    .workout-grid .square-btn .photo-box {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .workout-grid .square-btn .photo-overlay { display: flex !important; padding: 10px; }
+    .workout-grid .square-btn .card-labels-mobile { display: none !important; }
+    .workout-grid .square-btn .card-labels-desktop { display: flex !important; }
+    .workout-grid .square-btn .title { font-size: clamp(0.9rem, 4vw, 1.15rem); }
   }
   @media (max-width: 360px) {
     .home-calendar-row { gap: 4px; }
@@ -1248,7 +1263,7 @@
     <div class="home-grid workout-grid">
       <button class="square-btn" type="button" onclick="openWorkout('natacion')">
         <span class="photo-box">
-          <img src="3A0FC1F6-F239-46CC-AC86-3693956C5913.jpeg" alt="">
+          <img src="IMG_1930.jpeg" alt="">
           <span class="photo-overlay card-labels-desktop"><span class="title">Natación</span></span>
         </span>
         <span class="card-labels-mobile"><span class="title">Natación</span></span>
