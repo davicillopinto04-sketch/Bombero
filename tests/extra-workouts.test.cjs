@@ -140,7 +140,8 @@ test("lastre se muestra en historial y calendario sin alterar registros anterior
   assert.equal(app.context.extraWorkoutValid(entry), true);
   assert.doesNotMatch(app.context.workoutDetailsHtml(entry, true), /lastre/);
   assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true }, true), /Con lastre/);
-  assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true, ballastKg: 5.5 }, false), /Con lastre: 5,5 kg/);
+  assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true, ballastKg: 5.5 }, false), /Con lastre<\/span>\s*<span[^>]*>5,5 kg/);
+  assert.match(app.context.workoutDetailsHtml(entry, true), /1: 12 · 2: 13/);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballastKg: 5 }), false);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 0 }), false);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 1001 }), false);
@@ -171,7 +172,7 @@ test("el historial muestra datos propios y no permite borrar otras disciplinas",
   ];
   app.context.renderExtraWorkouts();
   assert.match(app.fields["extra-history"].innerHTML, /2 subidas/);
-  assert.match(app.fields["extra-history"].innerHTML, /Descanso: -</);
+  assert.match(app.fields["extra-history"].innerHTML, /Descanso<\/span>\s*<span[^>]*>-</);
   assert.doesNotMatch(app.fields["extra-history"].innerHTML, /55 repeticiones/);
   await app.context.deleteExtraWorkout("press");
   await app.context.deleteExtraWorkout("rope");

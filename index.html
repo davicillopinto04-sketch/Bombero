@@ -821,8 +821,22 @@
     padding: 12px 0;
     border-top: 1px solid var(--border);
   }
+  .workout-entry > div { flex: 1; min-width: 0; }
   .workout-entry p { margin-top: 4px; color: var(--muted); font-size: 0.88rem; }
-  .workout-average { color: var(--text); font-size: 1rem; }
+  .workout-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .workout-metric { min-width: 0; overflow-wrap: anywhere; }
+  .workout-metric-label { display: block; color: var(--muted); font-size: 0.82rem; }
+  .workout-metric-value { display: block; margin-top: 4px; color: var(--text); font-size: 1rem; }
+  .workout-average { font-weight: 700; }
+  .workout-times { margin-top: 12px; }
+  @media (max-width: 360px) {
+    .workout-metrics .workout-metric-label { min-height: 2.4em; }
+  }
   .discipline-toggle {
     background: none; border: 0; color: var(--muted); font: inherit;
     padding: 0; cursor: pointer; touch-action: manipulation;
@@ -2522,25 +2536,41 @@
   }
 
   function workoutDetailsHtml(entry, includeDate) {
+    const date = includeDate ? `<p>${escapeHtml(entry.date)}</p>` : "";
+    const metric = (label, value, valueClass = "") => `<div class="workout-metric">
+      <span class="workout-metric-label">${label}</span>
+      <span class="workout-metric-value${valueClass ? ` ${valueClass}` : ""}">${escapeHtml(value)}</span>
+    </div>`;
     if (entry.sport === "cuerda") {
       const times = entry.times.split(";");
       return `<strong>${times.length} ${times.length === 1 ? "subida" : "subidas"}</strong>
-        <p>${includeDate ? `${escapeHtml(entry.date)} · ` : ""}${times.map((time, index) => `${index + 1}: <span class="workout-average">${escapeHtml(time)}</span>`).join(" · ")}</p>
-        <p>Descanso: ${entry.rest ? escapeHtml(entry.rest) : "-"}</p>
-        ${entry.ballast ? `<p>Con lastre${entry.ballastKg !== undefined ? `: ${escapeHtml(String(entry.ballastKg).replace(".", ","))} kg` : ""}</p>` : ""}`;
+        ${date}
+        <div class="workout-metrics">
+          ${metric("Descanso", entry.rest || "-")}
+          ${entry.ballast ? metric("Con lastre", entry.ballastKg !== undefined ? `${String(entry.ballastKg).replace(".", ",")} kg` : "Sí") : ""}
+        </div>
+        <div class="workout-times">${metric("Tiempos por subida", times.map((time, index) => `${index + 1}: ${time}`).join(" · "))}</div>`;
     }
     if (entry.sport === "press") {
       const grade = pressGrade(entry.repetitions);
       return `<strong>${escapeHtml(entry.repetitions)} repeticiones</strong>
-        <p>${includeDate ? `${escapeHtml(entry.date)} · ` : ""}Nota estimada: <span style="color:${grade.color}">${grade.noteLabel}</span></p>`;
+        ${date}
+        <div class="workout-metrics"><div class="workout-metric">
+          <span class="workout-metric-label">Nota estimada</span>
+          <span class="workout-metric-value" style="color:${grade.color}">${grade.noteLabel}</span>
+        </div></div>`;
     }
     const total = workoutTotal(entry.series, entry.distance);
     return `
       <strong>${escapeHtml(entry.series)} × ${escapeHtml(entry.distance)} m</strong>
-      <p>${includeDate ? `${escapeHtml(entry.date)} · ` : ""}Total: ${escapeHtml(total === null ? "—" : total.toLocaleString("es-ES"))} m</p>
-      <p>Tiempo medio: ${entry.average ? `<span class="workout-average">${escapeHtml(entry.average)}</span>` : "-"} · Descanso: ${entry.rest ? escapeHtml(entry.rest) : "-"}</p>
+      ${date}
+      <div class="workout-metrics">
+        ${metric("Distancia", `${total === null ? "—" : total.toLocaleString("es-ES")} m`)}
+        ${metric("Tiempo medio", entry.average || "-", "workout-average")}
+        ${metric("Descanso", entry.rest || "-")}
+      </div>
       ${typeof entry.times === "string" && entry.times
-        ? `<p>Tiempos por serie: ${entry.times.split(";").map((time, index) => `${index + 1}: ${escapeHtml(time)}`).join(" · ")}</p>`
+        ? `<div class="workout-times">${metric("Tiempos por serie", entry.times.split(";").map((time, index) => `${index + 1}: ${time}`).join(" · "))}</div>`
         : ""}
     `;
   }

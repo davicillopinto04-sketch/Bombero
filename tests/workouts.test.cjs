@@ -107,6 +107,20 @@ test("guarda solo series y metros sin tiempo medio, descanso ni tiempos por seri
   });
 });
 
+test("muestra los datos de natación y carrera en columnas sin perder tiempos", () => {
+  const { context } = setup();
+  for (const sport of ["natacion", "carrera"]) {
+    const entry = { sport, series: 2, distance: 100, date: "19/12/2026", times: "1:05;1:10" };
+    const history = context.workoutDetailsHtml(entry, true);
+    assert.match(history, /19\/12\/2026/);
+    assert.match(history, /Distancia<\/span>\s*<span[^>]*>200 m/);
+    assert.match(history, /Tiempo medio<\/span>\s*<span[^>]*>-/);
+    assert.match(history, /Descanso<\/span>\s*<span[^>]*>-/);
+    assert.match(history, /1: 1:05 · 2: 1:10/);
+    assert.doesNotMatch(context.workoutDetailsHtml(entry, false), /19\/12\/2026/);
+  }
+});
+
 test("al abrir natación los desplegables de tiempo vuelven a cerrarse", () => {
   const app = setup();
   app.fields["extra-save"] = { disabled: false };
@@ -148,7 +162,7 @@ test("separación por deporte, historial escapado y borrado limitado", async () 
   app.context.renderWorkouts();
   assert.match(app.fields["workout-history"].innerHTML, /4 × 300 m/);
   assert.match(app.fields["workout-history"].innerHTML, /&lt;1:05&gt;/);
-  assert.match(app.fields["workout-history"].innerHTML, /class="workout-average">&lt;1:05&gt;/);
+  assert.match(app.fields["workout-history"].innerHTML, /class="workout-metric-value workout-average">&lt;1:05&gt;/);
   assert.doesNotMatch(app.fields["workout-history"].innerHTML, /5 × 100 m/);
   await app.context.deleteWorkout("swim");
   await app.context.deleteWorkout("run");
@@ -222,7 +236,7 @@ test("calendarios filtran cada disciplina, muestran detalles y respetan estados 
   assert.match(fields["cal-detail"].innerHTML, /class="cal-detail-date">19\/12\/2026/);
   assert.match(fields["cal-detail"].innerHTML, /5 × 100 m/);
   assert.match(fields["cal-detail"].innerHTML, /3 × 50 m/);
-  assert.match(fields["cal-detail"].innerHTML, /class="workout-average">&lt;1:30&gt;/);
+  assert.match(fields["cal-detail"].innerHTML, /class="workout-metric-value workout-average">&lt;1:30&gt;/);
   assert.doesNotMatch(fields["cal-detail"].innerHTML, /4 × 300 m|Nota/);
   app.context.calConfig.sport = "carrera";
   byDate = app.context.getEntriesByDate();
