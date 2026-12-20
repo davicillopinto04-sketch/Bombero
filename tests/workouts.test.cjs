@@ -141,9 +141,12 @@ test("sincronización muestra caché, datos incorrectos y errores sin afectar a 
   assert.match(app.fields["workout-history"].innerHTML, /datos incorrectos/);
   assert.match(app.fields["workout-history"].innerHTML, /4 × 300 m/);
   assert.equal(calendarRenders, 1);
+  app.context.calConfig.sport = "all";
+  success({ metadata: { fromCache: false }, forEach() {} });
+  assert.equal(calendarRenders, 2);
   failure(new Error("Permiso denegado"));
   assert.match(app.fields["workout-history"].textContent, /No se pudieron cargar/);
-  assert.equal(calendarRenders, 2);
+  assert.equal(calendarRenders, 3);
 });
 
 test("calendarios filtran cada disciplina, muestran detalles y respetan estados de conexión", () => {
@@ -173,6 +176,20 @@ test("calendarios filtran cada disciplina, muestran detalles y respetan estados 
   byDate = app.context.getEntriesByDate();
   assert.equal(byDate["19/12/2026"].length, 1);
   assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"])], ["#b52e2b"]);
+  app.context.calConfig.sport = "all";
+  byDate = app.context.getEntriesByDate();
+  assert.equal(byDate["19/12/2026"].length, 3);
+  assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"])], ["#38bdf8", "#b52e2b"]);
+  assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"].filter(e => e.sport === "carrera"))], ["#b52e2b"]);
+  app.context.renderLegend();
+  assert.match(fields["cal-legend"].innerHTML, /Natación/);
+  assert.match(fields["cal-legend"].innerHTML, /Carrera/);
+  app.context.renderCalendarDetail("19/12/2026", byDate);
+  assert.match(fields["cal-detail"].innerHTML, /Natación/);
+  assert.match(fields["cal-detail"].innerHTML, /Carrera/);
+  assert.match(fields["cal-detail"].innerHTML, /5 × 100 m/);
+  assert.match(fields["cal-detail"].innerHTML, /4 × 300 m/);
+  assert.doesNotMatch(fields["cal-detail"].innerHTML, /Nota/);
   app.context.workoutFromCache = true;
   app.context.renderCalendarDetail("18/12/2026", byDate);
   assert.match(fields["cal-detail"].innerHTML, /class="cal-detail-date">18\/12\/2026/);

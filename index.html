@@ -1260,6 +1260,10 @@
   <div id="entrenamiento" class="view">
     <div class="top-bar">
       <button class="back" type="button" onclick="showView('home')">← Volver</button>
+      <button class="icon-btn" type="button" onclick="openCalendar({ mode: 'workout', sport: 'all' }, 'entrenamiento')">
+        <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span>
+        <span>Calendario</span>
+      </button>
     </div>
     <header>
       <h1>Entrenamiento</h1>
@@ -2004,7 +2008,7 @@
   function getEntriesByDate() {
     const map = {};
     if (calConfig.mode === "workout") {
-      sortEntriesByDate(workouts.filter(entry => entry.sport === calConfig.sport)).forEach(entry => {
+      sortEntriesByDate(workouts.filter(entry => calConfig.sport === "all" || entry.sport === calConfig.sport)).forEach(entry => {
         if (!map[entry.date]) map[entry.date] = [];
         map[entry.date].push(entry);
       });
@@ -2023,6 +2027,12 @@
     if (!dayEntries || dayEntries.length === 0) return [];
 
     if (calConfig.mode === "workout") {
+      if (calConfig.sport === "all") {
+        const colors = [];
+        if (dayEntries.some(entry => entry.sport === "natacion")) colors.push("#38bdf8");
+        if (dayEntries.some(entry => entry.sport === "carrera")) colors.push(generalRunningColor);
+        return colors;
+      }
       return [calConfig.sport === "natacion" ? "#38bdf8" : generalRunningColor];
     }
     if (calConfig.mode === "all") {
@@ -2046,7 +2056,12 @@
 
   function renderLegend() {
     const legend = document.getElementById("cal-legend");
-    if (calConfig.mode === "all") {
+    if (calConfig.mode === "workout" && calConfig.sport === "all") {
+      legend.innerHTML = `
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRunningColor}"></span>Carrera</span>
+      `;
+    } else if (calConfig.mode === "all") {
       legend.innerHTML = `
         <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
         <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRunningColor}"></span>Carrera</span>
@@ -2070,7 +2085,7 @@
     const monthName = formattedMonth.charAt(0).toLocaleUpperCase("es-ES") + formattedMonth.slice(1);
 
     const testTitle = document.getElementById("cal-test-title");
-    testTitle.textContent = calConfig.mode === "workout" ? `Entrenamiento · ${calConfig.sport === "natacion" ? "Natación" : "Carrera"}`
+    testTitle.textContent = calConfig.mode === "workout" ? (calConfig.sport === "all" ? "Entrenamientos" : `Entrenamiento · ${calConfig.sport === "natacion" ? "Natación" : "Carrera"}`)
       : calConfig.mode === "single" ? tests[calConfig.testId].name
       : calConfig.mode === "running" ? "Carrera" : "";
     testTitle.hidden = !testTitle.textContent;
@@ -2159,7 +2174,7 @@
       }
       const items = byDate[dateStr] || [];
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>${items.length
-        ? items.map(item => `<div class="workout-entry"><div>${workoutDetailsHtml(item, false)}</div></div>`).join("")
+        ? items.map(item => `<div class="workout-entry"><div>${calConfig.sport === "all" ? `<p>${item.sport === "natacion" ? "Natación" : "Carrera"}</p>` : ""}${workoutDetailsHtml(item, false)}</div></div>`).join("")
         : '<div class="empty">Sin entrenamientos registrados este día</div>'}`;
       return;
     }
