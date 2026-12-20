@@ -20,6 +20,9 @@ function setup(sport = "cuerda", fail = false) {
     "extra-save": { disabled: false }, "extra-status": { textContent: "" },
     "rope-count": { value: "2" }, "rope-rest": { value: "" },
     "rope-times": { replaceChildren() { this.cleared = true; } },
+    "rope-ballast-toggle": { checked: false },
+    "rope-ballast-weight": { hidden: true },
+    "rope-ballast-kg": { value: "", disabled: true, checkValidity: () => true },
     "press-repetitions": { value: "19" },
     "extra-history": {}, "press-summary": {}
   };
@@ -81,6 +84,48 @@ test("cuerda guarda cada tiempo y admite descanso sin especificar", async () => 
   rest.fields["rope-rest"].value = "1:60";
   await rest.context.saveExtraWorkout({ preventDefault() {} });
   assert.equal(rest.saved.length, 0);
+});
+
+test("cuerda guarda el lastre opcional y sus kilos solo cuando se activan", async () => {
+  const app = setup();
+  app.fields["rope-ballast-toggle"].checked = true;
+  app.fields["rope-ballast-kg"].value = "5.5";
+  app.context.updateRopeBallast();
+  assert.equal(app.fields["rope-ballast-weight"].hidden, false);
+  assert.equal(app.fields["rope-ballast-kg"].disabled, false);
+  await app.context.saveExtraWorkout({ preventDefault() {} });
+  assert.equal(app.saved[0].ballast, true);
+  assert.equal(app.saved[0].ballastKg, 5.5);
+  assert.equal(app.fields["rope-ballast-toggle"].checked, false);
+  assert.equal(app.fields["rope-ballast-weight"].hidden, true);
+  const unspecified = setup();
+  unspecified.fields["rope-ballast-toggle"].checked = true;
+  await unspecified.context.saveExtraWorkout({ preventDefault() {} });
+  assert.equal(unspecified.saved[0].ballast, true);
+  assert.equal("ballastKg" in unspecified.saved[0], false);
+  const invalid = setup();
+  invalid.fields["rope-ballast-toggle"].checked = true;
+  invalid.fields["rope-ballast-kg"].value = "-1";
+  await invalid.context.saveExtraWorkout({ preventDefault() {} });
+  assert.equal(invalid.saved.length, 0);
+  assert.match(invalid.alerts[0], /lastre válido/);
+  const disabled = setup();
+  disabled.fields["rope-ballast-kg"].value = "5";
+  await disabled.context.saveExtraWorkout({ preventDefault() {} });
+  assert.equal("ballast" in disabled.saved[0], false);
+  assert.equal("ballastKg" in disabled.saved[0], false);
+});
+
+test("lastre se muestra en historial y calendario sin alterar registros anteriores", () => {
+  const app = setup();
+  const entry = { sport: "cuerda", date: "20/12/2026", times: "12;13", rest: "" };
+  assert.equal(app.context.extraWorkoutValid(entry), true);
+  assert.doesNotMatch(app.context.workoutDetailsHtml(entry, true), /lastre/);
+  assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true }, true), /Con lastre/);
+  assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true, ballastKg: 5.5 }, false), /Con lastre: 5,5 kg/);
+  assert.equal(app.context.extraWorkoutValid({ ...entry, ballastKg: 5 }), false);
+  assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 0 }), false);
+  assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 1001 }), false);
 });
 
 test("press se guarda separado, rechaza fracciones y conserva datos si falla", async () => {

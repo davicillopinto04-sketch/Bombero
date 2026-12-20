@@ -737,6 +737,14 @@
     -webkit-appearance: none;
     appearance: none;
   }
+  .workout-form .rope-ballast-toggle {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  }
+  .workout-form .rope-ballast-toggle input {
+    width: 16px; height: 16px; margin: 0; accent-color: var(--red);
+  }
+  .rope-ballast[hidden] { display: none; }
+  .rope-ballast-weight { margin-top: 10px; }
   .workout-form .workout-wide { grid-column: 1 / -1; }
   .workout-total, .workout-status { color: var(--muted); font-size: 0.9rem; }
   .workout-status { margin-top: 10px; }
@@ -1381,6 +1389,12 @@
         <label id="rope-rest-label" class="workout-wide">Descanso (opcional)
           <input id="rope-rest" type="text" maxlength="20" placeholder="Ej: 2:00 o 90">
         </label>
+        <div id="rope-ballast" class="rope-ballast workout-wide">
+          <label class="rope-ballast-toggle"><input id="rope-ballast-toggle" type="checkbox" aria-controls="rope-ballast-weight"> Con lastre</label>
+          <label id="rope-ballast-weight" class="rope-ballast-weight" hidden>Lastre en kg (opcional)
+            <input id="rope-ballast-kg" type="number" inputmode="decimal" min="0.01" max="1000" step="any" placeholder="Ej: 5">
+          </label>
+        </div>
         <label id="press-repetitions-label" class="workout-wide">Repeticiones
           <input id="press-repetitions" type="number" inputmode="numeric" min="0" max="9999" step="1" placeholder="19">
         </label>
@@ -2375,7 +2389,8 @@
       const times = entry.times.split(";");
       return `<strong>${times.length} ${times.length === 1 ? "subida" : "subidas"}</strong>
         <p>${includeDate ? `${escapeHtml(entry.date)} · ` : ""}${times.map((time, index) => `${index + 1}: <span class="workout-average">${escapeHtml(time)}</span>`).join(" · ")}</p>
-        <p>Descanso: ${entry.rest ? escapeHtml(entry.rest) : "Sin especificar"}</p>`;
+        <p>Descanso: ${entry.rest ? escapeHtml(entry.rest) : "Sin especificar"}</p>
+        ${entry.ballast ? `<p>Con lastre${entry.ballastKg !== undefined ? `: ${escapeHtml(String(entry.ballastKg).replace(".", ","))} kg` : ""}</p>` : ""}`;
     }
     if (entry.sport === "press") {
       const grade = pressGrade(entry.repetitions);
@@ -2506,7 +2521,17 @@
     const times = entry.times.split(";");
     return times.length >= 1 && times.length <= 999
       && times.every(time => workoutTimeValid(time, false))
-      && (!entry.rest || workoutTimeValid(entry.rest, true));
+      && (!entry.rest || workoutTimeValid(entry.rest, true))
+      && (entry.ballast === undefined || entry.ballast === true)
+      && (entry.ballastKg === undefined || (entry.ballast === true
+        && typeof entry.ballastKg === "number" && Number.isFinite(entry.ballastKg)
+        && entry.ballastKg >= 0.01 && entry.ballastKg <= 1000));
+  }
+
+  function updateRopeBallast() {
+    const checked = document.getElementById("rope-ballast-toggle").checked;
+    document.getElementById("rope-ballast-weight").hidden = !checked;
+    document.getElementById("rope-ballast-kg").disabled = !checked;
   }
 
   function updateRopeTimes() {
@@ -2542,6 +2567,8 @@
     document.getElementById("extra-title").textContent = rope ? "Cuerda" : "Press de banca";
     document.getElementById("rope-count-label").hidden = !rope;
     document.getElementById("rope-rest-label").hidden = !rope;
+    document.getElementById("rope-ballast").hidden = !rope;
+    updateRopeBallast();
     document.getElementById("press-repetitions-label").hidden = rope;
     document.getElementById("rope-count").required = rope;
     document.getElementById("press-repetitions").required = !rope;
@@ -2590,6 +2617,16 @@
       ? { times: Array.from(document.querySelectorAll("#rope-times input"), input => input.value.trim().replace(",", ".")).join(";"),
           rest: document.getElementById("rope-rest").value.trim().replace(",", ".") }
       : { repetitions: Number(document.getElementById("press-repetitions").value) };
+    if (sport === "cuerda" && document.getElementById("rope-ballast-toggle").checked) {
+      values.ballast = true;
+      const input = document.getElementById("rope-ballast-kg");
+      if (input.value !== "") {
+        if (!input.checkValidity() || !Number.isFinite(Number(input.value)) || Number(input.value) < 0.01 || Number(input.value) > 1000) {
+          return alert("Introduce un lastre válido entre 0,01 y 1000 kg, o déjalo vacío.");
+        }
+        values.ballastKg = Number(input.value);
+      }
+    }
     const entry = { sport, ...values, date: `${match[3]}/${match[2]}/${match[1]}` };
     if (sport === "cuerda") {
       const count = document.getElementById("rope-count").value;
@@ -2611,12 +2648,19 @@
             ? Number(document.getElementById("rope-count").value) === values.times.split(";").length
               && Array.from(document.querySelectorAll("#rope-times input"), input => input.value.trim().replace(",", ".")).join(";") === values.times
               && document.getElementById("rope-rest").value.trim().replace(",", ".") === values.rest
+              && document.getElementById("rope-ballast-toggle").checked === (values.ballast === true)
+              && (values.ballast !== true || (values.ballastKg === undefined
+                ? document.getElementById("rope-ballast-kg").value === ""
+                : Number(document.getElementById("rope-ballast-kg").value) === values.ballastKg))
             : document.getElementById("press-repetitions").value === String(values.repetitions));
         if (unchanged) {
           if (sport === "cuerda") {
             document.getElementById("rope-count").value = "";
             document.getElementById("rope-times").replaceChildren();
             document.getElementById("rope-rest").value = "";
+            document.getElementById("rope-ballast-toggle").checked = false;
+            document.getElementById("rope-ballast-kg").value = "";
+            updateRopeBallast();
           } else document.getElementById("press-repetitions").value = "";
         }
         status.textContent = "Entrenamiento guardado.";
@@ -2646,6 +2690,7 @@
   }
 
   document.getElementById("rope-count").addEventListener("input", updateRopeTimes);
+  document.getElementById("rope-ballast-toggle").addEventListener("change", updateRopeBallast);
   document.getElementById("extra-form").addEventListener("submit", saveExtraWorkout);
   document.getElementById("extra-history").addEventListener("click", event => {
     const button = event.target.closest("[data-extra-id]");

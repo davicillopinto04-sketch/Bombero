@@ -25,7 +25,7 @@ Hay un calendario conjunto y uno para cada disciplina, separados del
 calendario de marcas.
 
 Al tocar dos veces «Elige una disciplina» aparecen u ocultan cuerda y press
-banca. En cuerda se registra el tiempo de cada subida y el descanso es
-opcional. En press de banca se registran repeticiones y se muestra una nota
+banca. En cuerda se registra el tiempo de cada subida; el descanso y el lastre
+(incluidos sus kilos) son opcionales. En press de banca se registran repeticiones y se muestra una nota
 estimada sobre 10 (19 equivale a 5 y 55 o más a 10), no la puntuación oficial.
 Ambos se guardan como entrenamientos, separados de las marcas de simulacro.
