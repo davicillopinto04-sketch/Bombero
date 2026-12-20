@@ -772,6 +772,39 @@
   }
   .rope-ballast[hidden] { display: none; }
   .rope-ballast-weight { margin-top: 10px; }
+  .workout-series-times {
+    grid-column: 1 / -1;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.15);
+  }
+  .workout-series-times summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 11px 12px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .workout-series-times summary::-webkit-details-marker { display: none; }
+  .workout-series-times summary::after {
+    content: "▾";
+    float: right;
+    color: var(--red);
+  }
+  .workout-series-times[open] summary::after { content: "▴"; }
+  .workout-series-times-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 0 12px 12px;
+  }
+  .workout-series-times-grid label {
+    color: var(--muted);
+  }
+  @media (max-width: 640px) {
+    .workout-series-times-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   .workout-form .workout-wide { grid-column: 1 / -1; }
   .workout-total, .workout-status { color: var(--muted); font-size: 0.9rem; }
   .workout-status { margin-top: 10px; }
@@ -1385,6 +1418,10 @@
         <label>Descanso
           <input id="workout-rest" type="text" inputmode="text" maxlength="20" placeholder="Ej: 2:00 o 90" required>
         </label>
+        <details class="workout-series-times" id="workout-series-times">
+          <summary>Tiempos por serie (opcional)</summary>
+          <div class="workout-series-times-grid" id="workout-series-times-grid"></div>
+        </details>
         <button class="btn-add workout-wide" id="workout-save" type="submit">Guardar entrenamiento</button>
       </form>
       <p class="workout-status" id="workout-save-status" role="status"></p>
@@ -2371,6 +2408,45 @@
   function updateWorkoutTotal() {
     const total = workoutTotal(document.getElementById("workout-series").value, document.getElementById("workout-distance").value);
     document.getElementById("workout-total").textContent = `Distancia total: ${total === null ? "—" : total.toLocaleString("es-ES") + " m"}`;
+    updateWorkoutSeriesTimes();
+  }
+
+  function updateWorkoutSeriesTimes() {
+    const container = document.getElementById("workout-series-times-grid");
+    if (!container) return;
+    const count = Number(document.getElementById("workout-series").value);
+    const valid = document.getElementById("workout-series").value !== "" && Number.isInteger(count) && count >= 1 && count <= 999;
+    const desired = valid ? count : 0;
+    const existing = Array.from(container.querySelectorAll("input"), input => input.value);
+    container.innerHTML = "";
+    for (let index = 1; index <= desired; index++) {
+      const label = document.createElement("label");
+      label.textContent = `Serie ${index}`;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 20;
+      input.placeholder = "Ej: 1:05";
+      input.value = existing[index - 1] || "";
+      label.appendChild(input);
+      container.appendChild(label);
+    }
+  }
+
+  function workoutSeriesTimes() {
+    const inputs = Array.from(document.querySelectorAll("#workout-series-times-grid input"));
+    const values = inputs.map(input => input.value.trim().replace(",", "."));
+    if (values.every(value => value === "")) return null;
+    if (values.length !== Number(document.getElementById("workout-series").value)
+      || values.some(value => !workoutTimeValid(value, false))) return undefined;
+    return values.join(";");
+  }
+
+  function workoutTimesValid(entry) {
+    if (!Object.prototype.hasOwnProperty.call(entry, "times")) return true;
+    if (typeof entry.times !== "string" || entry.times === "") return false;
+    const times = entry.times.split(";");
+    return times.length === entry.series
+      && times.every(time => workoutTimeValid(time, false));
   }
 
   function openWorkout(sport) {
@@ -2383,6 +2459,8 @@
     const now = new Date();
     document.getElementById("workout-date").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     document.getElementById("workout-save-status").textContent = "";
+    document.getElementById("workout-series-times").open = false;
+    document.getElementById("workout-series-times-grid").replaceChildren();
     updateWorkoutTotal();
     showView("entrenamiento-detalle");
   }
@@ -2429,6 +2507,9 @@
       <strong>${escapeHtml(entry.series)} × ${escapeHtml(entry.distance)} m</strong>
       <p>${includeDate ? `${escapeHtml(entry.date)} · ` : ""}Total: ${escapeHtml(total === null ? "—" : total.toLocaleString("es-ES"))} m</p>
       <p>Tiempo medio: <span class="workout-average">${escapeHtml(entry.average)}</span> · Descanso: ${escapeHtml(entry.rest)}</p>
+      ${typeof entry.times === "string" && entry.times
+        ? `<p>Tiempos por serie: ${entry.times.split(";").map((time, index) => `${index + 1}: ${escapeHtml(time)}`).join(" · ")}</p>`
+        : ""}
     `;
   }
 
@@ -2447,6 +2528,8 @@
     if (workoutTotal(series, distance) === null) return alert("Introduce un número válido de series y metros por serie.");
     if (!workoutTimeValid(average, false)) return alert("Introduce un tiempo medio válido, por ejemplo 1:05 o 65.5.");
     if (!workoutTimeValid(rest, true)) return alert("Introduce un descanso válido, por ejemplo 2:00 o 90.");
+    const times = workoutSeriesTimes();
+    if (times === undefined) return alert("Completa un tiempo válido en todas las series o deja vacíos todos los campos.");
 
     const status = document.getElementById("workout-save-status");
     const user = currentUser;
@@ -2456,6 +2539,7 @@
     try {
       await db.collection("workouts").add({
         sport, series: Number(series), distance: Number(distance), average, rest,
+        ...(times ? { times } : {}),
         date: `${match[3]}/${match[2]}/${match[1]}`,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
@@ -2469,6 +2553,8 @@
           document.getElementById("workout-distance").value = "";
           document.getElementById("workout-average").value = "";
           document.getElementById("workout-rest").value = "";
+          document.getElementById("workout-series-times").open = false;
+          document.getElementById("workout-series-times-grid").replaceChildren();
         }
         updateWorkoutTotal();
         status.textContent = "Entrenamiento guardado.";
@@ -2961,7 +3047,8 @@
         if ((["natacion", "carrera"].includes(workout.sport)
           && workoutTotal(workout.series, workout.distance) !== null
           && typeof workout.average === "string" && typeof workout.rest === "string"
-          && typeof workout.date === "string") || (["cuerda", "press"].includes(workout.sport) && extraWorkoutValid(workout))) {
+          && typeof workout.date === "string"
+          && workoutTimesValid(workout)) || (["cuerda", "press"].includes(workout.sport) && extraWorkoutValid(workout))) {
           nextWorkouts.push({ ...workout, id: doc.id });
         } else {
           invalidCount++;

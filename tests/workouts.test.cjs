@@ -20,13 +20,19 @@ function setup({ fail = false } = {}) {
     "workout-save": { disabled: false },
     "workout-save-status": { textContent: "" },
     "workout-total": { textContent: "" },
-    "workout-history": { innerHTML: "", textContent: "" }
+    "workout-history": { innerHTML: "", textContent: "" },
+    "workout-series-times": { open: false },
+    "workout-series-times-grid": { replaceChildren() {}, querySelectorAll: () => [] }
   };
   const saved = [];
   const deleted = [];
   const alerts = [];
   const context = {
-    document: { getElementById: id => fields[id], querySelector: () => null },
+    document: {
+      getElementById: id => fields[id],
+      querySelector: () => null,
+      querySelectorAll: () => []
+    },
     currentUser: {},
     currentSport: "carrera",
     workouts: [],
@@ -64,6 +70,10 @@ test("calcula distancias y valida tiempos sin imponer límites de simulacro", ()
   assert.equal(context.workoutTimeValid("1:60", false), false);
   assert.equal(context.workoutTimeValid("0", false), false);
   assert.equal(context.workoutTimeValid("0", true), true);
+  assert.equal(context.workoutTimesValid({ series: 4 }), true);
+  assert.equal(context.workoutTimesValid({ series: 4, times: "1:05;1:06;1:07;1:08" }), true);
+  assert.equal(context.workoutTimesValid({ series: 4, times: "1:05;1:06" }), false);
+  assert.equal(context.workoutTimesValid({ series: 4, times: "1:60;1:06;1:07;1:08" }), false);
 });
 
 test("guarda los campos exigidos por Firestore y muestra errores", async () => {
@@ -85,6 +95,23 @@ test("guarda los campos exigidos por Firestore y muestra errores", async () => {
   await invalid.context.saveWorkout({ preventDefault() {} });
   assert.equal(invalid.saved.length, 0);
   assert.match(invalid.alerts[0], /descanso válido/);
+});
+
+test("guarda tiempos por serie opcionales y exige completarlos todos", async () => {
+  const app = setup();
+  app.context.document.querySelectorAll = () => [
+    { value: "1:04" }, { value: "1:05" }, { value: "1:06" }, { value: "1:07" }
+  ];
+  await app.context.saveWorkout({ preventDefault() {} });
+  assert.equal(app.saved[0].times, "1:04;1:05;1:06;1:07");
+
+  const partial = setup();
+  partial.context.document.querySelectorAll = () => [
+    { value: "1:04" }, { value: "" }, { value: "1:06" }, { value: "1:07" }
+  ];
+  await partial.context.saveWorkout({ preventDefault() {} });
+  assert.equal(partial.saved.length, 0);
+  assert.match(partial.alerts[0], /todas las series/);
 });
 
 test("separación por deporte, historial escapado y borrado limitado", async () => {

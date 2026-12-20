@@ -24,6 +24,10 @@ automáticamente a partir del número de series y los metros por serie.
 Hay un calendario conjunto y uno para cada disciplina, separados del
 calendario de marcas.
 
+Los entrenamientos de natación y carrera permiten desplegar «Tiempos por serie»
+para registrar opcionalmente el tiempo de cada serie. También se puede dejar
+vacío y guardar solo los datos generales habituales.
+
 Al tocar dos veces «Elige una disciplina» aparecen u ocultan cuerda y press
 banca. En cuerda se registra el tiempo de cada subida; el descanso y el lastre
 (incluidos sus kilos) son opcionales. En press de banca se registran repeticiones y se muestra una nota
