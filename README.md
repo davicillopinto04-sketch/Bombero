@@ -4,10 +4,11 @@ marcas
 ## Copia de seguridad
 
 En el menú de cuenta, el icono de nube descarga un CSV con todas las marcas
-guardadas, sus fechas y sus identificadores. La descarga necesita conexión
+guardadas y todos los entrenamientos, con sus fechas y sus identificadores. La descarga necesita conexión
 para consultar los datos actuales. El archivo no se actualiza automáticamente
-y la página no incluye una función de restauración. Esta copia contiene solo
-las marcas de simulacro; no incluye los entrenamientos.
+y la página no incluye una función de restauración. El archivo
+(`copia-seguridad-FECHA.csv`) tiene dos secciones separadas: «MARCAS» (marcas de
+simulacro) y «ENTRENAMIENTOS» (natación, carrera, cuerda y press banca).
 
 El CSV usa UTF-8 y punto y coma como separador. Al importarlo en una hoja de
 cálculo, selecciona las columnas de marca y fecha como texto para evitar que

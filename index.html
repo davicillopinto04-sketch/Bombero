@@ -1318,7 +1318,7 @@
                 <path d="M5 20v-1a7 7 0 0 1 14 0v1Z"/>
               </svg>
             </button>
-            <button id="download-backup" class="account-menu-backup" type="button" aria-label="Descargar copia de marcas CSV, sin entrenamientos" title="Descargar copia de marcas CSV, sin entrenamientos" hidden>
+            <button id="download-backup" class="account-menu-backup" type="button" aria-label="Descargar copia de marcas y entrenamientos (CSV)" title="Descargar copia de marcas y entrenamientos (CSV)" hidden>
               <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M8.5 25h15a6.5 6.5 0 0 0-.8-12.95A8.5 8.5 0 0 0 6.4 13.5 5.8 5.8 0 0 0 8.5 25Z"/>
                 <path d="M13.5 22v-5h-2.3l4.8-5.8 4.8 5.8h-2.3v5Z"/>
@@ -2922,9 +2922,12 @@
     const user = currentUser;
     backupButton.disabled = true;
     try {
-      const snapshot = await db.collection("marks").get({ source: "server" });
+      const [snapshot, workoutsSnapshot] = await Promise.all([
+        db.collection("marks").get({ source: "server" }),
+        db.collection("workouts").get({ source: "server" })
+      ]);
       if (currentUser !== user) throw new Error("La sesión ha cambiado. Vuelve a intentarlo.");
-      const rows = [["Prueba", "Marca", "Fecha", "ID de prueba", "ID de marca", "Fecha de creación (UTC)"]];
+      const rows = [["MARCAS"], ["Prueba", "Marca", "Fecha", "ID de prueba", "ID de marca", "Fecha de creación (UTC)"]];
       snapshot.forEach(doc => {
         const mark = doc.data();
         if (typeof mark.testId !== "string" || typeof mark.time !== "string" || typeof mark.date !== "string") {
@@ -2933,12 +2936,23 @@
         const createdAt = mark.createdAt ? mark.createdAt.toDate().toISOString() : "";
         rows.push([tests[mark.testId]?.name || mark.testId, mark.time, mark.date, mark.testId, doc.id, createdAt]);
       });
+      const sportNames = { natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" };
+      rows.push([], ["ENTRENAMIENTOS"], ["Disciplina", "Fecha", "Series", "Metros por serie", "Tiempo medio", "Descanso",
+        "Tiempos por serie", "Con lastre", "Lastre (kg)", "Repeticiones", "ID de disciplina", "ID de entrenamiento", "Fecha de creación (UTC)"]);
+      workoutsSnapshot.forEach(doc => {
+        const workout = doc.data();
+        const createdAt = workout.createdAt && workout.createdAt.toDate ? workout.createdAt.toDate().toISOString() : "";
+        const value = field => workout[field] === undefined ? "" : workout[field];
+        rows.push([sportNames[workout.sport] || value("sport"), value("date"), value("series"), value("distance"), value("average"),
+          value("rest"), value("times"), workout.ballast ? "Sí" : "", value("ballastKg"), value("repetitions"),
+          value("sport"), doc.id, createdAt]);
+      });
       const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(";")).join("\r\n") + "\r\n";
       const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
       const link = document.createElement("a");
       try {
         link.href = url;
-        link.download = `copia-marcas-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.download = `copia-seguridad-${new Date().toISOString().slice(0, 10)}.csv`;
         document.body.appendChild(link);
         link.click();
       } finally {
