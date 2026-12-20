@@ -720,6 +720,8 @@
     margin: 0 auto;
     grid-template-columns: repeat(2, 1fr);
   }
+  .workout-detail-header { margin-bottom: 18px; }
+  .workout-detail-header .icon-btn { margin-top: 18px; }
   .workout-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .workout-form label { display: block; min-width: 0; color: var(--muted); font-size: 0.85rem; }
   .workout-form label[hidden] { display: none; }
@@ -1089,6 +1091,10 @@
   html[data-theme="light"] .account-menu-backup:hover {
     color: var(--red);
   }
+  html[data-theme="light"] .track-edit-toggle,
+  html[data-theme="light"] .track-edit-toggle:hover {
+    color: var(--red);
+  }
   .account-menu-backup:disabled {
     opacity: 0.5;
     cursor: wait;
@@ -1214,7 +1220,7 @@
     color: var(--red-dark);
   }
   html[data-theme="light"] .cal-detail .cal-detail-date {
-    color: var(--red-dark);
+    color: var(--red);
   }
   html[data-theme="light"] .cal-day.selected:not(.today) {
     border-color: var(--red-dark);
@@ -1402,14 +1408,14 @@
   <div id="entrenamiento-detalle" class="view">
     <div class="top-bar">
       <button class="back" type="button" onclick="showView('entrenamiento')">← Volver</button>
+    </div>
+    <header class="workout-detail-header">
+      <h1 id="workout-title"></h1>
+      <p>Registro de entrenamiento</p>
       <button class="icon-btn" type="button" onclick="openCalendar({ mode: 'workout', sport: currentSport }, 'entrenamiento-detalle')">
         <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span>
         <span>Calendario</span>
       </button>
-    </div>
-    <header>
-      <h1 id="workout-title"></h1>
-      <p>Registro de entrenamiento</p>
     </header>
     <div class="card">
       <form id="workout-form" class="workout-form">
@@ -1448,11 +1454,14 @@
   <div id="entrenamiento-extra" class="view">
     <div class="top-bar">
       <button class="back" type="button" onclick="showView('entrenamiento')">← Volver</button>
+    </div>
+    <header class="workout-detail-header">
+      <h1 id="extra-title"></h1>
+      <p>Registro de entrenamiento</p>
       <button class="icon-btn" type="button" onclick="openCalendar({ mode: 'workout', sport: currentSport }, 'entrenamiento-extra')">
         <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span><span>Calendario</span>
       </button>
-    </div>
-    <header><h1 id="extra-title"></h1><p>Registro de entrenamiento</p></header>
+    </header>
     <div class="card">
       <div id="press-summary" hidden></div>
       <form id="extra-form" class="workout-form">
