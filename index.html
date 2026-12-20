@@ -741,7 +741,34 @@
     display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
   }
   .workout-form .rope-ballast-toggle input {
-    width: 16px; height: 16px; margin: 0; accent-color: var(--red);
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid var(--muted);
+    border-radius: 4px;
+    background: var(--bg);
+    display: grid;
+    place-content: center;
+    flex: none;
+  }
+  .workout-form .rope-ballast-toggle input:checked {
+    background: var(--red-dark);
+    border-color: var(--red-dark);
+  }
+  .workout-form .rope-ballast-toggle input:checked::after {
+    content: "";
+    width: 7px;
+    height: 4px;
+    border-left: 2px solid white;
+    border-bottom: 2px solid white;
+    transform: translateY(-1px) rotate(-45deg);
+  }
+  .workout-form .rope-ballast-toggle input:focus-visible {
+    outline: 2px solid var(--red-soft);
+    outline-offset: 3px;
   }
   .rope-ballast[hidden] { display: none; }
   .rope-ballast-weight { margin-top: 10px; }
