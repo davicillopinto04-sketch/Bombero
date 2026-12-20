@@ -147,10 +147,6 @@
       grid-template-columns: 1fr;
       gap: 20px;
     }
-    .square-btn {
-      aspect-ratio: auto !important;
-      height: 114px;
-    }
   }
 
   .square-btn {
@@ -866,13 +862,61 @@
     .extra-workout-grid { column-gap: 28px; }
   }
   @media (max-width: 640px) {
-    .extra-workout-grid .square-btn { aspect-ratio: 2 / 1 !important; height: auto; }
-  }
-  @media (max-width: 640px) {
+    .square-btn {
+      aspect-ratio: auto !important;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 14px !important;
+      flex-direction: row !important;
+      justify-content: flex-start !important;
+      text-align: left !important;
+      gap: 16px;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .square-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--red);
+      box-shadow: none;
+    }
+    .square-btn:active {
+      transform: scale(0.97);
+      border-color: var(--red);
+      box-shadow: none;
+    }
+    .square-btn:active:not(:hover) .photo-box img { transform: none; }
+    .square-btn:active:not(:hover) .photo-box img.rope-photo { transform: scale(1.1); }
+    .square-btn .photo-box {
+      position: relative;
+      inset: auto;
+      width: 84px !important;
+      height: 84px !important;
+      flex-shrink: 0;
+      border-radius: 14px;
+    }
+    .square-btn .photo-overlay { display: none !important; }
+    .square-btn .card-labels-mobile { display: block !important; }
+    .square-btn .card-labels-desktop { display: none !important; }
+    .extra-workout-grid .square-btn { aspect-ratio: 2 / 1 !important; padding: 8px !important; }
+    .extra-workout-grid .square-btn .photo-box {
+      position: absolute;
+      inset: 8px;
+      width: auto !important;
+      height: auto !important;
+    }
+    .extra-workout-grid .square-btn .photo-overlay { display: flex !important; }
     .workout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .workout-grid .square-btn {
       aspect-ratio: 1 / 1 !important;
-      height: auto;
+      padding: 8px !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      gap: 0;
+    }
+    .workout-grid .square-btn .photo-box {
+      position: absolute;
+      inset: 8px;
+      width: auto !important;
+      height: auto !important;
     }
     .workout-grid .square-btn .photo-overlay { display: flex !important; padding: 10px; }
     .workout-grid .square-btn .card-labels-mobile { display: none !important; }
