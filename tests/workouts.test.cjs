@@ -107,6 +107,21 @@ test("guarda solo series y metros sin tiempo medio, descanso ni tiempos por seri
   });
 });
 
+test("al abrir natación los desplegables de tiempo vuelven a cerrarse", () => {
+  const app = setup();
+  app.fields["extra-save"] = { disabled: false };
+  app.fields["workout-title"] = {};
+  app.fields["workout-form"] = { reset() { app.fields["workout-series"].value = ""; } };
+  app.fields["workout-average-details"] = { open: true };
+  app.fields["workout-rest-details"] = { open: true };
+  app.fields["workout-series-times"].open = true;
+  app.context.showView = () => {};
+  app.context.openWorkout("natacion");
+  assert.equal(app.fields["workout-average-details"].open, false);
+  assert.equal(app.fields["workout-rest-details"].open, false);
+  assert.equal(app.fields["workout-series-times"].open, false);
+});
+
 test("guarda tiempos por serie opcionales y exige completarlos todos", async () => {
   const app = setup();
   app.context.document.querySelectorAll = () => [

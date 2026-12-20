@@ -31,6 +31,8 @@ el tiempo medio, el descanso y los tiempos por serie son opcionales.
 Los entrenamientos de natación y carrera permiten desplegar «Tiempos por serie»
 para registrar opcionalmente el tiempo de cada serie. También se puede dejar
 vacío y guardar solo los datos generales habituales.
+El tiempo medio y el descanso se introducen en desplegables independientes;
+el descanso de cuerda también está en un desplegable.
 
 Al tocar dos veces «Elige una disciplina» aparecen u ocultan cuerda y press
 banca. En cuerda se registra el tiempo de cada subida; el descanso y el lastre

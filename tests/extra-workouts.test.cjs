@@ -86,6 +86,24 @@ test("cuerda guarda cada tiempo y admite descanso sin especificar", async () => 
   assert.equal(rest.saved.length, 0);
 });
 
+test("el desplegable de descanso se cierra y se oculta al abrir press banca", () => {
+  const app = setup();
+  app.fields["workout-save"] = { disabled: false };
+  app.fields["extra-form"] = { reset() {} };
+  app.fields["extra-title"] = {};
+  app.fields["rope-count-label"] = {};
+  app.fields["rope-rest-label"] = { hidden: false, open: true };
+  app.fields["rope-ballast"] = {};
+  app.fields["press-repetitions-label"] = {};
+  app.context.showView = () => {};
+  app.context.openExtraWorkout("press");
+  assert.equal(app.fields["rope-rest-label"].hidden, true);
+  assert.equal(app.fields["rope-rest-label"].open, false);
+  app.context.openExtraWorkout("cuerda");
+  assert.equal(app.fields["rope-rest-label"].hidden, false);
+  assert.equal(app.fields["rope-rest-label"].open, false);
+});
+
 test("cuerda guarda el lastre opcional y sus kilos solo cuando se activan", async () => {
   const app = setup();
   app.fields["rope-ballast-toggle"].checked = true;
