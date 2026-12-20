@@ -26,6 +26,7 @@
     --red-soft: #f87171;
     --gold: #facc15;
     --border: #334155;
+    --photo-border: rgba(148, 163, 184, 0.4);
     --grade-empty: #f8fafc;
     --grade-low: #FFE500;
     --grade-base: #E2E8F0;
@@ -42,6 +43,7 @@
     --text: #282828;
     --muted: #555b61;
     --border: #c9cdd1;
+    --photo-border: rgba(148, 163, 184, 0.45);
     --grade-empty: #282828;
     --grade-base: #444b52;
   }
@@ -151,7 +153,7 @@
 
   .square-btn {
     background: var(--card);
-    border: 1px solid rgba(148, 163, 184, 0.4);
+    border: 1px solid var(--photo-border);
     color: var(--text);
     border-radius: 16px;
     aspect-ratio: 1 / 1;
@@ -714,6 +716,33 @@
     padding: 7px 8px;
     justify-content: center;
   }
+  #home .home-calendar-row .icon-btn {
+    background: rgba(30, 41, 59, 0.7);
+    border-color: rgba(148, 163, 184, 0.35);
+    color: #e2e8f0;
+  }
+  #home .home-calendar-row .icon-btn .track-icon { color: inherit; }
+  #home .home-calendar-row .icon-btn:hover,
+  #home .home-calendar-row .icon-btn:active,
+  #home .home-calendar-row .icon-btn:focus-visible {
+    background: rgba(127, 29, 45, 0.7);
+    border-color: #f87171;
+    color: #fff;
+    box-shadow: 0 0 8px rgba(220, 38, 38, 0.18);
+  }
+  html[data-theme="light"] #home .home-calendar-row .icon-btn {
+    background: rgba(255, 255, 255, 0.75);
+    border-color: rgba(148, 163, 184, 0.5);
+    color: #374151;
+  }
+  html[data-theme="light"] #home .home-calendar-row .icon-btn:hover,
+  html[data-theme="light"] #home .home-calendar-row .icon-btn:active,
+  html[data-theme="light"] #home .home-calendar-row .icon-btn:focus-visible {
+    background: rgba(254, 226, 226, 0.85);
+    border-color: var(--red);
+    color: #7f1d1d;
+    box-shadow: 0 1px 5px rgba(185, 28, 28, 0.12);
+  }
   .workout-icon {
     width: 17px;
     height: 17px;
@@ -863,65 +892,27 @@
   }
   @media (max-width: 640px) {
     .square-btn {
-      aspect-ratio: auto !important;
-      border: 2px solid var(--border);
-      border-radius: 20px;
-      padding: 14px !important;
-      flex-direction: row !important;
-      justify-content: flex-start !important;
-      text-align: left !important;
-      gap: 16px;
-      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+      aspect-ratio: 6 / 5;
     }
-    .square-btn:hover {
-      background: var(--card-hover);
-      border-color: var(--red);
-      box-shadow: none;
+    .workout-grid, .extra-workout-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
     }
-    .square-btn:active {
-      transform: scale(0.97);
-      border-color: var(--red);
-      box-shadow: none;
+    .extra-workout-grid { margin-top: 20px; }
+    .extra-workout-grid .square-btn { aspect-ratio: 6 / 5; }
+    .extra-workout-grid .photo-overlay { padding: 16px; }
+    .extra-workout-grid .title { font-size: 1.25rem; }
+    .square-btn .photo-box img.swim-photo { object-position: center 40%; }
+    .square-btn .photo-box img.run-photo { object-position: center 70%; }
+    .square-btn .photo-box img.workout-run-photo { object-position: center 45%; }
+    .square-btn .photo-box img.workout-rope-photo { object-position: center 30%; }
+    .square-btn .photo-box img.press-photo { object-position: center 55%; }
+    .square-btn .photo-box img.rope-photo {
+      object-position: center 25%;
+      transform: none;
     }
-    .square-btn:active:not(:hover) .photo-box img { transform: none; }
-    .square-btn:active:not(:hover) .photo-box img.rope-photo { transform: scale(1.1); }
-    .square-btn .photo-box {
-      position: relative;
-      inset: auto;
-      width: 84px !important;
-      height: 84px !important;
-      flex-shrink: 0;
-      border-radius: 14px;
-    }
-    .square-btn .photo-overlay { display: none !important; }
-    .square-btn .card-labels-mobile { display: block !important; }
-    .square-btn .card-labels-desktop { display: none !important; }
-    .extra-workout-grid .square-btn { aspect-ratio: 2 / 1 !important; padding: 8px !important; }
-    .extra-workout-grid .square-btn .photo-box {
-      position: absolute;
-      inset: 8px;
-      width: auto !important;
-      height: auto !important;
-    }
-    .extra-workout-grid .square-btn .photo-overlay { display: flex !important; }
-    .workout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .workout-grid .square-btn {
-      aspect-ratio: 1 / 1 !important;
-      padding: 8px !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-      gap: 0;
-    }
-    .workout-grid .square-btn .photo-box {
-      position: absolute;
-      inset: 8px;
-      width: auto !important;
-      height: auto !important;
-    }
-    .workout-grid .square-btn .photo-overlay { display: flex !important; padding: 10px; }
-    .workout-grid .square-btn .card-labels-mobile { display: none !important; }
-    .workout-grid .square-btn .card-labels-desktop { display: flex !important; }
-    .workout-grid .square-btn .title { font-size: clamp(0.9rem, 4vw, 1.15rem); }
+    .square-btn:hover .photo-box img.rope-photo,
+    .square-btn:active .photo-box img.rope-photo { transform: scale(1.04); }
   }
   @media (max-width: 360px) {
     .home-calendar-row { gap: 4px; }
@@ -1300,12 +1291,6 @@
   html[data-theme="light"] .account-menu summary::after {
     background: #737b83;
   }
-  @media (max-width: 640px) {
-    html[data-theme="light"] .square-btn .card-labels-mobile .title {
-      color: var(--text);
-      text-shadow: none;
-    }
-  }
 </style>
 </head>
 <body>
@@ -1372,7 +1357,7 @@
     <div class="home-grid">
       <button class="square-btn" onclick="showView('natacion')">
         <span class="photo-box">
-          <img id="img-swim" src="94D3B7D7-C24E-40EB-AE72-114681511C5B_SnapseedCopy.jpeg?v=c550ff0" alt="Natación">
+          <img id="img-swim" class="swim-photo" src="94D3B7D7-C24E-40EB-AE72-114681511C5B_SnapseedCopy.jpeg?v=c550ff0" alt="Natación">
           <span class="photo-overlay card-labels-desktop">
             <span class="title">Natación</span>
           </span>
@@ -1459,14 +1444,14 @@
     <div class="home-grid workout-grid">
       <button class="square-btn" type="button" onclick="openWorkout('natacion')">
         <span class="photo-box">
-          <img src="IMG_1930.jpeg" alt="">
+          <img class="swim-photo" src="IMG_1930.jpeg" alt="">
           <span class="photo-overlay card-labels-desktop"><span class="title">Natación</span></span>
         </span>
         <span class="card-labels-mobile"><span class="title">Natación</span></span>
       </button>
       <button class="square-btn" type="button" onclick="openWorkout('carrera')">
         <span class="photo-box">
-          <img src="IMG_1936.jpeg?v=eb629e4" alt="">
+          <img class="workout-run-photo" src="IMG_1936.jpeg?v=eb629e4" alt="">
           <span class="photo-overlay card-labels-desktop"><span class="title">Carrera</span></span>
         </span>
         <span class="card-labels-mobile"><span class="title">Carrera</span></span>
@@ -1475,13 +1460,13 @@
     <div class="extra-workout-grid" id="extra-workout-grid" hidden>
       <button class="square-btn" type="button" onclick="openExtraWorkout('cuerda')">
         <span class="photo-box">
-          <img src="45566DCC-EC49-40CE-9E76-05EBC5AC7D40.jpeg" alt="">
+          <img class="workout-rope-photo" src="45566DCC-EC49-40CE-9E76-05EBC5AC7D40.jpeg" alt="">
           <span class="photo-overlay"><span class="title">Cuerda</span></span>
         </span>
       </button>
       <button class="square-btn" type="button" onclick="openExtraWorkout('press')">
         <span class="photo-box">
-          <img src="35E238E3-BD2A-4AAD-86CD-7948666E7CBF.jpeg" alt="">
+          <img class="press-photo" src="35E238E3-BD2A-4AAD-86CD-7948666E7CBF.jpeg" alt="">
           <span class="photo-overlay"><span class="title">Press de banca</span></span>
         </span>
       </button>
