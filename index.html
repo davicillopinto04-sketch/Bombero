@@ -561,7 +561,6 @@
     text-align: center;
   }
   .cal-summary-toggle[hidden] { display: none; }
-  .cal-summary-toggle[aria-pressed="true"] { border-color: var(--red); }
   .cal-weekdays div {
     font-size: 0.78rem;
     color: var(--muted);
@@ -1235,6 +1234,15 @@
   }
   html[data-theme="light"] .view .icon-btn:hover {
     border-color: var(--red);
+  }
+  @media (hover: none) {
+    .icon-btn.cal-summary-toggle:hover {
+      border-color: var(--border);
+      color: var(--muted);
+    }
+    html[data-theme="light"] .view .icon-btn.cal-summary-toggle:hover {
+      border-color: #d78f8f;
+    }
   }
   html[data-theme="light"] .scale-toggle .arrow {
     color: var(--red-dark);
