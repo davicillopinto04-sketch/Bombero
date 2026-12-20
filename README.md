@@ -24,6 +24,9 @@ automáticamente a partir del número de series y los metros por serie.
 Hay un calendario conjunto y uno para cada disciplina, separados del
 calendario de marcas.
 
+En natación y carrera solo son obligatorios las series y los metros por serie;
+el tiempo medio, el descanso y los tiempos por serie son opcionales.
+
 Los entrenamientos de natación y carrera permiten desplegar «Tiempos por serie»
 para registrar opcionalmente el tiempo de cada serie. También se puede dejar
 vacío y guardar solo los datos generales habituales.

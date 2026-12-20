@@ -97,6 +97,16 @@ test("guarda los campos exigidos por Firestore y muestra errores", async () => {
   assert.match(invalid.alerts[0], /descanso válido/);
 });
 
+test("guarda solo series y metros sin tiempo medio, descanso ni tiempos por serie", async () => {
+  const app = setup();
+  app.fields["workout-average"].value = "";
+  app.fields["workout-rest"].value = "";
+  await app.context.saveWorkout({ preventDefault() {} });
+  assert.deepEqual({ ...app.saved[0] }, {
+    sport: "carrera", series: 4, distance: 300, date: "19/12/2026", createdAt: "timestamp"
+  });
+});
+
 test("guarda tiempos por serie opcionales y exige completarlos todos", async () => {
   const app = setup();
   app.context.document.querySelectorAll = () => [

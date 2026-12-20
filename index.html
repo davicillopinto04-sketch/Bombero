@@ -1412,11 +1412,11 @@
           <input id="workout-distance" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="300" required>
         </label>
         <div class="workout-total workout-wide" id="workout-total">Distancia total: —</div>
-        <label>Tiempo medio
-          <input id="workout-average" type="text" inputmode="text" maxlength="20" placeholder="Ej: 1:05 o 65.5" required>
+        <label>Tiempo medio (opcional)
+          <input id="workout-average" type="text" inputmode="text" maxlength="20" placeholder="Ej: 1:05 o 65.5">
         </label>
-        <label>Descanso
-          <input id="workout-rest" type="text" inputmode="text" maxlength="20" placeholder="Ej: 2:00 o 90" required>
+        <label>Descanso (opcional)
+          <input id="workout-rest" type="text" inputmode="text" maxlength="20" placeholder="Ej: 2:00 o 90">
         </label>
         <details class="workout-series-times" id="workout-series-times">
           <summary>Tiempos por serie (opcional)</summary>
@@ -2506,7 +2506,7 @@
     return `
       <strong>${escapeHtml(entry.series)} × ${escapeHtml(entry.distance)} m</strong>
       <p>${includeDate ? `${escapeHtml(entry.date)} · ` : ""}Total: ${escapeHtml(total === null ? "—" : total.toLocaleString("es-ES"))} m</p>
-      <p>Tiempo medio: <span class="workout-average">${escapeHtml(entry.average)}</span> · Descanso: ${escapeHtml(entry.rest)}</p>
+      <p>Tiempo medio: ${entry.average ? `<span class="workout-average">${escapeHtml(entry.average)}</span>` : "Sin especificar"} · Descanso: ${entry.rest ? escapeHtml(entry.rest) : "Sin especificar"}</p>
       ${typeof entry.times === "string" && entry.times
         ? `<p>Tiempos por serie: ${entry.times.split(";").map((time, index) => `${index + 1}: ${escapeHtml(time)}`).join(" · ")}</p>`
         : ""}
@@ -2526,8 +2526,8 @@
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateInput.value);
     if (!match || !dateInput.checkValidity()) return alert("Introduce una fecha válida.");
     if (workoutTotal(series, distance) === null) return alert("Introduce un número válido de series y metros por serie.");
-    if (!workoutTimeValid(average, false)) return alert("Introduce un tiempo medio válido, por ejemplo 1:05 o 65.5.");
-    if (!workoutTimeValid(rest, true)) return alert("Introduce un descanso válido, por ejemplo 2:00 o 90.");
+    if (average && !workoutTimeValid(average, false)) return alert("Introduce un tiempo medio válido, por ejemplo 1:05 o 65.5.");
+    if (rest && !workoutTimeValid(rest, true)) return alert("Introduce un descanso válido, por ejemplo 2:00 o 90.");
     const times = workoutSeriesTimes();
     if (times === undefined) return alert("Completa un tiempo válido en todas las series o deja vacíos todos los campos.");
 
@@ -2538,7 +2538,9 @@
     status.textContent = "Guardando entrenamiento… Si no hay conexión, espera a que se restablezca.";
     try {
       await db.collection("workouts").add({
-        sport, series: Number(series), distance: Number(distance), average, rest,
+        sport, series: Number(series), distance: Number(distance),
+        ...(average ? { average } : {}),
+        ...(rest ? { rest } : {}),
         ...(times ? { times } : {}),
         date: `${match[3]}/${match[2]}/${match[1]}`,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -3046,7 +3048,8 @@
         const workout = doc.data();
         if ((["natacion", "carrera"].includes(workout.sport)
           && workoutTotal(workout.series, workout.distance) !== null
-          && typeof workout.average === "string" && typeof workout.rest === "string"
+          && (workout.average === undefined || typeof workout.average === "string")
+          && (workout.rest === undefined || typeof workout.rest === "string")
           && typeof workout.date === "string"
           && workoutTimesValid(workout)) || (["cuerda", "press"].includes(workout.sport) && extraWorkoutValid(workout))) {
           nextWorkouts.push({ ...workout, id: doc.id });
