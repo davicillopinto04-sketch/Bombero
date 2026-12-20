@@ -560,6 +560,9 @@
     gap: 6px;
     text-align: center;
   }
+  .cal-summary-toggle { margin-bottom: 14px; }
+  .cal-summary-toggle[hidden] { display: none; }
+  .cal-summary-toggle[aria-pressed="true"] { border-color: var(--red); }
   .cal-weekdays div {
     font-size: 0.78rem;
     color: var(--muted);
@@ -597,6 +600,27 @@
     background: #334155;
     border-color: var(--text);
   }
+  .cal-days.show-workout-summaries { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .show-workout-summaries .cal-day {
+    aspect-ratio: auto;
+    min-width: 0;
+    min-height: 64px;
+    padding: 5px 2px;
+    justify-content: flex-start;
+  }
+  .cal-workout-summary {
+    width: 100%;
+    margin-top: 3px;
+    font-size: clamp(0.61rem, 1.8vw, 0.78rem);
+    line-height: 1.15;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .cal-workout-summary.swim { color: #38bdf8; }
+  html[data-theme="light"] .cal-workout-summary.swim { color: #00678e; }
+  .cal-workout-summary.run { color: #ef6b68; }
+  html[data-theme="light"] .cal-workout-summary.run { color: #b52e2b; }
+  .cal-workout-more { color: var(--muted); font-size: 0.7rem; }
   .cal-dots {
     display: flex;
     gap: 3px;
@@ -1645,6 +1669,7 @@
       </div>
       <div class="cal-year-grid" id="cal-year-months" hidden></div>
       <div id="cal-month-view">
+        <button id="cal-summary-toggle" class="icon-btn cal-summary-toggle" type="button" aria-pressed="false" onclick="toggleWorkoutCalendarSummaries()" hidden>Ver resúmenes</button>
         <div class="cal-weekdays">
           <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
         </div>
@@ -1784,6 +1809,7 @@
 
   // Estado del calendario
   let calConfig = { mode: "all", testId: null };
+  let calWorkoutSummaries = false;
   let calReturnView = "home";
   let calDate = new Date();
   let calYearView = false;
@@ -2150,6 +2176,7 @@
       config = { ...config, sports: extraHidden ? ["natacion", "carrera"] : ["natacion", "carrera", "cuerda", "press"] };
     }
     calConfig = config;
+    calWorkoutSummaries = false;
     calReturnView = returnView;
     calDate = new Date();
     calYearView = false;
@@ -2185,6 +2212,25 @@
     selectedDateStr = null;
     calYearView = false;
     renderCalendar();
+  }
+
+  function workoutCalendarSupportsSummaries() {
+    return calConfig.mode === "workout" && ["all", "natacion", "carrera"].includes(calConfig.sport);
+  }
+
+  function toggleWorkoutCalendarSummaries() {
+    if (!workoutCalendarSupportsSummaries()) return;
+    calWorkoutSummaries = !calWorkoutSummaries;
+    renderCalendar();
+  }
+
+  function workoutCalendarDaySummaries(dayEntries) {
+    const entries = dayEntries.filter(entry => entry.sport === "natacion" || entry.sport === "carrera");
+    const summaries = entries.slice(0, 2).map(entry =>
+      `<div class="cal-workout-summary ${entry.sport === "natacion" ? "swim" : "run"}">${escapeHtml(entry.series)} × ${escapeHtml(entry.distance)}</div>`
+    ).join("");
+    const more = entries.length > 2 ? `<div class="cal-workout-more" title="Selecciona el día para ver todos los entrenamientos">+${entries.length - 2}</div>` : "";
+    return summaries + more;
   }
 
   function getActiveTestIds() {
@@ -2275,6 +2321,11 @@
     const month = calDate.getMonth();
     const formattedMonth = calDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
     const monthName = formattedMonth.charAt(0).toLocaleUpperCase("es-ES") + formattedMonth.slice(1);
+    const summaryToggle = document.getElementById("cal-summary-toggle");
+    const showSummaries = workoutCalendarSupportsSummaries() && calWorkoutSummaries;
+    summaryToggle.hidden = !workoutCalendarSupportsSummaries();
+    summaryToggle.setAttribute("aria-pressed", String(showSummaries));
+    document.getElementById("cal-days").classList.toggle("show-workout-summaries", showSummaries);
 
     const testTitle = document.getElementById("cal-test-title");
     testTitle.textContent = calConfig.mode === "workout" ? (calConfig.sport === "all" ? (calConfig.sports && calConfig.sports.length === 2 ? "Natación y carrera" : "Entrenamientos") : `Entrenamiento · ${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" }[calConfig.sport]}`)
@@ -2326,13 +2377,15 @@
       if (dateStr === todayStr) classes.push("today");
       if (dateStr === selectedDateStr) classes.push("selected");
 
-      const dots = getDayDots(dayEntries)
+      const dotEntries = showSummaries ? dayEntries.filter(entry => entry.sport !== "natacion" && entry.sport !== "carrera") : dayEntries;
+      const dots = getDayDots(dotEntries)
         .map(color => `<span class="cal-dot" style="background:${color}"></span>`)
         .join("");
 
       html += `
         <div class="${classes.join(" ")}" onclick="selectCalendarDay('${dateStr}')">
           <span>${d}</span>
+          ${showSummaries ? workoutCalendarDaySummaries(dayEntries) : ""}
           <div class="cal-dots">${dots}</div>
         </div>
       `;

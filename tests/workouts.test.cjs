@@ -275,3 +275,32 @@ test("calendarios filtran cada disciplina, muestran detalles y respetan estados 
   app.context.renderCalendarDetail("19/12/2026", byDate);
   assert.match(fields["cal-detail"].innerHTML, /class="cal-detail-date">19\/12\/2026/);
 });
+
+test("resúmenes del calendario muestran series y metros solo para natación y carrera", () => {
+  const app = setup();
+  const code = html.slice(html.indexOf("  function workoutCalendarSupportsSummaries("), html.indexOf("  function getActiveTestIds("));
+  app.context.calConfig = { mode: "workout", sport: "natacion" };
+  vm.runInContext(code, app.context);
+  for (const sport of ["natacion", "carrera", "all"]) {
+    app.context.calConfig.sport = sport;
+    assert.equal(app.context.workoutCalendarSupportsSummaries(), true);
+  }
+  for (const sport of ["cuerda", "press"]) {
+    app.context.calConfig.sport = sport;
+    assert.equal(app.context.workoutCalendarSupportsSummaries(), false);
+  }
+  app.context.calConfig = { mode: "all" };
+  assert.equal(app.context.workoutCalendarSupportsSummaries(), false);
+
+  const summaries = app.context.workoutCalendarDaySummaries([
+    { sport: "natacion", series: 4, distance: 100 },
+    { sport: "carrera", series: 8, distance: 200 },
+    { sport: "natacion", series: 3, distance: 50 },
+    { sport: "cuerda" }
+  ]);
+  assert.match(summaries, /swim">4 × 100/);
+  assert.match(summaries, /run">8 × 200/);
+  assert.match(summaries, />\+1</);
+  assert.doesNotMatch(summaries, /undefined|3 × 50/);
+  assert.equal(app.context.workoutCalendarDaySummaries([{ sport: "press" }]), "");
+});
