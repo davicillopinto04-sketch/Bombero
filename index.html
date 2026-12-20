@@ -1406,17 +1406,17 @@
           <input id="workout-date" type="date" min="1000-01-01" max="9999-12-31" required>
         </label>
         <label>Series
-          <input id="workout-series" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="4" required>
+          <input id="workout-series" type="number" inputmode="numeric" min="1" max="999" step="1" required>
         </label>
         <label>Metros por serie
-          <input id="workout-distance" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="300" required>
+          <input id="workout-distance" type="number" inputmode="numeric" min="1" max="100000" step="1" required>
         </label>
         <div class="workout-total workout-wide" id="workout-total">Distancia total: —</div>
         <label>Tiempo medio (opcional)
-          <input id="workout-average" type="text" inputmode="text" maxlength="20" placeholder="Ej: 1:05 o 65.5">
+          <input id="workout-average" type="text" inputmode="text" maxlength="20">
         </label>
         <label>Descanso (opcional)
-          <input id="workout-rest" type="text" inputmode="text" maxlength="20" placeholder="Ej: 2:00 o 90">
+          <input id="workout-rest" type="text" inputmode="text" maxlength="20">
         </label>
         <details class="workout-series-times" id="workout-series-times">
           <summary>Tiempos por serie (opcional)</summary>
@@ -1447,20 +1447,20 @@
           <input id="extra-date" type="date" min="1000-01-01" max="9999-12-31" required>
         </label>
         <label id="rope-count-label" class="workout-wide">Número de subidas
-          <input id="rope-count" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="4">
+          <input id="rope-count" type="number" inputmode="numeric" min="1" max="999" step="1">
         </label>
         <div id="rope-times" class="rope-times workout-wide"></div>
         <label id="rope-rest-label" class="workout-wide">Descanso (opcional)
-          <input id="rope-rest" type="text" maxlength="20" placeholder="Ej: 2:00 o 90">
+          <input id="rope-rest" type="text" maxlength="20">
         </label>
         <div id="rope-ballast" class="rope-ballast workout-wide">
           <label class="rope-ballast-toggle"><input id="rope-ballast-toggle" type="checkbox" aria-controls="rope-ballast-weight"> Con lastre</label>
           <label id="rope-ballast-weight" class="rope-ballast-weight" hidden>Lastre en kg (opcional)
-            <input id="rope-ballast-kg" type="number" inputmode="decimal" min="0.01" max="1000" step="any" placeholder="Ej: 5">
+            <input id="rope-ballast-kg" type="number" inputmode="decimal" min="0.01" max="1000" step="any">
           </label>
         </div>
         <label id="press-repetitions-label" class="workout-wide">Repeticiones
-          <input id="press-repetitions" type="number" inputmode="numeric" min="0" max="9999" step="1" placeholder="19">
+          <input id="press-repetitions" type="number" inputmode="numeric" min="0" max="9999" step="1">
         </label>
         <button class="btn-add workout-wide" id="extra-save" type="submit">Guardar entrenamiento</button>
       </form>
@@ -2425,7 +2425,6 @@
       const input = document.createElement("input");
       input.type = "text";
       input.maxLength = 20;
-      input.placeholder = "Ej: 1:05";
       input.value = existing[index - 1] || "";
       label.appendChild(input);
       container.appendChild(label);
@@ -2664,7 +2663,6 @@
       time.type = "text";
       time.inputMode = "text";
       time.maxLength = 20;
-      time.placeholder = "Ej: 12.50";
       time.required = true;
       label.appendChild(time);
       container.appendChild(label);
