@@ -1108,6 +1108,9 @@
   html[data-theme="light"] .cal-nav {
     color: var(--red-dark);
   }
+  html[data-theme="light"] .cal-detail .cal-detail-date {
+    color: var(--red-dark);
+  }
   html[data-theme="light"] .cal-day.selected:not(.today) {
     border-color: var(--red-dark);
   }
@@ -2155,7 +2158,7 @@
         return;
       }
       const items = byDate[dateStr] || [];
-      box.innerHTML = `${notice}<h3>${escapeHtml(dateStr)}</h3>${items.length
+      box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>${items.length
         ? items.map(item => `<div class="workout-entry"><div>${workoutDetailsHtml(item, false)}</div></div>`).join("")
         : '<div class="empty">Sin entrenamientos registrados este día</div>'}`;
       return;
@@ -2166,11 +2169,11 @@
     }
     const items = byDate[dateStr] || [];
     if (items.length === 0) {
-      box.innerHTML = `<h3>${dateStr}</h3><div class="empty">Sin marcas registradas este día</div>`;
+      box.innerHTML = `<h3 class="cal-detail-date">${dateStr}</h3><div class="empty">Sin marcas registradas este día</div>`;
       return;
     }
     box.innerHTML = `
-      <h3>${dateStr}</h3>
+      <h3 class="cal-detail-date">${dateStr}</h3>
       ${items.map(item => {
         const g = getGradeInfo(item.testId, item.time);
         return `

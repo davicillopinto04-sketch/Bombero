@@ -164,6 +164,7 @@ test("calendarios filtran cada disciplina, muestran detalles y respetan estados 
   assert.equal(byDate["19/12/2026"].length, 2);
   assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"])], ["#38bdf8"]);
   app.context.renderCalendarDetail("19/12/2026", byDate);
+  assert.match(fields["cal-detail"].innerHTML, /class="cal-detail-date">19\/12\/2026/);
   assert.match(fields["cal-detail"].innerHTML, /5 × 100 m/);
   assert.match(fields["cal-detail"].innerHTML, /3 × 50 m/);
   assert.match(fields["cal-detail"].innerHTML, /class="workout-average">&lt;1:30&gt;/);
@@ -174,6 +175,7 @@ test("calendarios filtran cada disciplina, muestran detalles y respetan estados 
   assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"])], ["#b52e2b"]);
   app.context.workoutFromCache = true;
   app.context.renderCalendarDetail("18/12/2026", byDate);
+  assert.match(fields["cal-detail"].innerHTML, /class="cal-detail-date">18\/12\/2026/);
   assert.match(fields["cal-detail"].innerHTML, /podrían estar incompletos/);
   assert.match(fields["cal-detail"].innerHTML, /Sin entrenamientos/);
   app.context.workoutState = "error";
@@ -183,4 +185,10 @@ test("calendarios filtran cada disciplina, muestran detalles y respetan estados 
   byDate = app.context.getEntriesByDate();
   assert.equal(byDate["19/12/2026"][0].time, "1:23");
   assert.equal(byDate["19/12/2026"].length, 1);
+  app.context.renderCalendarDetail("18/12/2026", byDate);
+  assert.match(fields["cal-detail"].innerHTML, /class="cal-detail-date">18\/12\/2026/);
+  app.context.tests = { natacion: { name: "Natación" } };
+  app.context.getGradeInfo = () => ({ color: "red", noteLabel: "~5" });
+  app.context.renderCalendarDetail("19/12/2026", byDate);
+  assert.match(fields["cal-detail"].innerHTML, /class="cal-detail-date">19\/12\/2026/);
 });
