@@ -722,6 +722,7 @@
   }
   .workout-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .workout-form label { display: block; min-width: 0; color: var(--muted); font-size: 0.85rem; }
+  .workout-form label[hidden] { display: none; }
   .workout-form input {
     margin: 6px 0 0;
     padding: 11px;
@@ -750,6 +751,24 @@
   }
   .workout-entry p { margin-top: 4px; color: var(--muted); font-size: 0.88rem; }
   .workout-average { color: var(--text); font-size: 1rem; }
+  .discipline-toggle {
+    background: none; border: 0; color: var(--muted); font: inherit;
+    padding: 0; cursor: pointer; touch-action: manipulation;
+  }
+  .extra-workout-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px; max-width: 640px; margin: 12px auto 0;
+  }
+  .extra-workout-grid[hidden] { display: none; }
+  .extra-workout-grid .square-btn { aspect-ratio: 2 / 1; }
+  .extra-workout-grid .photo-overlay { display: flex !important; padding: 10px; }
+  .extra-workout-grid .title { font-size: clamp(0.9rem, 3.5vw, 1.15rem); }
+  .rope-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #press-summary:not([hidden]) { margin-bottom: 18px; }
+  @media (max-width: 640px) {
+    .extra-workout-grid .square-btn { aspect-ratio: 2 / 1 !important; padding: 8px !important; }
+    .extra-workout-grid .square-btn .photo-box { width: 100% !important; height: 100% !important; }
+  }
   @media (max-width: 640px) {
     .workout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .workout-grid .square-btn {
@@ -1267,7 +1286,7 @@
     </div>
     <header>
       <h1>Entrenamiento</h1>
-      <p>Elige una disciplina</p>
+      <p><button class="discipline-toggle" type="button" id="discipline-toggle" aria-expanded="false" aria-controls="extra-workout-grid">Elige una disciplina</button></p>
     </header>
     <div class="home-grid workout-grid">
       <button class="square-btn" type="button" onclick="openWorkout('natacion')">
@@ -1283,6 +1302,20 @@
           <span class="photo-overlay card-labels-desktop"><span class="title">Carrera</span></span>
         </span>
         <span class="card-labels-mobile"><span class="title">Carrera</span></span>
+      </button>
+    </div>
+    <div class="extra-workout-grid" id="extra-workout-grid" hidden>
+      <button class="square-btn" type="button" onclick="openExtraWorkout('cuerda')">
+        <span class="photo-box">
+          <img src="45566DCC-EC49-40CE-9E76-05EBC5AC7D40.jpeg" alt="">
+          <span class="photo-overlay"><span class="title">Cuerda</span></span>
+        </span>
+      </button>
+      <button class="square-btn" type="button" onclick="openExtraWorkout('press')">
+        <span class="photo-box">
+          <img src="35E238E3-BD2A-4AAD-86CD-7948666E7CBF.jpeg" alt="">
+          <span class="photo-overlay"><span class="title">Press banca</span></span>
+        </span>
       </button>
     </div>
   </div>
@@ -1324,6 +1357,37 @@
         <h3>Historial</h3>
         <div id="workout-history" aria-live="polite"></div>
       </div>
+    </div>
+  </div>
+
+  <div id="entrenamiento-extra" class="view">
+    <div class="top-bar">
+      <button class="back" type="button" onclick="showView('entrenamiento')">← Volver</button>
+      <button class="icon-btn" type="button" onclick="openCalendar({ mode: 'workout', sport: currentSport }, 'entrenamiento-extra')">
+        <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span><span>Calendario</span>
+      </button>
+    </div>
+    <header><h1 id="extra-title"></h1><p>Registro de entrenamiento</p></header>
+    <div class="card">
+      <div id="press-summary" hidden></div>
+      <form id="extra-form" class="workout-form">
+        <label class="workout-wide">Fecha
+          <input id="extra-date" type="date" min="1000-01-01" max="9999-12-31" required>
+        </label>
+        <label id="rope-count-label" class="workout-wide">Número de subidas
+          <input id="rope-count" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="4">
+        </label>
+        <div id="rope-times" class="rope-times workout-wide"></div>
+        <label id="rope-rest-label" class="workout-wide">Descanso (opcional)
+          <input id="rope-rest" type="text" maxlength="20" placeholder="Ej: 2:00 o 90">
+        </label>
+        <label id="press-repetitions-label" class="workout-wide">Repeticiones
+          <input id="press-repetitions" type="number" inputmode="numeric" min="0" max="9999" step="1" placeholder="19">
+        </label>
+        <button class="btn-add workout-wide" id="extra-save" type="submit">Guardar entrenamiento</button>
+      </form>
+      <p class="workout-status" id="extra-status" role="status"></p>
+      <div class="workout-history"><h3>Historial</h3><div id="extra-history" aria-live="polite"></div></div>
     </div>
   </div>
 
@@ -1724,6 +1788,7 @@
       renderDetail(currentDetailTest, "detail-content");
     } else if (activeView.id === "calendario") renderCalendar();
     else if (activeView.id === "entrenamiento-detalle") renderWorkouts();
+    else if (activeView.id === "entrenamiento-extra") renderExtraWorkouts();
   }
 
   function renderDetail(testId, containerId) {
@@ -1806,9 +1871,10 @@
       }
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById(calReturnView).classList.add("active");
+      if (calReturnView === "entrenamiento-extra") renderExtraWorkouts();
     } else if (activeView.id === "detail-carrera") {
       showView("carrera");
-    } else if (activeView.id === "entrenamiento-detalle") {
+    } else if (activeView.id === "entrenamiento-detalle" || activeView.id === "entrenamiento-extra") {
       showView("entrenamiento");
     } else if (["natacion", "carrera", "cuerda", "pistas", "entrenamiento"].includes(activeView.id)) {
       showView("home");
@@ -2031,9 +2097,11 @@
         const colors = [];
         if (dayEntries.some(entry => entry.sport === "natacion")) colors.push("#38bdf8");
         if (dayEntries.some(entry => entry.sport === "carrera")) colors.push(generalRunningColor);
+        if (dayEntries.some(entry => entry.sport === "cuerda")) colors.push("#eab308");
+        if (dayEntries.some(entry => entry.sport === "press")) colors.push("#a78bfa");
         return colors;
       }
-      return [calConfig.sport === "natacion" ? "#38bdf8" : generalRunningColor];
+      return [{ natacion: "#38bdf8", carrera: generalRunningColor, cuerda: "#eab308", press: "#a78bfa" }[calConfig.sport]];
     }
     if (calConfig.mode === "all") {
       const groupsPresent = [];
@@ -2060,6 +2128,8 @@
       legend.innerHTML = `
         <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
         <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRunningColor}"></span>Carrera</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#eab308"></span>Cuerda</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#a78bfa"></span>Press banca</span>
       `;
     } else if (calConfig.mode === "all") {
       legend.innerHTML = `
@@ -2085,7 +2155,7 @@
     const monthName = formattedMonth.charAt(0).toLocaleUpperCase("es-ES") + formattedMonth.slice(1);
 
     const testTitle = document.getElementById("cal-test-title");
-    testTitle.textContent = calConfig.mode === "workout" ? (calConfig.sport === "all" ? "Entrenamientos" : `Entrenamiento · ${calConfig.sport === "natacion" ? "Natación" : "Carrera"}`)
+    testTitle.textContent = calConfig.mode === "workout" ? (calConfig.sport === "all" ? "Entrenamientos" : `Entrenamiento · ${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press banca" }[calConfig.sport]}`)
       : calConfig.mode === "single" ? tests[calConfig.testId].name
       : calConfig.mode === "running" ? "Carrera" : "";
     testTitle.hidden = !testTitle.textContent;
@@ -2174,7 +2244,7 @@
       }
       const items = byDate[dateStr] || [];
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>${items.length
-        ? items.map(item => `<div class="workout-entry"><div>${calConfig.sport === "all" ? `<p>${item.sport === "natacion" ? "Natación" : "Carrera"}</p>` : ""}${workoutDetailsHtml(item, false)}</div></div>`).join("")
+        ? items.map(item => `<div class="workout-entry"><div>${calConfig.sport === "all" ? `<p>${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press banca" }[item.sport]}</p>` : ""}${workoutDetailsHtml(item, false)}</div></div>`).join("")
         : '<div class="empty">Sin entrenamientos registrados este día</div>'}`;
       return;
     }
@@ -2264,7 +2334,7 @@
 
   function openWorkout(sport) {
     if (!["natacion", "carrera"].includes(sport)) return;
-    if (document.getElementById("workout-save").disabled) return alert("Espera a que termine de guardarse el entrenamiento.");
+    if (document.getElementById("workout-save").disabled || document.getElementById("extra-save").disabled) return alert("Espera a que termine de guardarse el entrenamiento.");
     currentSport = sport;
     document.getElementById("workout-title").textContent = sport === "natacion" ? "Natación" : "Carrera";
     const form = document.getElementById("workout-form");
@@ -2301,6 +2371,17 @@
   }
 
   function workoutDetailsHtml(entry, includeDate) {
+    if (entry.sport === "cuerda") {
+      const times = entry.times.split(";");
+      return `<strong>${times.length} ${times.length === 1 ? "subida" : "subidas"}</strong>
+        <p>${includeDate ? `${escapeHtml(entry.date)} · ` : ""}${times.map((time, index) => `${index + 1}: <span class="workout-average">${escapeHtml(time)}</span>`).join(" · ")}</p>
+        <p>Descanso: ${entry.rest ? escapeHtml(entry.rest) : "Sin especificar"}</p>`;
+    }
+    if (entry.sport === "press") {
+      const grade = pressGrade(entry.repetitions);
+      return `<strong>${escapeHtml(entry.repetitions)} repeticiones</strong>
+        <p>${includeDate ? `${escapeHtml(entry.date)} · ` : ""}Nota estimada: <span style="color:${grade.color}">${grade.noteLabel}</span></p>`;
+    }
     const total = workoutTotal(entry.series, entry.distance);
     return `
       <strong>${escapeHtml(entry.series)} × ${escapeHtml(entry.distance)} m</strong>
@@ -2380,6 +2461,195 @@
   document.getElementById("workout-history").addEventListener("click", event => {
     const button = event.target.closest("[data-workout-id]");
     if (button) deleteWorkout(button.dataset.workoutId);
+  });
+
+  let disciplineTaps = 0;
+  let disciplineTimer = null;
+  document.getElementById("discipline-toggle").addEventListener("click", event => {
+    disciplineTaps++;
+    clearTimeout(disciplineTimer);
+    if (disciplineTaps === 3) {
+      const grid = document.getElementById("extra-workout-grid");
+      grid.hidden = !grid.hidden;
+      event.currentTarget.setAttribute("aria-expanded", String(!grid.hidden));
+      disciplineTaps = 0;
+    } else {
+      disciplineTimer = setTimeout(() => { disciplineTaps = 0; }, 1800);
+    }
+  });
+
+  function pressGrade(repetitions) {
+    if (repetitions < 19) return { color: "var(--grade-low)", noteLabel: "No apto (&lt; 5)" };
+    if (repetitions >= 55) return { color: "var(--grade-perfect)", noteLabel: "10", isPerfect: true };
+    const note = Math.min(9.9, Number((5 + (repetitions - 19) * 5 / 36).toFixed(1)));
+    const color = note >= 9 ? "var(--grade-nine)" : note >= 8 ? "var(--grade-eight)"
+      : note >= 7 ? "var(--grade-seven)" : "var(--grade-base)";
+    return { color, noteLabel: `~${note}` };
+  }
+
+  function pressScaleHtml() {
+    const values = [19, 26, 33, 40, 47, 55];
+    return `<div class="scale-box"><button type="button" class="scale-toggle" onclick="toggleScale(this)">
+      <span>Tabla de equivalencias aproximadas</span><span class="arrow">▾</span></button>
+      <div class="scale-grid" style="display:none;">${values.map((value, index) => {
+        const grade = pressGrade(value);
+        return `<div class="scale-item"><span class="n" style="color:${grade.color}">~${index + 5}</span><span class="t">${value}${value === 55 ? "+" : ""} rep.</span></div>`;
+      }).join("")}</div></div>`;
+  }
+
+  function extraWorkoutValid(entry) {
+    if (!entry || typeof entry.date !== "string" || !/^\d{2}\/\d{2}\/\d{4}$/.test(entry.date)) return false;
+    if (entry.sport === "press") {
+      return Number.isInteger(entry.repetitions) && entry.repetitions >= 0 && entry.repetitions <= 9999;
+    }
+    if (entry.sport !== "cuerda" || typeof entry.times !== "string" || typeof entry.rest !== "string") return false;
+    const times = entry.times.split(";");
+    return times.length >= 1 && times.length <= 999
+      && times.every(time => workoutTimeValid(time, false))
+      && (!entry.rest || workoutTimeValid(entry.rest, true));
+  }
+
+  function updateRopeTimes() {
+    const input = document.getElementById("rope-count");
+    const count = Number(input.value);
+    const container = document.getElementById("rope-times");
+    const valid = input.value !== "" && Number.isInteger(count) && count >= 1 && count <= 999;
+    const desired = valid ? count : 0;
+    while (container.children.length > desired) container.lastElementChild.remove();
+    while (container.children.length < desired) {
+      const index = container.children.length + 1;
+      const label = document.createElement("label");
+      label.textContent = `Subida ${index}`;
+      const time = document.createElement("input");
+      time.type = "text";
+      time.inputMode = "text";
+      time.maxLength = 20;
+      time.placeholder = "Ej: 12.50";
+      time.required = true;
+      label.appendChild(time);
+      container.appendChild(label);
+    }
+  }
+
+  function openExtraWorkout(sport) {
+    if (!["cuerda", "press"].includes(sport)) return;
+    if (document.getElementById("extra-save").disabled || document.getElementById("workout-save").disabled) {
+      return alert("Espera a que termine de guardarse el entrenamiento.");
+    }
+    currentSport = sport;
+    document.getElementById("extra-form").reset();
+    const rope = sport === "cuerda";
+    document.getElementById("extra-title").textContent = rope ? "Cuerda" : "Press banca";
+    document.getElementById("rope-count-label").hidden = !rope;
+    document.getElementById("rope-rest-label").hidden = !rope;
+    document.getElementById("press-repetitions-label").hidden = rope;
+    document.getElementById("rope-count").required = rope;
+    document.getElementById("press-repetitions").required = !rope;
+    document.getElementById("rope-times").replaceChildren();
+    document.getElementById("extra-status").textContent = "";
+    const now = new Date();
+    document.getElementById("extra-date").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    showView("entrenamiento-extra");
+    renderExtraWorkouts();
+  }
+
+  function renderExtraWorkouts() {
+    const history = document.getElementById("extra-history");
+    const summary = document.getElementById("press-summary");
+    if (!["cuerda", "press"].includes(currentSport)) return;
+    const entries = sortEntriesByDate(workouts.filter(entry => entry.sport === currentSport));
+    summary.hidden = currentSport !== "press";
+    if (currentSport === "press") {
+      const latest = entries[0];
+      const grade = latest ? pressGrade(latest.repetitions) : { color: "var(--grade-empty)", noteLabel: "" };
+      summary.innerHTML = `<div class="best-wrap"><div class="best ${grade.isPerfect ? "perfect-score" : ""}" style="color:${grade.color}">${latest ? latest.repetitions : "—"}</div>
+        ${latest ? `<div class="best-note">Nota estimada: <strong style="color:${grade.color}">${grade.noteLabel}</strong></div>` : ""}</div>${pressScaleHtml()}`;
+    }
+    if (workoutState === "loading") {
+      history.textContent = "Cargando entrenamientos…";
+    } else if (workoutState === "error") {
+      history.textContent = "No se pudieron cargar los entrenamientos. Comprueba la conexión y recarga la página o vuelve a iniciar sesión.";
+    } else {
+      history.innerHTML = workoutStatusNotice() + (entries.length ? entries.map(entry => `
+        <div class="workout-entry"><div>${workoutDetailsHtml(entry, true)}</div>
+        <button class="del-btn" type="button" data-extra-id="${escapeHtmlAttribute(entry.id)}" aria-label="Borrar entrenamiento" title="Borrar entrenamiento">✕</button></div>
+      `).join("") : '<div class="empty">Todavía no hay entrenamientos</div>');
+    }
+  }
+
+  async function saveExtraWorkout(event) {
+    event.preventDefault();
+    if (!currentUser || !["cuerda", "press"].includes(currentSport)) return alert("Inicia sesión para guardar entrenamientos.");
+    const button = document.getElementById("extra-save");
+    if (button.disabled) return;
+    const dateInput = document.getElementById("extra-date");
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateInput.value);
+    if (!match || !dateInput.checkValidity()) return alert("Introduce una fecha válida.");
+    const sport = currentSport;
+    const values = sport === "cuerda"
+      ? { times: Array.from(document.querySelectorAll("#rope-times input"), input => input.value.trim().replace(",", ".")).join(";"),
+          rest: document.getElementById("rope-rest").value.trim().replace(",", ".") }
+      : { repetitions: Number(document.getElementById("press-repetitions").value) };
+    const entry = { sport, ...values, date: `${match[3]}/${match[2]}/${match[1]}` };
+    if (sport === "cuerda") {
+      const count = document.getElementById("rope-count").value;
+      if (!/^\d+$/.test(count) || Number(count) !== values.times.split(";").length || !extraWorkoutValid(entry)) {
+        return alert("Introduce un tiempo válido para cada subida y, si lo deseas, un descanso válido.");
+      }
+    } else if (document.getElementById("press-repetitions").value.trim() === "" || !extraWorkoutValid(entry)) {
+      return alert("Introduce un número entero de repeticiones entre 0 y 9999.");
+    }
+    const status = document.getElementById("extra-status");
+    const user = currentUser;
+    button.disabled = true;
+    status.textContent = "Guardando entrenamiento… Si no hay conexión, espera a que se restablezca.";
+    try {
+      await db.collection("workouts").add({ ...entry, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      if (currentUser === user && currentSport === sport) {
+        const unchanged = dateInput.value === `${match[1]}-${match[2]}-${match[3]}`
+          && (sport === "cuerda"
+            ? Number(document.getElementById("rope-count").value) === values.times.split(";").length
+              && Array.from(document.querySelectorAll("#rope-times input"), input => input.value.trim().replace(",", ".")).join(";") === values.times
+              && document.getElementById("rope-rest").value.trim().replace(",", ".") === values.rest
+            : document.getElementById("press-repetitions").value === String(values.repetitions));
+        if (unchanged) {
+          if (sport === "cuerda") {
+            document.getElementById("rope-count").value = "";
+            document.getElementById("rope-times").replaceChildren();
+            document.getElementById("rope-rest").value = "";
+          } else document.getElementById("press-repetitions").value = "";
+        }
+        status.textContent = "Entrenamiento guardado.";
+      }
+    } catch (error) {
+      console.error("No se pudo guardar el entrenamiento:", error);
+      if (currentUser === user && currentSport === sport) status.textContent = `No se pudo guardar el entrenamiento: ${error.message}`;
+    } finally {
+      if (currentUser === user) button.disabled = false;
+    }
+  }
+
+  async function deleteExtraWorkout(id) {
+    if (!currentUser) return alert("Inicia sesión para borrar entrenamientos.");
+    if (!workouts.some(entry => entry.id === id && entry.sport === currentSport)) return alert("No se encontró el entrenamiento. Vuelve a intentarlo.");
+    if (!confirm("¿Borrar este entrenamiento?")) return;
+    const status = document.getElementById("extra-status");
+    const user = currentUser;
+    const sport = currentSport;
+    status.textContent = "Borrando entrenamiento… Si no hay conexión, espera a que se restablezca.";
+    try {
+      await db.collection("workouts").doc(id).delete();
+      if (currentUser === user && currentSport === sport) status.textContent = "Entrenamiento borrado.";
+    } catch (error) {
+      if (currentUser === user && currentSport === sport) status.textContent = `No se pudo borrar el entrenamiento: ${error.message}`;
+    }
+  }
+
+  document.getElementById("rope-count").addEventListener("input", updateRopeTimes);
+  document.getElementById("extra-form").addEventListener("submit", saveExtraWorkout);
+  document.getElementById("extra-history").addEventListener("click", event => {
+    const button = event.target.closest("[data-extra-id]");
+    if (button) deleteExtraWorkout(button.dataset.extraId);
   });
 
   function isSafeTrackUrl(value) {
@@ -2576,7 +2846,10 @@
     invalidWorkouts = 0;
     document.getElementById("workout-save").disabled = false;
     document.getElementById("workout-save-status").textContent = "";
+    document.getElementById("extra-save").disabled = false;
+    document.getElementById("extra-status").textContent = "";
     renderWorkouts();
+    if (document.querySelector(".view.active")?.id === "entrenamiento-extra") renderExtraWorkouts();
     if (document.querySelector(".view.active")?.id === "calendario" && calConfig.mode === "workout") renderCalendar();
     setAccountDetailsOpen(false);
     tracks = {};
@@ -2613,10 +2886,10 @@
       let invalidCount = 0;
       snapshot.forEach(doc => {
         const workout = doc.data();
-        if (["natacion", "carrera"].includes(workout.sport)
+        if ((["natacion", "carrera"].includes(workout.sport)
           && workoutTotal(workout.series, workout.distance) !== null
           && typeof workout.average === "string" && typeof workout.rest === "string"
-          && typeof workout.date === "string") {
+          && typeof workout.date === "string") || (["cuerda", "press"].includes(workout.sport) && extraWorkoutValid(workout))) {
           nextWorkouts.push({ ...workout, id: doc.id });
         } else {
           invalidCount++;
@@ -2627,6 +2900,7 @@
       workoutState = "ready";
       workoutFromCache = snapshot.metadata.fromCache;
       renderWorkouts();
+      if (document.querySelector(".view.active")?.id === "entrenamiento-extra") renderExtraWorkouts();
       if (document.querySelector(".view.active")?.id === "calendario" && calConfig.mode === "workout") renderCalendar();
     }, error => {
       if (currentUser !== user) return;
@@ -2634,6 +2908,7 @@
       workouts = [];
       workoutState = "error";
       renderWorkouts();
+      if (document.querySelector(".view.active")?.id === "entrenamiento-extra") renderExtraWorkouts();
       if (document.querySelector(".view.active")?.id === "calendario" && calConfig.mode === "workout") renderCalendar();
     });
 

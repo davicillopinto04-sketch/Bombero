@@ -23,3 +23,9 @@ sin nota, y se sincronizan entre dispositivos. La distancia total se calcula
 automáticamente a partir del número de series y los metros por serie.
 Hay un calendario conjunto y uno para cada disciplina, separados del
 calendario de marcas.
+
+Al tocar tres veces «Elige una disciplina» aparecen u ocultan cuerda y press
+banca. En cuerda se registra el tiempo de cada subida y el descanso es
+opcional. En press banca se registran repeticiones y se muestra una nota
+estimada sobre 10 (19 equivale a 5 y 55 o más a 10), no la puntuación oficial.
+Ambos se guardan como entrenamientos, separados de las marcas de simulacro.
