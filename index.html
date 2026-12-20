@@ -149,35 +149,17 @@
     }
     .square-btn {
       aspect-ratio: auto !important;
-      padding: 14px !important;
-      flex-direction: row !important;
-      justify-content: flex-start !important;
-      text-align: left !important;
-      gap: 16px;
-    }
-    .square-btn .photo-box {
-      width: 84px !important;
-      height: 84px !important;
-      flex-shrink: 0;
-    }
-    .square-btn .photo-overlay {
-      display: none !important;
-    }
-    .square-btn .card-labels-mobile {
-      display: block !important;
-    }
-    .square-btn .card-labels-desktop {
-      display: none !important;
+      height: 114px;
     }
   }
 
   .square-btn {
     background: var(--card);
-    border: 2px solid var(--border);
+    border: 1px solid rgba(148, 163, 184, 0.4);
     color: var(--text);
-    border-radius: 20px;
+    border-radius: 16px;
     aspect-ratio: 1 / 1;
-    padding: 12px;
+    padding: 0;
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -186,22 +168,18 @@
     text-align: left;
     overflow: hidden;
     position: relative;
-    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
-  .square-btn:hover {
-    background: var(--card-hover);
-    border-color: var(--red);
-  }
+  .square-btn:hover,
   .square-btn:active {
-    transform: scale(0.97);
     border-color: var(--red);
+    box-shadow: 0 0 8px rgba(220, 38, 38, 0.18);
   }
 
   .square-btn .photo-box {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    border-radius: 14px;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     overflow: hidden;
     background: #0b1120;
   }
@@ -212,7 +190,8 @@
     display: block;
     transition: transform 0.25s ease;
   }
-  .square-btn:hover .photo-box img {
+  .square-btn:hover .photo-box img,
+  .square-btn:active .photo-box img {
     transform: scale(1.04);
   }
   /* Recorte fino para quitar el marco negro exterior de la foto de cuerda */
@@ -221,7 +200,8 @@
     object-position: center 25%;
   }
   #home #img-rope { filter: url("#home-rope-color"); }
-  .square-btn:hover .photo-box img.rope-photo {
+  .square-btn:hover .photo-box img.rope-photo,
+  .square-btn:active .photo-box img.rope-photo {
     transform: scale(1.14);
   }
   .square-btn .photo-box img.run-photo {
@@ -886,28 +866,13 @@
     .extra-workout-grid { column-gap: 28px; }
   }
   @media (max-width: 640px) {
-    .extra-workout-grid .square-btn { aspect-ratio: 2 / 1 !important; padding: 8px !important; }
-    .extra-workout-grid .square-btn .photo-box {
-      position: absolute;
-      inset: 8px;
-      width: auto !important;
-      height: auto !important;
-    }
+    .extra-workout-grid .square-btn { aspect-ratio: 2 / 1 !important; height: auto; }
   }
   @media (max-width: 640px) {
     .workout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .workout-grid .square-btn {
       aspect-ratio: 1 / 1 !important;
-      padding: 8px !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-      gap: 0;
-    }
-    .workout-grid .square-btn .photo-box {
-      position: absolute;
-      inset: 8px;
-      width: auto !important;
-      height: auto !important;
+      height: auto;
     }
     .workout-grid .square-btn .photo-overlay { display: flex !important; padding: 10px; }
     .workout-grid .square-btn .card-labels-mobile { display: none !important; }
