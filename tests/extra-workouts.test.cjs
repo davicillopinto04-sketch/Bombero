@@ -178,6 +178,8 @@ test("calendario conjunto incluye ambas disciplinas sin mezclarlas con marcas", 
   assert.match(fields["cal-detail"].innerHTML, /Cuerda/);
   assert.match(fields["cal-detail"].innerHTML, /Press de banca/);
   assert.match(fields["cal-detail"].innerHTML, /55 repeticiones/);
-  app.context.calConfig.sport = "cuerda";
+  app.context.calConfig = { mode: "workout", sport: "all", sports: ["natacion", "carrera"] };
+  assert.equal(Object.keys(app.context.getEntriesByDate()).length, 0);
+  app.context.calConfig = { mode: "workout", sport: "cuerda" };
   assert.equal(app.context.getEntriesByDate()["20/12/2026"].length, 1);
 });

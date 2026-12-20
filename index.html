@@ -2105,6 +2105,10 @@
 
   // Calendario
   function openCalendar(config, returnView) {
+    if (config.mode === "workout" && config.sport === "all" && !config.sports) {
+      const extraHidden = document.getElementById("extra-workout-grid").hidden;
+      config = { ...config, sports: extraHidden ? ["natacion", "carrera"] : ["natacion", "carrera", "cuerda", "press"] };
+    }
     calConfig = config;
     calReturnView = returnView;
     calDate = new Date();
@@ -2152,7 +2156,7 @@
   function getEntriesByDate() {
     const map = {};
     if (calConfig.mode === "workout") {
-      sortEntriesByDate(workouts.filter(entry => calConfig.sport === "all" || entry.sport === calConfig.sport)).forEach(entry => {
+      sortEntriesByDate(workouts.filter(entry => calConfig.sport === "all" ? (!calConfig.sports || calConfig.sports.includes(entry.sport)) : entry.sport === calConfig.sport)).forEach(entry => {
         if (!map[entry.date]) map[entry.date] = [];
         map[entry.date].push(entry);
       });
@@ -2206,8 +2210,8 @@
       legend.innerHTML = `
         <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
         <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRunningColor}"></span>Carrera</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#eab308"></span>Cuerda</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#a78bfa"></span>Press de banca</span>
+        ${!calConfig.sports || calConfig.sports.includes("cuerda") ? `<span class="cal-legend-item"><span class="cal-dot" style="background:#eab308"></span>Cuerda</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#a78bfa"></span>Press de banca</span>` : ""}
       `;
     } else if (calConfig.mode === "all") {
       legend.innerHTML = `
@@ -2233,7 +2237,7 @@
     const monthName = formattedMonth.charAt(0).toLocaleUpperCase("es-ES") + formattedMonth.slice(1);
 
     const testTitle = document.getElementById("cal-test-title");
-    testTitle.textContent = calConfig.mode === "workout" ? (calConfig.sport === "all" ? "Entrenamientos" : `Entrenamiento · ${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" }[calConfig.sport]}`)
+    testTitle.textContent = calConfig.mode === "workout" ? (calConfig.sport === "all" ? (calConfig.sports && calConfig.sports.length === 2 ? "Natación y carrera" : "Entrenamientos") : `Entrenamiento · ${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" }[calConfig.sport]}`)
       : calConfig.mode === "single" ? tests[calConfig.testId].name
       : calConfig.mode === "running" ? "Carrera" : "";
     testTitle.hidden = !testTitle.textContent;
