@@ -1,0 +1,15 @@
+{
+  "hosting": {
+    "site": "bomberomarcas",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      ".git/**",
+      "**/.*",
+      "node_modules/**",
+      "tests/**",
+      "README.md"
+    ]
+  }
+}
