@@ -1314,7 +1314,7 @@
       <button class="square-btn" type="button" onclick="openExtraWorkout('press')">
         <span class="photo-box">
           <img src="35E238E3-BD2A-4AAD-86CD-7948666E7CBF.jpeg" alt="">
-          <span class="photo-overlay"><span class="title">Press banca</span></span>
+          <span class="photo-overlay"><span class="title">Press de banca</span></span>
         </span>
       </button>
     </div>
@@ -2129,7 +2129,7 @@
         <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
         <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRunningColor}"></span>Carrera</span>
         <span class="cal-legend-item"><span class="cal-dot" style="background:#eab308"></span>Cuerda</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#a78bfa"></span>Press banca</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#a78bfa"></span>Press de banca</span>
       `;
     } else if (calConfig.mode === "all") {
       legend.innerHTML = `
@@ -2155,7 +2155,7 @@
     const monthName = formattedMonth.charAt(0).toLocaleUpperCase("es-ES") + formattedMonth.slice(1);
 
     const testTitle = document.getElementById("cal-test-title");
-    testTitle.textContent = calConfig.mode === "workout" ? (calConfig.sport === "all" ? "Entrenamientos" : `Entrenamiento · ${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press banca" }[calConfig.sport]}`)
+    testTitle.textContent = calConfig.mode === "workout" ? (calConfig.sport === "all" ? "Entrenamientos" : `Entrenamiento · ${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" }[calConfig.sport]}`)
       : calConfig.mode === "single" ? tests[calConfig.testId].name
       : calConfig.mode === "running" ? "Carrera" : "";
     testTitle.hidden = !testTitle.textContent;
@@ -2244,7 +2244,7 @@
       }
       const items = byDate[dateStr] || [];
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>${items.length
-        ? items.map(item => `<div class="workout-entry"><div>${calConfig.sport === "all" ? `<p>${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press banca" }[item.sport]}</p>` : ""}${workoutDetailsHtml(item, false)}</div></div>`).join("")
+        ? items.map(item => `<div class="workout-entry"><div>${calConfig.sport === "all" ? `<p>${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" }[item.sport]}</p>` : ""}${workoutDetailsHtml(item, false)}</div></div>`).join("")
         : '<div class="empty">Sin entrenamientos registrados este día</div>'}`;
       return;
     }
@@ -2468,7 +2468,7 @@
   document.getElementById("discipline-toggle").addEventListener("click", event => {
     disciplineTaps++;
     clearTimeout(disciplineTimer);
-    if (disciplineTaps === 3) {
+    if (disciplineTaps === 2) {
       const grid = document.getElementById("extra-workout-grid");
       grid.hidden = !grid.hidden;
       event.currentTarget.setAttribute("aria-expanded", String(!grid.hidden));
@@ -2490,7 +2490,7 @@
   function pressScaleHtml() {
     const values = [19, 26, 33, 40, 47, 55];
     return `<div class="scale-box"><button type="button" class="scale-toggle" onclick="toggleScale(this)">
-      <span>Tabla de equivalencias aproximadas</span><span class="arrow">▾</span></button>
+      <span>Tabla de equivalencias</span><span class="arrow">▾</span></button>
       <div class="scale-grid" style="display:none;">${values.map((value, index) => {
         const grade = pressGrade(value);
         return `<div class="scale-item"><span class="n" style="color:${grade.color}">~${index + 5}</span><span class="t">${value}${value === 55 ? "+" : ""} rep.</span></div>`;
@@ -2539,7 +2539,7 @@
     currentSport = sport;
     document.getElementById("extra-form").reset();
     const rope = sport === "cuerda";
-    document.getElementById("extra-title").textContent = rope ? "Cuerda" : "Press banca";
+    document.getElementById("extra-title").textContent = rope ? "Cuerda" : "Press de banca";
     document.getElementById("rope-count-label").hidden = !rope;
     document.getElementById("rope-rest-label").hidden = !rope;
     document.getElementById("press-repetitions-label").hidden = rope;

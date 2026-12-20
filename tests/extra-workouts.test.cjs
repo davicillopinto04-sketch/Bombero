@@ -131,7 +131,7 @@ test("calendario conjunto incluye ambas disciplinas sin mezclarlas con marcas", 
   assert.deepEqual([...app.context.getDayDots(dates["20/12/2026"])], ["#eab308", "#a78bfa"]);
   app.context.renderCalendarDetail("20/12/2026", dates);
   assert.match(fields["cal-detail"].innerHTML, /Cuerda/);
-  assert.match(fields["cal-detail"].innerHTML, /Press banca/);
+  assert.match(fields["cal-detail"].innerHTML, /Press de banca/);
   assert.match(fields["cal-detail"].innerHTML, /55 repeticiones/);
   app.context.calConfig.sport = "cuerda";
   assert.equal(app.context.getEntriesByDate()["20/12/2026"].length, 1);
