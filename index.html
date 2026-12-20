@@ -889,26 +889,25 @@
   #press-summary:not([hidden]) { margin-bottom: 18px; }
   @media (min-width: 641px) {
     .extra-workout-grid { column-gap: 28px; }
+    #home .square-btn { aspect-ratio: 6 / 5; }
   }
   @media (max-width: 640px) {
     .square-btn {
       aspect-ratio: 2.5 / 1;
     }
     .workout-grid, .extra-workout-grid {
-      grid-template-columns: 1fr;
-      gap: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
-    .extra-workout-grid { margin-top: 20px; }
-    .extra-workout-grid .square-btn { aspect-ratio: 2.5 / 1; }
+    .workout-grid .square-btn { aspect-ratio: 1 / 1; }
+    .extra-workout-grid .square-btn { aspect-ratio: 5 / 3; }
     .extra-workout-grid .photo-overlay { padding: 16px; }
-    .extra-workout-grid .title { font-size: 1.25rem; }
-    .square-btn .photo-box img.swim-photo { object-position: center 40%; }
+    .workout-grid .square-btn .title,
+    .extra-workout-grid .square-btn .title { font-size: clamp(0.9rem, 4vw, 1.15rem); }
+    #home .square-btn .photo-box img.swim-photo { object-position: center 28%; }
     .square-btn .photo-box img.run-photo { object-position: center 50%; }
-    .square-btn .photo-box img.workout-run-photo { object-position: center 45%; }
-    .square-btn .photo-box img.workout-rope-photo { object-position: center 22%; }
-    .square-btn .photo-box img.press-photo { object-position: center 55%; }
     .square-btn .photo-box img.rope-photo {
-      object-position: center 18%;
+      object-position: center 35%;
       transform: none;
     }
     .square-btn:hover .photo-box img.rope-photo,
@@ -1329,7 +1328,7 @@
   <div id="home" class="view active">
     <div class="top-bar" aria-hidden="true"></div>
     <header>
-      <h1>Bomberos Comunidad de Madrid</h1>
+      <h1>Bomberos <br>Comunidad de Madrid</h1>
       <p>Mis marcas de preparación</p>
     </header>
 
