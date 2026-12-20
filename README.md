@@ -24,9 +24,10 @@ sin nota, y se sincronizan entre dispositivos. La distancia total se calcula
 automáticamente a partir del número de series y los metros por serie.
 El calendario conjunto de entrenamientos muestra solo natación y carrera, y los cuatro entrenamientos si se han desplegado cuerda y press banca. Hay además uno para cada disciplina, separados del
 calendario de marcas.
-En los calendarios de natación, carrera y el conjunto, «Ver resúmenes» muestra
-series y metros por serie en cada día. Si hay más de dos, aparece «+N»; al
-seleccionar el día se muestran todos. Cuerda y press siguen indicados con puntos.
+En los calendarios de natación, carrera y el conjunto, «Series» alterna entre
+puntos y resúmenes en cada día y recuerda la elección en el dispositivo. Si hay
+más de dos, aparece «+N»; al seleccionar el día se muestran todos. Cuerda y
+press siguen indicados con puntos.
 
 En natación y carrera solo son obligatorios las series y los metros por serie;
 el tiempo medio, el descanso y los tiempos por serie son opcionales.

@@ -560,7 +560,6 @@
     gap: 6px;
     text-align: center;
   }
-  .cal-summary-toggle { margin-bottom: 14px; }
   .cal-summary-toggle[hidden] { display: none; }
   .cal-summary-toggle[aria-pressed="true"] { border-color: var(--red); }
   .cal-weekdays div {
@@ -636,14 +635,22 @@
     .cal-dots { height: 7px; }
     .cal-dot { width: 7px; height: 7px; }
   }
-  .cal-legend {
+  .cal-legend-row {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 12px;
     margin-top: 12px;
+  }
+  .cal-legend {
+    display: flex;
+    flex: 1 1 160px;
+    flex-wrap: wrap;
+    gap: 12px;
     font-size: 0.78rem;
     color: var(--muted);
   }
+  .cal-summary-toggle { margin-left: auto; }
   .cal-legend-item {
     display: inline-flex;
     align-items: center;
@@ -1669,12 +1676,14 @@
       </div>
       <div class="cal-year-grid" id="cal-year-months" hidden></div>
       <div id="cal-month-view">
-        <button id="cal-summary-toggle" class="icon-btn cal-summary-toggle" type="button" aria-pressed="false" onclick="toggleWorkoutCalendarSummaries()" hidden>Ver resúmenes</button>
         <div class="cal-weekdays">
           <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
         </div>
         <div class="cal-days" id="cal-days"></div>
-        <div class="cal-legend" id="cal-legend"></div>
+        <div class="cal-legend-row">
+          <div class="cal-legend" id="cal-legend"></div>
+          <button id="cal-summary-toggle" class="icon-btn cal-summary-toggle" type="button" aria-pressed="false" onclick="toggleWorkoutCalendarSummaries()" hidden>Series</button>
+        </div>
         <div class="cal-detail" id="cal-detail">
           <h3>Toca un día para ver las marcas</h3>
         </div>
@@ -1809,7 +1818,7 @@
 
   // Estado del calendario
   let calConfig = { mode: "all", testId: null };
-  let calWorkoutSummaries = false;
+  let calWorkoutSummaries = loadWorkoutCalendarPreference();
   let calReturnView = "home";
   let calDate = new Date();
   let calYearView = false;
@@ -2176,7 +2185,6 @@
       config = { ...config, sports: extraHidden ? ["natacion", "carrera"] : ["natacion", "carrera", "cuerda", "press"] };
     }
     calConfig = config;
-    calWorkoutSummaries = false;
     calReturnView = returnView;
     calDate = new Date();
     calYearView = false;
@@ -2214,6 +2222,15 @@
     renderCalendar();
   }
 
+  function loadWorkoutCalendarPreference() {
+    try {
+      return localStorage.getItem("bombero-calendar-summaries") === "true";
+    } catch (error) {
+      console.warn("No se pudo recuperar la vista del calendario:", error);
+      return false;
+    }
+  }
+
   function workoutCalendarSupportsSummaries() {
     return calConfig.mode === "workout" && ["all", "natacion", "carrera"].includes(calConfig.sport);
   }
@@ -2221,6 +2238,12 @@
   function toggleWorkoutCalendarSummaries() {
     if (!workoutCalendarSupportsSummaries()) return;
     calWorkoutSummaries = !calWorkoutSummaries;
+    try {
+      localStorage.setItem("bombero-calendar-summaries", String(calWorkoutSummaries));
+    } catch (error) {
+      console.warn("No se pudo guardar la vista del calendario:", error);
+      alert("No se pudo recordar la vista del calendario en este dispositivo.");
+    }
     renderCalendar();
   }
 

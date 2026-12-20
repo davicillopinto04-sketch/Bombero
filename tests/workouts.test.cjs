@@ -304,3 +304,35 @@ test("resúmenes del calendario muestran series y metros solo para natación y c
   assert.doesNotMatch(summaries, /undefined|3 × 50/);
   assert.equal(app.context.workoutCalendarDaySummaries([{ sport: "press" }]), "");
 });
+
+test("recuerda la vista del calendario y avisa si no puede guardarla", () => {
+  const app = setup();
+  const code = html.slice(html.indexOf("  function loadWorkoutCalendarPreference("), html.indexOf("  function getActiveTestIds("));
+  const storage = {};
+  app.context.localStorage = {
+    getItem: key => storage[key] ?? null,
+    setItem: (key, value) => { storage[key] = value; }
+  };
+  app.context.console.warn = () => {};
+  app.context.calConfig = { mode: "workout", sport: "natacion" };
+  app.context.calWorkoutSummaries = false;
+  app.context.renderCalendar = () => {};
+  vm.runInContext(code, app.context);
+  assert.equal(app.context.loadWorkoutCalendarPreference(), false);
+  app.context.toggleWorkoutCalendarSummaries();
+  assert.equal(app.context.loadWorkoutCalendarPreference(), true);
+  app.context.calConfig.sport = "carrera";
+  app.context.toggleWorkoutCalendarSummaries();
+  assert.equal(app.context.loadWorkoutCalendarPreference(), false);
+  app.context.calConfig.sport = "cuerda";
+  app.context.toggleWorkoutCalendarSummaries();
+  assert.equal(app.context.loadWorkoutCalendarPreference(), false);
+
+  app.context.calConfig.sport = "all";
+  app.context.localStorage.setItem = () => { throw Error("blocked"); };
+  app.context.toggleWorkoutCalendarSummaries();
+  assert.equal(app.context.calWorkoutSummaries, true);
+  assert.match(app.alerts[0], /No se pudo recordar/);
+  app.context.localStorage.getItem = () => { throw Error("blocked"); };
+  assert.equal(app.context.loadWorkoutCalendarPreference(), false);
+});
