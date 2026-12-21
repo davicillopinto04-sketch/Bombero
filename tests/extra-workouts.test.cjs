@@ -86,6 +86,25 @@ test("cuerda guarda cada tiempo y admite descanso sin especificar", async () => 
   assert.equal(rest.saved.length, 0);
 });
 
+test("cuerda normaliza unidades y sigue exigiendo todos los tiempos", async () => {
+  const app = setup();
+  app.inputs[0].value = "12,5 segundos";
+  app.inputs[1].value = "0,25 min";
+  app.fields["rope-rest"].value = "2 minutos";
+  await app.context.saveExtraWorkout({ preventDefault() {} });
+  assert.equal(app.saved[0].times, "12.5;15");
+  assert.equal(app.saved[0].rest, "2:00");
+  assert.equal(app.fields["rope-count"].value, "");
+
+  for (const input of ["", "12 seg extra", "0 seg"]) {
+    const invalid = setup();
+    invalid.inputs[1].value = input;
+    await invalid.context.saveExtraWorkout({ preventDefault() {} });
+    assert.equal(invalid.saved.length, 0, input);
+    assert.equal(invalid.alerts.length, 1, input);
+  }
+});
+
 test("el desplegable de descanso se cierra y se oculta al abrir press banca", () => {
   const app = setup();
   app.fields["workout-save"] = { disabled: false };

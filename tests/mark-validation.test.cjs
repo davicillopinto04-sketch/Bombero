@@ -69,3 +69,27 @@ test("las marcas guardadas conservan las centésimas", async () => {
     assert.equal(result.saved[0].time, time);
   }
 });
+
+test("las marcas aceptan unidades y guardan el tiempo normalizado", async () => {
+  for (const [testId, input, expected] of [
+    ["cuerda", "14,65 SEG", "14.65"],
+    ["m60", "0,14 minutos", "8.4"],
+    ["natacion", "60 segundos", "1:00"],
+    ["m300", "1,25 min", "1:15"],
+    ["m2000", "7.001 minutos", "7:00.06"]
+  ]) {
+    const result = await save(testId, input);
+    assert.equal(result.saved[0]?.time, expected, input);
+    assert.equal(result.alerts.length, 0, input);
+  }
+  for (const [testId, input] of [
+    ["cuerda", "1 min"], ["natacion", "49 segundos"],
+    ["m300", "1.5 min"], ["m2000", "59 seg"],
+    ["m60", "8 segundos extra"], ["m60", "8.1234 seg"],
+    ["m60", "1:02 min"], ["m60", "-2 seg"]
+  ]) {
+    const result = await save(testId, input);
+    assert.equal(result.saved.length, 0, input);
+    assert.equal(result.alerts.length, 1, input);
+  }
+});

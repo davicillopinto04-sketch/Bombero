@@ -1721,7 +1721,7 @@
   <div class="modal" id="modal">
     <div class="modal-content">
       <h3 id="modal-title">Nueva marca</h3>
-      <input type="text" id="time-input" placeholder="Ej: 1:32.50 o 8.40" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" pattern="[0-9:,\.]+">
+      <input type="text" id="time-input" placeholder="Ej: 1:32.50 o 8.40" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false">
       <div class="modal-buttons">
         <button class="cancel" onclick="closeModal()">Cancelar</button>
         <button class="save" onclick="saveMark()">Guardar</button>
@@ -1860,6 +1860,19 @@
       return parseFloat(parts[0]) * 60 + parseFloat(parts[1] || 0);
     }
     return parseFloat(t);
+  }
+
+  function normalizeTimeInput(value) {
+    const text = value.trim().replace(",", ".");
+    const match = /^(\d+)(?:\.(\d{1,3}))?\s*(seg|segundos?|min|minutos?)$/i.exec(text);
+    if (!match || text.length > 20) return text;
+    let milliseconds = BigInt(match[1]) * 1000n + BigInt((match[2] || "").padEnd(3, "0"));
+    if (match[3].toLowerCase().startsWith("min")) milliseconds *= 60n;
+    const minutes = milliseconds / 60000n;
+    const seconds = (milliseconds % 60000n) / 1000n;
+    const fraction = (milliseconds % 1000n).toString().padStart(3, "0").replace(/0+$/, "");
+    const formattedSeconds = minutes > 0n ? seconds.toString().padStart(2, "0") : seconds.toString();
+    return `${minutes > 0n ? minutes + ":" : ""}${formattedSeconds}${fraction ? "." + fraction : ""}`;
   }
 
   function secondsToFormat(sec, usesMinutes) {
@@ -2119,10 +2132,10 @@
   }
 
   async function saveMark() {
-    const time = document.getElementById("time-input").value.trim().replace(",", ".");
+    const time = normalizeTimeInput(document.getElementById("time-input").value);
     if (!time) return alert("Escribe una marca");
     if (!/^\d+(?::\d{1,2}(?:\.\d{1,3})?|\.\d{1,3})?$/.test(time)) {
-      return alert("Usa un formato como 1:32.50 o 8.40");
+      return alert("Usa un formato como 1:32.50, 8.40, 2 min o 8 seg");
     }
     if (time.includes(":") && Number(time.split(":")[1]) >= 60) {
       return alert("Los segundos deben ser menores de 60. Por ejemplo, 1:32.50");
@@ -2695,7 +2708,7 @@
 
   function workoutSeriesTimes() {
     const inputs = Array.from(document.querySelectorAll("#workout-series-times-grid input"));
-    const values = inputs.map(input => input.value.trim().replace(",", "."));
+    const values = inputs.map(input => normalizeTimeInput(input.value));
     if (values.every(value => value === "")) return null;
     if (values.length !== Number(document.getElementById("workout-series").value)
       || values.some(value => !workoutTimeValid(value, false))) return undefined;
@@ -2799,8 +2812,8 @@
     if (button.disabled) return;
     const series = document.getElementById("workout-series").value;
     const distance = document.getElementById("workout-distance").value;
-    const average = document.getElementById("workout-average").value.trim().replace(",", ".");
-    const rest = document.getElementById("workout-rest").value.trim().replace(",", ".");
+    const average = normalizeTimeInput(document.getElementById("workout-average").value);
+    const rest = normalizeTimeInput(document.getElementById("workout-rest").value);
     const dateInput = document.getElementById("workout-date");
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateInput.value);
     if (!match || !dateInput.checkValidity()) return alert("Introduce una fecha válida.");
@@ -2827,8 +2840,8 @@
       if (currentUser === user && currentSport === sport) {
         if (document.getElementById("workout-series").value === series
           && document.getElementById("workout-distance").value === distance
-          && document.getElementById("workout-average").value.trim().replace(",", ".") === average
-          && document.getElementById("workout-rest").value.trim().replace(",", ".") === rest
+          && normalizeTimeInput(document.getElementById("workout-average").value) === average
+          && normalizeTimeInput(document.getElementById("workout-rest").value) === rest
           && dateInput.value === `${match[1]}-${match[2]}-${match[3]}`) {
           document.getElementById("workout-series").value = "";
           document.getElementById("workout-distance").value = "";
@@ -3009,8 +3022,8 @@
     if (!match || !dateInput.checkValidity()) return alert("Introduce una fecha válida.");
     const sport = currentSport;
     const values = sport === "cuerda"
-      ? { times: Array.from(document.querySelectorAll("#rope-times input"), input => input.value.trim().replace(",", ".")).join(";"),
-          rest: document.getElementById("rope-rest").value.trim().replace(",", ".") }
+      ? { times: Array.from(document.querySelectorAll("#rope-times input"), input => normalizeTimeInput(input.value)).join(";"),
+          rest: normalizeTimeInput(document.getElementById("rope-rest").value) }
       : { repetitions: Number(document.getElementById("press-repetitions").value) };
     if (sport === "cuerda" && document.getElementById("rope-ballast-toggle").checked) {
       values.ballast = true;
@@ -3041,8 +3054,8 @@
         const unchanged = dateInput.value === `${match[1]}-${match[2]}-${match[3]}`
           && (sport === "cuerda"
             ? Number(document.getElementById("rope-count").value) === values.times.split(";").length
-              && Array.from(document.querySelectorAll("#rope-times input"), input => input.value.trim().replace(",", ".")).join(";") === values.times
-              && document.getElementById("rope-rest").value.trim().replace(",", ".") === values.rest
+              && Array.from(document.querySelectorAll("#rope-times input"), input => normalizeTimeInput(input.value)).join(";") === values.times
+              && normalizeTimeInput(document.getElementById("rope-rest").value) === values.rest
               && document.getElementById("rope-ballast-toggle").checked === (values.ballast === true)
               && (values.ballast !== true || (values.ballastKg === undefined
                 ? document.getElementById("rope-ballast-kg").value === ""

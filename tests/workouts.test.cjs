@@ -153,6 +153,29 @@ test("guarda tiempos por serie opcionales y exige completarlos todos", async () 
   assert.match(partial.alerts[0], /todas las series/);
 });
 
+test("normaliza unidades en tiempo medio, descanso y cada serie", async () => {
+  const app = setup();
+  app.fields["workout-average"].value = "1,5 minutos";
+  app.fields["workout-rest"].value = "0 seg";
+  app.context.document.querySelectorAll = () => [
+    { value: "65 segundos" }, { value: "1.001 min" },
+    { value: "59,123 seg" }, { value: "2 MIN" }
+  ];
+  await app.context.saveWorkout({ preventDefault() {} });
+  assert.equal(app.saved[0].average, "1:30");
+  assert.equal(app.saved[0].rest, "0");
+  assert.equal(app.saved[0].times, "1:05;1:00.06;59.123;2:00");
+  assert.equal(app.fields["workout-series"].value, "");
+
+  for (const input of ["1 min extra", "1.1234 min", "1:30 seg", "-1 seg"]) {
+    const invalid = setup();
+    invalid.fields["workout-average"].value = input;
+    await invalid.context.saveWorkout({ preventDefault() {} });
+    assert.equal(invalid.saved.length, 0, input);
+    assert.equal(invalid.alerts.length, 1, input);
+  }
+});
+
 test("separación por deporte, historial escapado y borrado limitado", async () => {
   const app = setup();
   app.context.workouts = [
