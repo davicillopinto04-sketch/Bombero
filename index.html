@@ -2676,7 +2676,7 @@
   }
 
   function markNameHtml(testId) {
-    if (!["all", "general", "running"].includes(calConfig.mode)) return `<span>${tests[testId].name}</span>`;
+    if (!["all", "general", "running", "single"].includes(calConfig.mode)) return `<span>${tests[testId].name}</span>`;
     const color = testSport(testId) === "cuerda" && calConfig.mode === "all" ? generalRopeColor : testBarColor(testId);
     return `<span class="sport-tag"><span class="sport-tag-bar" style="background:${color}"></span>${tests[testId].name}</span>`;
   }
