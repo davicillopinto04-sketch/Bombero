@@ -720,6 +720,7 @@
     padding: 7px 8px;
     justify-content: center;
   }
+  #home-calendar-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .workout-icon {
     width: 17px;
     height: 17px;
@@ -1330,7 +1331,7 @@
         <span class="workout-icon" aria-hidden="true"></span>
         <span>Entrenamiento</span>
       </button>
-      <button class="icon-btn" onclick="openCalendar({ mode: 'all' }, 'home')">
+      <button id="home-calendar-btn" class="icon-btn" type="button" aria-label="Calendario de marcas. Para el calendario general, mantén pulsado tres segundos, usa clic derecho o pulsa Mayús e Intro." title="Clic derecho o pulsación de tres segundos: calendario general">
         <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span>
         <span>Calendario</span>
       </button>
@@ -2184,6 +2185,73 @@
   }
 
   // Calendario
+  function setupHomeCalendarButton(button) {
+    let timer = null;
+    let touchId = null;
+    let touchStart = null;
+    let touchContext = false;
+    let longPress = false;
+    let resetTimer = null;
+
+    function clearPress() {
+      clearTimeout(timer);
+      timer = null;
+    }
+
+    button.addEventListener("touchstart", event => {
+      if (event.touches.length !== 1) {
+        clearPress();
+        return;
+      }
+      clearTimeout(resetTimer);
+      clearPress();
+      longPress = false;
+      touchContext = true;
+      const touch = event.changedTouches[0];
+      touchId = touch.identifier;
+      touchStart = { x: touch.clientX, y: touch.clientY };
+      timer = setTimeout(() => {
+        timer = null;
+        longPress = true;
+        openCalendar({ mode: "general" }, "home");
+      }, 3000);
+    }, { passive: true });
+
+    button.addEventListener("touchmove", event => {
+      const touch = Array.from(event.touches).find(item => item.identifier === touchId);
+      if (!touch || event.touches.length !== 1
+        || Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y) > 10) clearPress();
+    }, { passive: true });
+
+    function endTouch(event) {
+      if (!Array.from(event.changedTouches).some(touch => touch.identifier === touchId)) return;
+      clearPress();
+      touchId = null;
+      touchStart = null;
+      if (longPress) {
+        event.preventDefault();
+      }
+      resetTimer = setTimeout(() => { longPress = false; touchContext = false; }, 800);
+    }
+    button.addEventListener("touchend", endTouch);
+    button.addEventListener("touchcancel", endTouch);
+    button.addEventListener("contextmenu", event => {
+      event.preventDefault();
+      if (!touchContext && !longPress && event.pointerType !== "touch") {
+        openCalendar({ mode: "general" }, "home");
+      }
+    });
+    button.addEventListener("click", event => {
+      if (longPress) {
+        event.preventDefault();
+        longPress = false;
+        return;
+      }
+      openCalendar({ mode: event.shiftKey ? "general" : "all" }, "home");
+    });
+  }
+  setupHomeCalendarButton(document.getElementById("home-calendar-btn"));
+
   function openCalendar(config, returnView) {
     if (config.mode === "workout" && config.sport === "all" && !config.sports) {
       const extraHidden = document.getElementById("extra-workout-grid").hidden;
@@ -2269,12 +2337,12 @@
 
   function getEntriesByDate() {
     const map = {};
-    if (calConfig.mode === "workout") {
-      sortEntriesByDate(workouts.filter(entry => calConfig.sport === "all" ? (!calConfig.sports || calConfig.sports.includes(entry.sport)) : entry.sport === calConfig.sport)).forEach(entry => {
+    if (calConfig.mode === "workout" || calConfig.mode === "general") {
+      sortEntriesByDate(workouts.filter(entry => calConfig.mode === "general" || (calConfig.sport === "all" ? (!calConfig.sports || calConfig.sports.includes(entry.sport)) : entry.sport === calConfig.sport))).forEach(entry => {
         if (!map[entry.date]) map[entry.date] = [];
         map[entry.date].push(entry);
       });
-      return map;
+      if (calConfig.mode === "workout") return map;
     }
     getActiveTestIds().forEach(id => {
       (data[id] || []).forEach(e => {
@@ -2288,6 +2356,12 @@
   function getDayDots(dayEntries) {
     if (!dayEntries || dayEntries.length === 0) return [];
 
+    if (calConfig.mode === "general") {
+      return [
+        ...(dayEntries.some(entry => entry.testId) ? ["#38bdf8"] : []),
+        ...(dayEntries.some(entry => entry.sport) ? ["#f87171"] : [])
+      ];
+    }
     if (calConfig.mode === "workout") {
       if (calConfig.sport === "all") {
         const colors = [];
@@ -2320,7 +2394,12 @@
 
   function renderLegend() {
     const legend = document.getElementById("cal-legend");
-    if (calConfig.mode === "workout" && calConfig.sport === "all") {
+    if (calConfig.mode === "general") {
+      legend.innerHTML = `
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Pruebas</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#f87171"></span>Entrenamientos</span>
+      `;
+    } else if (calConfig.mode === "workout" && calConfig.sport === "all") {
       legend.innerHTML = `
         <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
         <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRunningColor}"></span>Carrera</span>
@@ -2358,7 +2437,7 @@
     const testTitle = document.getElementById("cal-test-title");
     testTitle.textContent = calConfig.mode === "workout" ? (calConfig.sport === "all" ? (calConfig.sports && calConfig.sports.length === 2 ? "Natación y carrera" : "Entrenamientos") : `Entrenamiento · ${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" }[calConfig.sport]}`)
       : calConfig.mode === "single" ? tests[calConfig.testId].name
-      : calConfig.mode === "running" ? "Carrera" : "";
+      : calConfig.mode === "running" ? "Carrera" : calConfig.mode === "general" ? "Pruebas y entrenamientos" : "";
     testTitle.hidden = !testTitle.textContent;
 
     const title = String(calYearView ? calYear : monthName);
@@ -2431,6 +2510,24 @@
 
   function renderCalendarDetail(dateStr, byDate) {
     const box = document.getElementById("cal-detail");
+    if (calConfig.mode === "general") {
+      const notice = workoutState === "loading" ? '<p class="workout-status">Cargando entrenamientos…</p>'
+        : workoutState === "error" ? '<p class="workout-status">No se pudieron cargar los entrenamientos. Comprueba la conexión y recarga la página o vuelve a iniciar sesión.</p>'
+        : workoutStatusNotice();
+      if (!dateStr) {
+        box.innerHTML = `${notice}<h3>Toca un día para ver las pruebas y entrenamientos</h3>`;
+        return;
+      }
+      const items = byDate[dateStr] || [];
+      const marks = items.filter(item => item.testId);
+      const training = items.filter(item => item.sport);
+      const names = { natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" };
+      box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>
+        ${marks.length ? `<h3>Pruebas</h3>${marks.map(calendarMarkHtml).join("")}` : ""}
+        ${training.length ? `<h3>Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div><p>${names[item.sport]}</p>${workoutDetailsHtml(item, false)}</div></div>`).join("")}` : ""}
+        ${!items.length && workoutState === "ready" ? '<div class="empty">Sin pruebas ni entrenamientos registrados este día</div>' : ""}`;
+      return;
+    }
     if (calConfig.mode === "workout") {
       if (workoutState === "loading") {
         box.innerHTML = '<div class="empty">Cargando entrenamientos…</div>';
@@ -2462,18 +2559,20 @@
     }
     box.innerHTML = `
       <h3 class="cal-detail-date">${dateStr}</h3>
-      ${items.map(item => {
-        const g = getGradeInfo(item.testId, item.time);
-        return `
-          <div class="entry">
-            <span>${tests[item.testId].name}</span>
-            <div class="entry-left">
-              <span class="entry-time ${g.isPerfect ? "perfect-score" : ""}" style="color:${g.color}">${item.time}</span>
-              <span class="entry-note ${g.isPerfect ? "perfect-score" : ""}">${g.noteLabel}</span>
-            </div>
-          </div>
-        `;
-      }).join("")}
+      ${items.map(calendarMarkHtml).join("")}
+    `;
+  }
+
+  function calendarMarkHtml(item) {
+    const g = getGradeInfo(item.testId, item.time);
+    return `
+      <div class="entry">
+        <span>${tests[item.testId].name}</span>
+        <div class="entry-left">
+          <span class="entry-time ${g.isPerfect ? "perfect-score" : ""}" style="color:${g.color}">${escapeHtml(item.time)}</span>
+          <span class="entry-note ${g.isPerfect ? "perfect-score" : ""}">${g.noteLabel}</span>
+        </div>
+      </div>
     `;
   }
 
@@ -3168,7 +3267,7 @@
     document.getElementById("extra-status").textContent = "";
     renderWorkouts();
     if (document.querySelector(".view.active")?.id === "entrenamiento-extra") renderExtraWorkouts();
-    if (document.querySelector(".view.active")?.id === "calendario" && calConfig.mode === "workout") renderCalendar();
+    if (document.querySelector(".view.active")?.id === "calendario" && ["workout", "general"].includes(calConfig.mode)) renderCalendar();
     setAccountDetailsOpen(false);
     tracks = {};
     authUserLabel.textContent = "";
@@ -3221,7 +3320,7 @@
       workoutFromCache = snapshot.metadata.fromCache;
       renderWorkouts();
       if (document.querySelector(".view.active")?.id === "entrenamiento-extra") renderExtraWorkouts();
-      if (document.querySelector(".view.active")?.id === "calendario" && calConfig.mode === "workout") renderCalendar();
+      if (document.querySelector(".view.active")?.id === "calendario" && ["workout", "general"].includes(calConfig.mode)) renderCalendar();
     }, error => {
       if (currentUser !== user) return;
       console.error("No se pudieron sincronizar los entrenamientos:", error);
@@ -3229,7 +3328,7 @@
       workoutState = "error";
       renderWorkouts();
       if (document.querySelector(".view.active")?.id === "entrenamiento-extra") renderExtraWorkouts();
-      if (document.querySelector(".view.active")?.id === "calendario" && calConfig.mode === "workout") renderCalendar();
+      if (document.querySelector(".view.active")?.id === "calendario" && ["workout", "general"].includes(calConfig.mode)) renderCalendar();
     });
 
     unsubscribeTracks = Array.from({ length: 8 }, (_, index) => {

@@ -213,6 +213,11 @@ test("sincronización muestra caché, datos incorrectos y errores sin afectar a 
   failure(new Error("Permiso denegado"));
   assert.match(app.fields["workout-history"].textContent, /No se pudieron cargar/);
   assert.equal(calendarRenders, 3);
+  app.context.calConfig = { mode: "general" };
+  success({ metadata: { fromCache: false }, forEach() {} });
+  assert.equal(calendarRenders, 4);
+  failure(new Error("Sin conexión"));
+  assert.equal(calendarRenders, 5);
 });
 
 test("calendarios filtran cada disciplina, muestran detalles y respetan estados de conexión", () => {
@@ -274,6 +279,96 @@ test("calendarios filtran cada disciplina, muestran detalles y respetan estados 
   app.context.getGradeInfo = () => ({ color: "red", noteLabel: "~5" });
   app.context.renderCalendarDetail("19/12/2026", byDate);
   assert.match(fields["cal-detail"].innerHTML, /class="cal-detail-date">19\/12\/2026/);
+});
+
+test("calendario general combina pruebas y todos los entrenamientos sin ocultar errores", () => {
+  const app = setup();
+  const fields = { "cal-detail": {}, "cal-legend": {} };
+  app.context.document.getElementById = id => fields[id] || app.fields[id];
+  app.context.calConfig = { mode: "general" };
+  app.context.tests = { natacion: { name: "Natación" } };
+  app.context.data = { natacion: [{ date: "19/12/2026", time: "1:23" }] };
+  app.context.workouts = [
+    { sport: "natacion", series: 4, distance: 100, date: "19/12/2026" },
+    { sport: "carrera", series: 8, distance: 200, date: "19/12/2026" },
+    { sport: "cuerda", times: "5;6", date: "19/12/2026" },
+    { sport: "press", repetitions: 20, date: "19/12/2026" }
+  ];
+  app.context.getGradeInfo = () => ({ color: "red", noteLabel: "~5" });
+  app.context.pressGrade = () => ({ color: "red", noteLabel: "~5" });
+  const code = html.slice(html.indexOf("  function getActiveTestIds("), html.indexOf("  function getTrackList("));
+  vm.runInContext(code, app.context);
+  const byDate = app.context.getEntriesByDate();
+  assert.equal(byDate["19/12/2026"].length, 5);
+  assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"])], ["#38bdf8", "#f87171"]);
+  assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"].filter(item => item.testId))], ["#38bdf8"]);
+  assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"].filter(item => item.sport))], ["#f87171"]);
+  app.context.renderLegend();
+  assert.match(fields["cal-legend"].innerHTML, /Pruebas/);
+  assert.match(fields["cal-legend"].innerHTML, /Entrenamientos/);
+  app.context.renderCalendarDetail("19/12/2026", byDate);
+  for (const text of ["Pruebas", "1:23", "Entrenamientos", "4 × 100 m", "8 × 200 m", "2 subidas", "20 repeticiones"]) {
+    assert.ok(fields["cal-detail"].innerHTML.includes(text), text);
+  }
+  app.context.workouts = [];
+  app.context.workoutState = "error";
+  app.context.renderCalendarDetail("19/12/2026", app.context.getEntriesByDate());
+  assert.match(fields["cal-detail"].innerHTML, /No se pudieron cargar los entrenamientos/);
+  assert.match(fields["cal-detail"].innerHTML, /1:23/);
+  app.context.workoutState = "ready";
+  app.context.renderCalendarDetail("18/12/2026", {});
+  assert.match(fields["cal-detail"].innerHTML, /Sin pruebas ni entrenamientos/);
+});
+
+test("acceso al calendario general distingue clic, pulsación larga y desplazamiento", () => {
+  const handlers = {};
+  const button = { addEventListener(name, callback) { handlers[name] = callback; } };
+  const calls = [];
+  let nextId = 0;
+  const timers = new Map();
+  const context = vm.createContext({
+    openCalendar(config, view) { calls.push([config.mode, view]); },
+    setTimeout(callback, delay) { const id = ++nextId; timers.set(id, { callback, delay }); return id; },
+    clearTimeout(id) { timers.delete(id); }
+  });
+  const code = html.slice(html.indexOf("  function setupHomeCalendarButton("), html.indexOf('  setupHomeCalendarButton(document.'));
+  vm.runInContext(code, context);
+  context.setupHomeCalendarButton(button);
+  const touch = (x = 0) => ({ identifier: 1, clientX: x, clientY: 0 });
+  const event = data => ({ preventDefault() { this.prevented = true; }, ...data });
+  handlers.click(event({ shiftKey: false }));
+  handlers.click(event({ shiftKey: true }));
+  const rightClick = event({ pointerType: "mouse" });
+  handlers.contextmenu(rightClick);
+  assert.equal(rightClick.prevented, true);
+  assert.deepEqual(calls, [["all", "home"], ["general", "home"], ["general", "home"]]);
+
+  handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
+  assert.equal([...timers.values()][0].delay, 3000);
+  const mobileMenu = event({ pointerType: "touch" });
+  handlers.contextmenu(mobileMenu);
+  assert.equal(calls.length, 3);
+  assert.equal(mobileMenu.prevented, true);
+  const task = [...timers.values()][0];
+  timers.clear();
+  task.callback();
+  const release = event({ changedTouches: [touch()] });
+  handlers.touchend(release);
+  assert.equal(release.prevented, true);
+  handlers.click(event({ shiftKey: false }));
+  assert.deepEqual(calls.at(-1), ["general", "home"]);
+  assert.equal(calls.length, 4);
+
+  handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
+  handlers.touchmove(event({ touches: [touch(20)] }));
+  assert.equal([...timers.values()].some(timer => timer.delay === 3000), false);
+  handlers.touchend(event({ changedTouches: [touch(20)] }));
+  assert.equal(calls.length, 4);
+  handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
+  handlers.touchcancel(event({ changedTouches: [touch()] }));
+  assert.equal([...timers.values()].some(timer => timer.delay === 3000), false);
+  handlers.contextmenu(event({}));
+  assert.equal(calls.length, 4);
 });
 
 test("resúmenes del calendario muestran series y metros solo para natación y carrera", () => {

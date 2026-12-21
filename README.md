@@ -24,6 +24,10 @@ sin nota, y se sincronizan entre dispositivos. La distancia total se calcula
 automáticamente a partir del número de series y los metros por serie.
 El calendario conjunto de entrenamientos muestra solo natación y carrera, y los cuatro entrenamientos si se han desplegado cuerda y press banca. Hay además uno para cada disciplina, separados del
 calendario de marcas.
+Para abrir el calendario general con todas las pruebas y los cuatro tipos de
+entrenamiento, mantén pulsado tres segundos el botón «Calendario» de la portada
+en móvil o haz clic derecho en ordenador. Con teclado, usa Mayús y activa el
+botón. Un toque o clic normal sigue abriendo el calendario de marcas.
 En los calendarios de natación, carrera y el conjunto, «Series» alterna entre
 puntos y resúmenes en cada día y recuerda la elección en el dispositivo. Si hay
 más de dos, aparece «+N»; al seleccionar el día se muestran todos. Cuerda y
