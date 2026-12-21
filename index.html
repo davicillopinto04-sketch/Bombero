@@ -596,6 +596,8 @@
   html[data-theme="light"] .cal-workout-summary.run { color: #b52e2b; }
   .cal-workout-summary.rope { color: #eab308; }
   html[data-theme="light"] .cal-workout-summary.rope { color: #8a6a00; }
+  .cal-workout-summary.press { color: #a78bfa; }
+  html[data-theme="light"] .cal-workout-summary.press { color: #6d4fc2; }
   .cal-workout-more { color: var(--muted); font-size: 0.7rem; }
   .cal-dots {
     display: flex;
@@ -2348,7 +2350,7 @@
   }
 
   function workoutCalendarSupportsSummaries() {
-    return calConfig.mode === "workout" && ["all", "natacion", "carrera"].includes(calConfig.sport);
+    return calConfig.mode === "workout" && ["all", "natacion", "carrera", "cuerda", "press"].includes(calConfig.sport);
   }
 
   function toggleWorkoutCalendarSummaries() {
@@ -2366,10 +2368,20 @@
     renderCalendar();
   }
 
+  function workoutSummarySports() {
+    return ["cuerda", "press"].includes(calConfig.sport) ? [calConfig.sport] : ["natacion", "carrera"];
+  }
+
+  function workoutSummaryText(entry) {
+    if (entry.sport === "cuerda") return `${entry.times.split(";").length} sub.`;
+    if (entry.sport === "press") return `${entry.repetitions} rep.`;
+    return `${entry.series} × ${entry.distance}`;
+  }
+
   function workoutCalendarDaySummaries(dayEntries) {
-    const entries = dayEntries.filter(entry => entry.sport === "natacion" || entry.sport === "carrera");
+    const entries = dayEntries.filter(entry => workoutSummarySports().includes(entry.sport));
     const summaries = entries.slice(0, 2).map(entry =>
-      `<div class="cal-workout-summary ${entry.sport === "natacion" ? "swim" : "run"}">${escapeHtml(entry.series)} × ${escapeHtml(entry.distance)}</div>`
+      `<div class="cal-workout-summary ${{ natacion: "swim", carrera: "run", cuerda: "rope", press: "press" }[entry.sport]}">${escapeHtml(workoutSummaryText(entry))}</div>`
     ).join("");
     const more = entries.length > 2 ? `<div class="cal-workout-more" title="Selecciona el día para ver todos los entrenamientos">+${entries.length - 2}</div>` : "";
     return summaries + more;
@@ -2591,7 +2603,7 @@
       if (dateStr === selectedDateStr) classes.push("selected");
 
       const dotEntries = !showSummaries ? dayEntries
-        : workoutView ? dayEntries.filter(entry => entry.sport !== "natacion" && entry.sport !== "carrera")
+        : workoutView ? dayEntries.filter(entry => !workoutSummarySports().includes(entry.sport))
         : dayEntries.filter(entry => !entry.time);
       const markers = calConfig.mode === "general"
         ? generalCalendarDayMarkers(dayEntries)

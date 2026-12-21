@@ -424,10 +424,12 @@ test("resúmenes del calendario muestran series y metros solo para natación y c
     app.context.calConfig.sport = sport;
     assert.equal(app.context.workoutCalendarSupportsSummaries(), true);
   }
-  for (const sport of ["cuerda", "press"]) {
-    app.context.calConfig.sport = sport;
-    assert.equal(app.context.workoutCalendarSupportsSummaries(), false);
-  }
+  app.context.calConfig.sport = "cuerda";
+  assert.match(app.context.workoutCalendarDaySummaries([{ sport: "cuerda", times: "1;2;3" }, { sport: "press", repetitions: 9 }]), /rope">3 sub\./);
+  app.context.calConfig.sport = "press";
+  const press = app.context.workoutCalendarDaySummaries([{ sport: "cuerda", times: "1" }, { sport: "press", repetitions: 60 }]);
+  assert.match(press, /press">60 rep\./);
+  assert.doesNotMatch(press, /sub\./);
   app.context.calConfig = { mode: "all" };
   assert.equal(app.context.workoutCalendarSupportsSummaries(), false);
 
@@ -501,6 +503,8 @@ test("recuerda la vista del calendario y avisa si no puede guardarla", () => {
   app.context.toggleWorkoutCalendarSummaries();
   assert.equal(app.context.loadWorkoutCalendarPreference(), false);
   app.context.calConfig.sport = "cuerda";
+  app.context.toggleWorkoutCalendarSummaries();
+  assert.equal(app.context.loadWorkoutCalendarPreference(), true);
   app.context.toggleWorkoutCalendarSummaries();
   assert.equal(app.context.loadWorkoutCalendarPreference(), false);
 
