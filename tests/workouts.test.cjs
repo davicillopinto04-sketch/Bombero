@@ -465,6 +465,7 @@ test("el botón Tiempos solo aplica a los calendarios de marcas y muestra los ti
   app.context.toggleWorkoutCalendarSummaries();
   assert.equal(storage["bombero-calendar-times"], "true");
   assert.equal(app.context.loadMarkCalendarPreference(), true);
+  app.context.calConfig = { mode: "all" };
   const times = app.context.markCalendarDayTimes([
     { testId: "natacion", time: "1:23" }, { testId: "cuerda", time: "8" }, { testId: "m60", time: "9.5" }
   ]);
