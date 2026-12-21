@@ -255,6 +255,7 @@ test("calendarios filtran cada disciplina, muestran detalles y respetan estados 
     { sport: "carrera", series: 4, distance: 300, date: "19/12/2026", average: "1:05", rest: "2:00" }
   ];
   app.context.generalRunningColor = "#b52e2b";
+  app.context.runningCalendarColors = { m60: "#ffd6d6", m300: "#ff7777", m2000: "#ed0000" };
   const calendarCode = html.slice(html.indexOf("  function getActiveTestIds("), html.indexOf("  function getTrackList("));
   vm.runInContext(calendarCode, app.context);
   let byDate = app.context.getEntriesByDate();
@@ -315,6 +316,7 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
     cuerda: { name: "Cuerda", group: "rope" }
   };
   app.context.generalRunningColor = "#b52e2b";
+  app.context.runningCalendarColors = { m60: "#ffd6d6", m300: "#ff7777", m2000: "#ed0000" };
   app.context.data = { natacion: [{ date: "19/12/2026", time: "1:23" }] };
   app.context.workouts = [
     { sport: "natacion", series: 4, distance: 100, date: "19/12/2026" },
