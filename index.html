@@ -1981,7 +1981,7 @@
     const html = `
       <div class="card">
         <div class="card-header">
-          <h2 class="sport-tag"><span class="sport-tag-bar" style="background:${sportTagInfo[testSport(testId)].color}"></span>${test.name}</h2>
+          <h2 class="sport-tag"><span class="sport-tag-bar" style="background:${testBarColor(testId)}"></span>${test.name}</h2>
         </div>
 
         <div class="best-wrap">
@@ -2496,7 +2496,7 @@
     if (sportTagInfo[titleSport]) {
       const bar = document.createElement("span");
       bar.className = "sport-tag-bar";
-      bar.style.background = sportTagInfo[titleSport].color;
+      bar.style.background = calConfig.mode === "single" ? testBarColor(calConfig.testId) : sportTagInfo[titleSport].color;
       const text = document.createElement("span");
       text.textContent = testTitle.textContent;
       testTitle.textContent = "";
@@ -2630,10 +2630,14 @@
     `;
   }
 
+  function testBarColor(testId) {
+    return runningCalendarColors[testId] || sportTagInfo[testSport(testId)].color;
+  }
+
   function markNameHtml(testId) {
-    const sport = testSport(testId);
-    if (!sportTagInfo[sport] || !["all", "general"].includes(calConfig.mode)) return `<span>${tests[testId].name}</span>`;
-    return `<span class="sport-tag"><span class="sport-tag-bar" style="background:${sport === "cuerda" && calConfig.mode === "all" ? generalRopeColor : sportTagInfo[sport].color}"></span>${tests[testId].name}</span>`;
+    if (!["all", "general", "running"].includes(calConfig.mode)) return `<span>${tests[testId].name}</span>`;
+    const color = testSport(testId) === "cuerda" && calConfig.mode === "all" ? generalRopeColor : testBarColor(testId);
+    return `<span class="sport-tag"><span class="sport-tag-bar" style="background:${color}"></span>${tests[testId].name}</span>`;
   }
 
   function calendarMarkHtml(item) {
