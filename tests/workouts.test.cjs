@@ -286,7 +286,12 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   const fields = { "cal-detail": {}, "cal-legend": {} };
   app.context.document.getElementById = id => fields[id] || app.fields[id];
   app.context.calConfig = { mode: "general" };
-  app.context.tests = { natacion: { name: "Natación" } };
+  app.context.tests = {
+    natacion: { name: "Natación", group: "swim" },
+    m60: { name: "Carrera 60 m", group: "run" },
+    cuerda: { name: "Cuerda", group: "rope" }
+  };
+  app.context.generalRunningColor = "#b52e2b";
   app.context.data = { natacion: [{ date: "19/12/2026", time: "1:23" }] };
   app.context.workouts = [
     { sport: "natacion", series: 4, distance: 100, date: "19/12/2026" },
@@ -300,12 +305,24 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   vm.runInContext(code, app.context);
   const byDate = app.context.getEntriesByDate();
   assert.equal(byDate["19/12/2026"].length, 5);
-  assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"])], ["#38bdf8", "#f87171"]);
-  assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"].filter(item => item.testId))], ["#38bdf8"]);
-  assert.deepEqual([...app.context.getDayDots(byDate["19/12/2026"].filter(item => item.sport))], ["#f87171"]);
+  const markers = app.context.generalCalendarDayMarkers([
+    ...byDate["19/12/2026"],
+    { testId: "m60" }, { testId: "cuerda" }, { testId: "m60" }
+  ]);
+  assert.equal((markers.match(/class="cal-general-dot"/g) || []).length, 3);
+  assert.equal((markers.match(/class="cal-general-bar"/g) || []).length, 4);
+  assert.match(markers, /Natación: prueba/);
+  assert.match(markers, /Carrera: prueba/);
+  assert.match(markers, /Cuerda: prueba/);
+  assert.match(markers, /Press de banca: entrenamiento/);
+  for (const color of ["#38bdf8", "#b52e2b", "#eab308", "#a78bfa"]) {
+    assert.ok(markers.includes(`style="background:${color}"`), color);
+  }
+  assert.equal(app.context.generalCalendarDayMarkers([]), "");
   app.context.renderLegend();
-  assert.match(fields["cal-legend"].innerHTML, /Pruebas/);
-  assert.match(fields["cal-legend"].innerHTML, /Entrenamientos/);
+  for (const label of ["Natación", "Carrera", "Cuerda", "Press de banca", "Prueba", "Entrenamiento"]) {
+    assert.ok(fields["cal-legend"].innerHTML.includes(label), label);
+  }
   app.context.renderCalendarDetail("19/12/2026", byDate);
   for (const text of ["Pruebas", "1:23", "Entrenamientos", "4 × 100 m", "8 × 200 m", "2 subidas", "20 repeticiones"]) {
     assert.ok(fields["cal-detail"].innerHTML.includes(text), text);

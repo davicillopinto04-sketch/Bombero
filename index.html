@@ -613,6 +613,26 @@
     height: 5px;
     border-radius: 50%;
   }
+  .cal-general-markers {
+    display: grid;
+    grid-template-columns: repeat(4, 6px);
+    grid-template-rows: 5px 3px;
+    justify-items: center;
+    align-items: center;
+    gap: 1px;
+    margin-top: 3px;
+  }
+  .cal-general-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+  .cal-general-bar {
+    width: 6px;
+    height: 3px;
+    border-radius: 2px;
+  }
+  .cal-general-empty { visibility: hidden; }
   @media (min-width: 641px) and (hover: hover) and (pointer: fine) {
     .cal-dots { height: 7px; }
     .cal-dot { width: 7px; height: 7px; }
@@ -2356,12 +2376,6 @@
   function getDayDots(dayEntries) {
     if (!dayEntries || dayEntries.length === 0) return [];
 
-    if (calConfig.mode === "general") {
-      return [
-        ...(dayEntries.some(entry => entry.testId) ? ["#38bdf8"] : []),
-        ...(dayEntries.some(entry => entry.sport) ? ["#f87171"] : [])
-      ];
-    }
     if (calConfig.mode === "workout") {
       if (calConfig.sport === "all") {
         const colors = [];
@@ -2392,12 +2406,34 @@
     return dayEntries.slice(0, 3).map(e => getGradeInfo(e.testId, e.time).color);
   }
 
+  function generalCalendarDayMarkers(dayEntries) {
+    const sports = [
+      { sport: "natacion", group: "swim", name: "Natación", color: "#38bdf8" },
+      { sport: "carrera", group: "run", name: "Carrera", color: generalRunningColor },
+      { sport: "cuerda", group: "rope", name: "Cuerda", color: "#eab308" },
+      { sport: "press", group: null, name: "Press de banca", color: "#a78bfa" }
+    ];
+    const labels = [];
+    const rows = ["testId", "sport"].map(type => sports.map(({ sport, group, name, color }) => {
+      const present = type === "sport"
+        ? dayEntries.some(entry => entry.sport === sport)
+        : group && dayEntries.some(entry => entry.testId && tests[entry.testId].group === group);
+      if (present) labels.push(`${name}: ${type === "sport" ? "entrenamiento" : "prueba"}`);
+      return `<span class="cal-general-${type === "sport" ? "bar" : "dot"}${present ? "" : " cal-general-empty"}" style="background:${color}"></span>`;
+    }).join(""));
+    return labels.length ? `<div class="cal-general-markers" role="img" aria-label="${labels.join(", ")}">${rows.join("")}</div>` : "";
+  }
+
   function renderLegend() {
     const legend = document.getElementById("cal-legend");
     if (calConfig.mode === "general") {
       legend.innerHTML = `
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Pruebas</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#f87171"></span>Entrenamientos</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRunningColor}"></span>Carrera</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#eab308"></span>Cuerda</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#a78bfa"></span>Press de banca</span>
+        <span class="cal-legend-item"><span class="cal-general-dot" style="background:currentColor"></span>Prueba</span>
+        <span class="cal-legend-item"><span class="cal-general-bar" style="background:currentColor"></span>Entrenamiento</span>
       `;
     } else if (calConfig.mode === "workout" && calConfig.sport === "all") {
       legend.innerHTML = `
@@ -2485,15 +2521,16 @@
       if (dateStr === selectedDateStr) classes.push("selected");
 
       const dotEntries = showSummaries ? dayEntries.filter(entry => entry.sport !== "natacion" && entry.sport !== "carrera") : dayEntries;
-      const dots = getDayDots(dotEntries)
-        .map(color => `<span class="cal-dot" style="background:${color}"></span>`)
-        .join("");
+      const markers = calConfig.mode === "general"
+        ? generalCalendarDayMarkers(dayEntries)
+        : `<div class="cal-dots">${getDayDots(dotEntries)
+          .map(color => `<span class="cal-dot" style="background:${color}"></span>`).join("")}</div>`;
 
       html += `
         <div class="${classes.join(" ")}" onclick="selectCalendarDay('${dateStr}')">
           <span>${d}</span>
           ${showSummaries ? workoutCalendarDaySummaries(dayEntries) : ""}
-          <div class="cal-dots">${dots}</div>
+          ${markers}
         </div>
       `;
     }
