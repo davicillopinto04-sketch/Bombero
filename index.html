@@ -2781,7 +2781,7 @@
     const entries = sortEntriesByDate(workouts.filter(entry => entry.sport === currentSport));
     history.innerHTML = workoutStatusNotice() + (entries.length ? entries.map(entry => `
       <div class="workout-entry">
-        <div>${workoutDetailsHtml(entry, true)}</div>
+        <div>${workoutDetailsHtml(entry, true, true)}</div>
         <button class="del-btn" type="button" data-workout-id="${escapeHtmlAttribute(entry.id)}" aria-label="Borrar entrenamiento" title="Borrar entrenamiento">✕</button>
       </div>
     `).join("") : '<div class="empty">Todavía no hay entrenamientos</div>');
@@ -3036,7 +3036,7 @@
       history.textContent = "No se pudieron cargar los entrenamientos. Comprueba la conexión y recarga la página o vuelve a iniciar sesión.";
     } else {
       history.innerHTML = workoutStatusNotice() + (entries.length ? entries.map(entry => `
-        <div class="workout-entry"><div>${workoutDetailsHtml(entry, true)}</div>
+        <div class="workout-entry"><div>${workoutDetailsHtml(entry, true, true)}</div>
         <button class="del-btn" type="button" data-extra-id="${escapeHtmlAttribute(entry.id)}" aria-label="Borrar entrenamiento" title="Borrar entrenamiento">✕</button></div>
       `).join("") : '<div class="empty">Todavía no hay entrenamientos</div>');
     }
