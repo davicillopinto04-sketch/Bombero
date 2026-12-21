@@ -185,6 +185,7 @@ test("press se guarda separado, rechaza fracciones y conserva datos si falla", a
 
 test("el historial muestra datos propios y no permite borrar otras disciplinas", async () => {
   const app = setup("cuerda");
+  app.context.sportTagInfo = { natacion: { color: "#38bdf8" }, carrera: { color: "#b52e2b" }, cuerda: { color: "#eab308" }, press: { color: "#a78bfa" } };
   app.context.workouts = [
     { id: "rope", sport: "cuerda", date: "20/12/2026", times: "12;13.5", rest: "" },
     { id: "press", sport: "press", date: "20/12/2026", repetitions: 55 }

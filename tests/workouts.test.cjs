@@ -39,6 +39,7 @@ function setup({ fail = false } = {}) {
     workoutState: "ready",
     workoutFromCache: false,
     invalidWorkouts: 0,
+    sportTagInfo: { natacion: { color: "#38bdf8" }, carrera: { color: "#b52e2b" }, cuerda: { color: "#eab308" }, press: { color: "#a78bfa" } },
     alert: message => alerts.push(message),
     confirm: () => true,
     console: { error() {} },
