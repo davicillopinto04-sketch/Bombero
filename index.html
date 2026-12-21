@@ -2486,6 +2486,18 @@
     testTitle.textContent = calConfig.mode === "workout" ? (calConfig.sport === "all" ? (calConfig.sports && calConfig.sports.length === 2 ? "Natación y carrera" : "Entrenamientos") : `Entrenamiento · ${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" }[calConfig.sport]}`)
       : calConfig.mode === "single" ? tests[calConfig.testId].name
       : calConfig.mode === "running" ? "Carrera" : calConfig.mode === "general" ? "Pruebas y entrenamientos" : "";
+    if (calConfig.mode === "workout" && sportTagInfo[calConfig.sport]) {
+      const bar = document.createElement("span");
+      bar.className = "sport-tag-bar";
+      bar.style.background = sportTagInfo[calConfig.sport].color;
+      const text = document.createElement("span");
+      text.textContent = testTitle.textContent;
+      testTitle.textContent = "";
+      testTitle.classList.add("sport-tag");
+      testTitle.append(bar, text);
+    } else {
+      testTitle.classList.remove("sport-tag");
+    }
     testTitle.hidden = !testTitle.textContent;
 
     const title = String(calYearView ? calYear : monthName);
@@ -2592,7 +2604,7 @@
       }
       const items = byDate[dateStr] || [];
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>${items.length
-        ? items.map(item => `<div class="workout-entry"><div>${calConfig.sport === "all" ? `${sportTagHtml(item.sport)}` : ""}${workoutDetailsHtml(item, false)}</div></div>`).join("")
+        ? items.map(item => `<div class="workout-entry"><div>${sportTagHtml(item.sport)}${workoutDetailsHtml(item, false)}</div></div>`).join("")
         : '<div class="empty">Sin entrenamientos registrados este día</div>'}`;
       return;
     }
