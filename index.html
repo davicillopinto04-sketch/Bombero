@@ -2377,9 +2377,11 @@
 
   function markCalendarDayTimes(dayEntries) {
     const entries = dayEntries.filter(entry => entry.testId && entry.time);
-    const times = entries.slice(0, 2).map(entry =>
-      `<div class="cal-workout-summary ${testSport(entry.testId) === "natacion" ? "swim" : testSport(entry.testId) === "cuerda" ? "rope" : "run"}">${escapeHtml(entry.time)}</div>`
-    ).join("");
+    const times = entries.slice(0, 2).map(entry => {
+      const sport = testSport(entry.testId);
+      const gradeColor = calConfig.mode === "single" ? ` style="color:${getGradeInfo(entry.testId, entry.time).color}"` : "";
+      return `<div class="cal-workout-summary ${sport === "natacion" ? "swim" : sport === "cuerda" ? "rope" : "run"}"${gradeColor}>${escapeHtml(entry.time)}</div>`;
+    }).join("");
     const more = entries.length > 2 ? `<div class="cal-workout-more" title="Selecciona el día para ver todas las marcas">+${entries.length - 2}</div>` : "";
     return times + more;
   }

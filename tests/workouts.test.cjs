@@ -471,6 +471,12 @@ test("el botón Tiempos solo aplica a los calendarios de marcas y muestra los ti
   assert.match(times, /swim">1:23/);
   assert.match(times, /rope">8/);
   assert.match(times, />\+1</);
+  assert.doesNotMatch(times, /style=/);
+  app.context.getGradeInfo = (id, time) => ({ color: time === "1:23" ? "#22c55e" : "#eab308" });
+  app.context.calConfig = { mode: "single" };
+  const graded = app.context.markCalendarDayTimes([{ testId: "natacion", time: "1:23" }, { testId: "natacion", time: "1:40" }]);
+  assert.match(graded, /style="color:#22c55e">1:23/);
+  assert.match(graded, /style="color:#eab308">1:40/);
 });
 
 test("recuerda la vista del calendario y avisa si no puede guardarla", () => {
