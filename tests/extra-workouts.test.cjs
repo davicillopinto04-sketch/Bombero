@@ -106,7 +106,7 @@ test("cuerda normaliza unidades y admite subidas sin tiempo pero no tiempos inv�
   blank.inputs[1].value = "";
   await blank.context.saveExtraWorkout({ preventDefault() {} });
   assert.equal(blank.saved[0].times, ";");
-  assert.match(blank.context.workoutDetailsHtml(blank.saved[0], false), /1: - · 2: -/);
+  assert.match(blank.context.workoutDetailsHtml(blank.saved[0], false), /1: <strong>-<\/strong> · 2: <strong>-<\/strong>/);
 
   for (const input of ["12 seg extra", "0 seg"]) {
     const invalid = setup();
@@ -172,7 +172,7 @@ test("lastre se muestra en historial y calendario sin alterar registros anterior
   assert.doesNotMatch(app.context.workoutDetailsHtml(entry, true), /lastre/);
   assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true }, true), /Con lastre/);
   assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true, ballastKg: 5.5 }, false), /Con lastre<\/span>\s*<span[^>]*>5,5 kg/);
-  assert.match(app.context.workoutDetailsHtml(entry, true), /1: 12 · 2: 13/);
+  assert.match(app.context.workoutDetailsHtml(entry, true), /1: <strong>12<\/strong> · 2: <strong>13<\/strong>/);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballastKg: 5 }), false);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 0 }), false);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 1001 }), false);
