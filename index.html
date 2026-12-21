@@ -850,6 +850,8 @@
   }
   .workout-entry > div { flex: 1; min-width: 0; }
   .workout-entry p { margin-top: 4px; color: var(--muted); font-size: 0.88rem; }
+  .sport-tag { display: inline-flex; align-items: center; gap: 8px; }
+  .sport-tag-bar { flex: none; width: 3px; height: 1em; border-radius: 2px; }
   .workout-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2404,6 +2406,18 @@
     return dayEntries.slice(0, 3).map(e => getGradeInfo(e.testId, e.time).color);
   }
 
+  const sportTagInfo = {
+    natacion: { name: "Natación", color: "#38bdf8" },
+    carrera: { name: "Carrera", color: generalRunningColor },
+    cuerda: { name: "Cuerda", color: "#eab308" },
+    press: { name: "Press de banca", color: "#a78bfa" }
+  };
+
+  function sportTagHtml(sport) {
+    const { name, color } = sportTagInfo[sport];
+    return `<p><span class="sport-tag"><span class="sport-tag-bar" style="background:${color}"></span>${name}</span></p>`;
+  }
+
   function generalCalendarDayMarkers(dayEntries) {
     const sports = [
       { sport: "natacion", group: "swim", name: "Natación", color: "#38bdf8" },
@@ -2556,10 +2570,9 @@
       const items = byDate[dateStr] || [];
       const marks = items.filter(item => item.testId);
       const training = items.filter(item => item.sport);
-      const names = { natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" };
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>
         ${marks.length ? `<h3>Pruebas</h3>${marks.map(calendarMarkHtml).join("")}` : ""}
-        ${training.length ? `<h3>Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div><p>${names[item.sport]}</p>${workoutDetailsHtml(item, false)}</div></div>`).join("")}` : ""}
+        ${training.length ? `<h3>Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div>${sportTagHtml(item.sport)}${workoutDetailsHtml(item, false)}</div></div>`).join("")}` : ""}
         ${!items.length && workoutState === "ready" ? '<div class="empty">Sin pruebas ni entrenamientos registrados este día</div>' : ""}`;
       return;
     }
@@ -2579,7 +2592,7 @@
       }
       const items = byDate[dateStr] || [];
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>${items.length
-        ? items.map(item => `<div class="workout-entry"><div>${calConfig.sport === "all" ? `<p>${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" }[item.sport]}</p>` : ""}${workoutDetailsHtml(item, false)}</div></div>`).join("")
+        ? items.map(item => `<div class="workout-entry"><div>${calConfig.sport === "all" ? `${sportTagHtml(item.sport)}` : ""}${workoutDetailsHtml(item, false)}</div></div>`).join("")
         : '<div class="empty">Sin entrenamientos registrados este día</div>'}`;
       return;
     }
@@ -2598,11 +2611,17 @@
     `;
   }
 
+  function markNameHtml(testId) {
+    const sport = { swim: "natacion", run: "carrera", rope: "cuerda" }[tests[testId].group];
+    if (!sportTagInfo[sport] || !["all", "general"].includes(calConfig.mode)) return `<span>${tests[testId].name}</span>`;
+    return `<span class="sport-tag"><span class="sport-tag-bar" style="background:${sport === "cuerda" && calConfig.mode === "all" ? generalRopeColor : sportTagInfo[sport].color}"></span>${tests[testId].name}</span>`;
+  }
+
   function calendarMarkHtml(item) {
     const g = getGradeInfo(item.testId, item.time);
     return `
       <div class="entry">
-        <span>${tests[item.testId].name}</span>
+        ${markNameHtml(item.testId)}
         <div class="entry-left">
           <span class="entry-time ${g.isPerfect ? "perfect-score" : ""}" style="color:${g.color}">${escapeHtml(item.time)}</span>
           <span class="entry-note ${g.isPerfect ? "perfect-score" : ""}">${g.noteLabel}</span>
