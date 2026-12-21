@@ -2591,7 +2591,7 @@
       const training = items.filter(item => item.sport);
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>
         ${marks.length ? `<h3>Pruebas</h3>${marks.map(calendarMarkHtml).join("")}` : ""}
-        ${training.length ? `<h3>Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div>${sportTagHtml(item.sport)}${workoutDetailsHtml(item, false)}</div></div>`).join("")}` : ""}
+        ${training.length ? `<h3>Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div>${sportTagHtml(item.sport)}${workoutDetailsHtml(item, false, false, false)}</div></div>`).join("")}` : ""}
         ${!items.length && workoutState === "ready" ? '<div class="empty">Sin pruebas ni entrenamientos registrados este día</div>' : ""}`;
       return;
     }
@@ -2611,7 +2611,7 @@
       }
       const items = byDate[dateStr] || [];
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>${items.length
-        ? items.map(item => `<div class="workout-entry"><div>${calConfig.sport === "all" ? sportTagHtml(item.sport) : ""}${workoutDetailsHtml(item, false, calConfig.sport !== "all")}</div></div>`).join("")
+        ? items.map(item => `<div class="workout-entry"><div>${calConfig.sport === "all" ? sportTagHtml(item.sport) : ""}${workoutDetailsHtml(item, false, calConfig.sport !== "all", calConfig.sport !== "all")}</div></div>`).join("")
         : '<div class="empty">Sin entrenamientos registrados este día</div>'}`;
       return;
     }
@@ -2792,7 +2792,7 @@
       + (invalidWorkouts ? '<p class="workout-status">Algunos entrenamientos tienen datos incorrectos y no se pueden mostrar.</p>' : "");
   }
 
-  function workoutDetailsHtml(entry, includeDate, withBar = false) {
+  function workoutDetailsHtml(entry, includeDate, withBar = false, colorGrade = true) {
     const heading = text => withBar
       ? `<strong class="sport-tag"><span class="sport-tag-bar" style="background:${sportTagInfo[entry.sport].color}"></span>${text}</strong>`
       : `<strong>${text}</strong>`;
@@ -2817,7 +2817,7 @@
         ${date}
         <div class="workout-metrics"><div class="workout-metric">
           <span class="workout-metric-label">Nota estimada</span>
-          <span class="workout-metric-value" style="color:${grade.color}">${grade.noteLabel}</span>
+          <span class="workout-metric-value"${colorGrade ? ` style="color:${grade.color}"` : ""}>${grade.noteLabel}</span>
         </div></div>`;
     }
     const total = workoutTotal(entry.series, entry.distance);
