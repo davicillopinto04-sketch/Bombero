@@ -2012,7 +2012,7 @@
     const html = `
       <div class="card">
         <div class="card-header">
-          <h2>${test.name}</h2>
+          <h2 class="sport-tag"><span class="sport-tag-bar" style="background:${testBarColor(testId)}"></span>${test.name}</h2>
         </div>
 
         <div class="best-wrap">
@@ -2025,7 +2025,7 @@
         ${buildScaleHtml(testId)}
 
         <div class="history">
-          <h3 style="border-left:3px solid ${testBarColor(testId)};padding-left:9px">Historial reciente</h3>
+          <h3>Historial reciente</h3>
           ${entries.length === 0
             ? '<div class="empty">Todavía no hay marcas</div>'
             : entries.slice(0, 8).map((e) => {
