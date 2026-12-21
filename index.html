@@ -869,7 +869,6 @@
   .workout-entry p { margin-top: 4px; color: var(--muted); font-size: 0.88rem; }
   .sport-tag { display: inline-flex; align-items: center; gap: 8px; }
   .sport-tag-bar { flex: none; width: 3px; height: 1em; border-radius: 2px; }
-  .workout-metric-value.workout-bold { font-weight: 700; }
   .workout-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2864,9 +2863,9 @@
       ? `<strong class="sport-tag"><span class="sport-tag-bar" style="background:${sportTagInfo[entry.sport].color}"></span>${text}</strong>`
       : `<strong>${text}</strong>`;
     const date = includeDate ? `<p>${escapeHtml(entry.date)}</p>` : "";
-    const metric = (label, value, valueClass = "") => `<div class="workout-metric">
+    const metric = (label, value, valueClass = "", valueIsHtml = false) => `<div class="workout-metric">
       <span class="workout-metric-label">${label}</span>
-      <span class="workout-metric-value${valueClass ? ` ${valueClass}` : ""}">${escapeHtml(value)}</span>
+      <span class="workout-metric-value${valueClass ? ` ${valueClass}` : ""}">${valueIsHtml ? value : escapeHtml(value)}</span>
     </div>`;
     if (entry.sport === "cuerda") {
       const times = entry.times.split(";");
@@ -2876,7 +2875,7 @@
           ${metric("Descanso", entry.rest || "-")}
           ${entry.ballast ? metric("Con lastre", entry.ballastKg !== undefined ? `${String(entry.ballastKg).replace(".", ",")} kg` : "Sí") : ""}
         </div>
-        <div class="workout-times">${metric("Tiempos por subida", times.map((time, index) => `${index + 1}: ${time || "-"}`).join(" · "), "workout-bold")}</div>`;
+        <div class="workout-times">${metric("Tiempos por subida", times.map((time, index) => `${index + 1}: <strong>${escapeHtml(time || "-")}</strong>`).join(" · "), "", true)}</div>`;
     }
     if (entry.sport === "press") {
       const grade = pressGrade(entry.repetitions);
