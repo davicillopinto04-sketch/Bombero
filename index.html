@@ -883,7 +883,12 @@
     .workout-grid .square-btn .title,
     .extra-workout-grid .square-btn .title { font-size: clamp(0.9rem, 4vw, 1.15rem); }
     #home .square-btn .photo-box img.swim-photo { object-position: center 28%; }
-    #home .square-btn .photo-box img.run-photo { object-position: center 63%; }
+    #home .square-btn .photo-box img.run-photo {
+      object-position: center 63%;
+      transform: scale(1.02);
+    }
+    #home .square-btn:hover .photo-box img.run-photo,
+    #home .square-btn:active .photo-box img.run-photo { transform: scale(1.06); }
     .square-btn .photo-box img.rope-photo {
       object-position: center 35%;
       transform: none;
