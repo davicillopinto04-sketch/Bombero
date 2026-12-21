@@ -429,7 +429,7 @@ test("resúmenes del calendario muestran series y metros solo para natación y c
   assert.match(app.context.workoutCalendarDaySummaries([{ sport: "cuerda", times: "1;2;3" }, { sport: "press", repetitions: 9 }]), /rope">3 sub\./);
   app.context.calConfig.sport = "press";
   const press = app.context.workoutCalendarDaySummaries([{ sport: "cuerda", times: "1" }, { sport: "press", repetitions: 60 }]);
-  assert.match(press, /press">60 rep\./);
+  assert.match(press, /press"[^>]*>60 rep\./);
   assert.doesNotMatch(press, /sub\./);
   app.context.calConfig = { mode: "all" };
   assert.equal(app.context.workoutCalendarSupportsSummaries(), false);
