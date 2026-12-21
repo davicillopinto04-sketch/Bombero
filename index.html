@@ -903,7 +903,12 @@
     .extra-workout-grid .photo-overlay { padding: 16px; }
     .workout-grid .square-btn .title,
     .extra-workout-grid .square-btn .title { font-size: clamp(0.9rem, 4vw, 1.15rem); }
-    #home .square-btn .photo-box img.swim-photo { object-position: center 28%; }
+    #home .square-btn .photo-box img.swim-photo {
+      object-position: center 42%;
+      transform: scale(1.02);
+    }
+    #home .square-btn:hover .photo-box img.swim-photo,
+    #home .square-btn:active .photo-box img.swim-photo { transform: scale(1.06); }
     #home .square-btn .photo-box img.run-photo {
       object-position: center 63%;
       transform: scale(1.02);
@@ -1360,7 +1365,10 @@
     <div class="home-grid">
       <button class="square-btn" onclick="showView('natacion')">
         <span class="photo-box">
-          <img id="img-swim" class="swim-photo" src="94D3B7D7-C24E-40EB-AE72-114681511C5B_SnapseedCopy.jpeg?v=c550ff0" alt="Natación">
+          <picture>
+            <source media="(max-width: 640px)" srcset="94D3B7D7-C24E-40EB-AE72-114681511C5B.jpeg">
+            <img id="img-swim" class="swim-photo" src="94D3B7D7-C24E-40EB-AE72-114681511C5B_SnapseedCopy.jpeg?v=c550ff0" alt="Natación">
+          </picture>
           <span class="photo-overlay card-labels-desktop">
             <span class="title">Natación</span>
           </span>
