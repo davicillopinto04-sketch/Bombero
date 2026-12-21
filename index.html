@@ -919,9 +919,10 @@
     #home .square-btn:hover .photo-box img.run-photo,
     #home .square-btn:active .photo-box img.run-photo { transform: scale(1.06); }
     .square-btn .photo-box img.rope-photo {
-      object-position: center 35%;
+      object-position: center 21%;
       transform: none;
     }
+    #home #img-rope { filter: none; }
     .square-btn:hover .photo-box img.rope-photo,
     .square-btn:active .photo-box img.rope-photo { transform: scale(1.04); }
   }
@@ -1398,7 +1399,10 @@
 
       <button class="square-btn" onclick="showView('cuerda')">
         <span class="photo-box">
-          <img id="img-rope" class="rope-photo" src="19606C27-396E-4DCC-9B33-677495F0C548.JPEG" alt="Cuerda">
+          <picture>
+            <source media="(max-width: 640px)" srcset="3F4DB01A-2459-42C6-BFD2-3868298D0BBD.jpeg">
+            <img id="img-rope" class="rope-photo" src="19606C27-396E-4DCC-9B33-677495F0C548.JPEG" alt="Cuerda">
+          </picture>
           <span class="photo-overlay card-labels-desktop">
             <span class="title">Cuerda</span>
           </span>
