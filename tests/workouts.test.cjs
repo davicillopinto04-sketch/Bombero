@@ -256,6 +256,7 @@ test("calendarios filtran cada disciplina, muestran detalles y respetan estados 
     { sport: "carrera", series: 4, distance: 300, date: "19/12/2026", average: "1:05", rest: "2:00" }
   ];
   app.context.generalRunningColor = "#b52e2b";
+  app.context.sportTagInfo = { natacion: { color: "#38bdf8" }, carrera: { color: "#b52e2b" }, cuerda: { color: "#eab308" }, press: { color: "#a78bfa" } };
   app.context.runningCalendarColors = { m60: "#ffd6d6", m300: "#ff7777", m2000: "#ed0000" };
   const calendarCode = html.slice(html.indexOf("  function getActiveTestIds("), html.indexOf("  function getTrackList("));
   vm.runInContext(calendarCode, app.context);
@@ -300,7 +301,7 @@ test("calendarios filtran cada disciplina, muestran detalles y respetan estados 
   assert.equal(byDate["19/12/2026"].length, 1);
   app.context.renderCalendarDetail("18/12/2026", byDate);
   assert.match(fields["cal-detail"].innerHTML, /class="cal-detail-date">18\/12\/2026/);
-  app.context.tests = { natacion: { name: "Natación" } };
+  app.context.tests = { natacion: { name: "Natación", group: "swim" } };
   app.context.getGradeInfo = () => ({ color: "red", noteLabel: "~5" });
   app.context.renderCalendarDetail("19/12/2026", byDate);
   assert.match(fields["cal-detail"].innerHTML, /class="cal-detail-date">19\/12\/2026/);
