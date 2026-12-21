@@ -443,6 +443,36 @@ test("resúmenes del calendario muestran series y metros solo para natación y c
   assert.equal(app.context.workoutCalendarDaySummaries([{ sport: "press" }]), "");
 });
 
+test("el botón Tiempos solo aplica a los calendarios de marcas y muestra los tiempos", () => {
+  const app = setup();
+  const code = html.slice(html.indexOf("  function loadWorkoutCalendarPreference("), html.indexOf("  function getActiveTestIds("));
+  const storage = {};
+  app.context.localStorage = { getItem: key => storage[key] ?? null, setItem: (key, value) => { storage[key] = value; } };
+  app.context.calConfig = { mode: "all" };
+  app.context.calMarkTimes = false;
+  app.context.renderCalendar = () => {};
+  app.context.testSport = id => ({ natacion: "natacion", cuerda: "cuerda", m60: "carrera" })[id];
+  vm.runInContext(code, app.context);
+  for (const mode of ["all", "single", "running"]) {
+    app.context.calConfig = { mode };
+    assert.equal(app.context.markCalendarSupportsTimes(), true);
+  }
+  for (const config of [{ mode: "general" }, { mode: "workout", sport: "natacion" }]) {
+    app.context.calConfig = config;
+    assert.equal(app.context.markCalendarSupportsTimes(), false);
+  }
+  app.context.calConfig = { mode: "single" };
+  app.context.toggleWorkoutCalendarSummaries();
+  assert.equal(storage["bombero-calendar-times"], "true");
+  assert.equal(app.context.loadMarkCalendarPreference(), true);
+  const times = app.context.markCalendarDayTimes([
+    { testId: "natacion", time: "1:23" }, { testId: "cuerda", time: "8" }, { testId: "m60", time: "9.5" }
+  ]);
+  assert.match(times, /swim">1:23/);
+  assert.match(times, /rope">8/);
+  assert.match(times, />\+1</);
+});
+
 test("recuerda la vista del calendario y avisa si no puede guardarla", () => {
   const app = setup();
   const code = html.slice(html.indexOf("  function loadWorkoutCalendarPreference("), html.indexOf("  function getActiveTestIds("));
