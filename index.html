@@ -869,6 +869,7 @@
   .workout-entry p { margin-top: 4px; color: var(--muted); font-size: 0.88rem; }
   .sport-tag { display: inline-flex; align-items: center; gap: 8px; }
   .sport-tag-bar { flex: none; width: 3px; height: 1em; border-radius: 2px; }
+  .workout-metric-value.workout-bold { font-weight: 700; }
   .workout-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2875,7 +2876,7 @@
           ${metric("Descanso", entry.rest || "-")}
           ${entry.ballast ? metric("Con lastre", entry.ballastKg !== undefined ? `${String(entry.ballastKg).replace(".", ",")} kg` : "Sí") : ""}
         </div>
-        <div class="workout-times">${metric("Tiempos por subida", times.map((time, index) => `${index + 1}: ${time || "-"}`).join(" · "))}</div>`;
+        <div class="workout-times">${metric("Tiempos por subida", times.map((time, index) => `${index + 1}: ${time || "-"}`).join(" · "), "workout-bold")}</div>`;
     }
     if (entry.sport === "press") {
       const grade = pressGrade(entry.repetitions);
