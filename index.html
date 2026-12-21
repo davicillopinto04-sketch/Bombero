@@ -665,8 +665,19 @@
     color: var(--muted);
     margin-bottom: 10px;
   }
+  .cal-detail h3.cal-section-title {
+    display: block;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(148, 163, 184, 0.14);
+    border-left: 3px solid var(--red);
+    color: var(--text);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  html[data-theme="light"] .cal-detail h3.cal-section-title { background: rgba(100, 116, 139, 0.12); }
   .cal-detail .entry + h3, .cal-detail .workout-entry + h3 { margin-top: 20px; }
-  .cal-detail h3 + .workout-entry { border-top: 0; padding-top: 4px; }
+  .cal-detail h3 + .workout-entry { border-top: 0; padding-top: 8px; }
 
   /* Modal */
   .modal {
@@ -2645,8 +2656,8 @@
       const marks = items.filter(item => item.testId);
       const training = items.filter(item => item.sport);
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>
-        ${marks.length ? `<h3>Pruebas</h3>${marks.map(calendarMarkHtml).join("")}` : ""}
-        ${training.length ? `<h3>Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div>${sportTagHtml(item.sport)}${workoutDetailsHtml(item, false, false, false)}</div></div>`).join("")}` : ""}
+        ${marks.length ? `<h3 class="cal-section-title">Pruebas</h3>${marks.map(calendarMarkHtml).join("")}` : ""}
+        ${training.length ? `<h3 class="cal-section-title">Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div>${sportTagHtml(item.sport)}${workoutDetailsHtml(item, false, false, false)}</div></div>`).join("")}` : ""}
         ${!items.length && workoutState === "ready" ? '<div class="empty">Sin pruebas ni entrenamientos registrados este día</div>' : ""}`;
       return;
     }
