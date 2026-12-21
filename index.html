@@ -955,8 +955,10 @@
   }
   .track-menu summary {
     display: grid;
-    width: 26px;
+    width: 20px;
     height: 20px;
+    border-radius: 50%;
+    outline: none;
     place-items: center;
     list-style: none;
     cursor: pointer;
@@ -965,6 +967,7 @@
   .track-menu summary::after {
     width: 4px;
     height: 4px;
+    flex: none;
     border-radius: 50%;
     background: rgba(148, 163, 184, 0.45);
     content: "";
@@ -1067,8 +1070,10 @@
   }
   .account-menu summary {
     display: grid;
-    width: 26px;
+    width: 20px;
     height: 20px;
+    border-radius: 50%;
+    outline: none;
     place-items: center;
     list-style: none;
     cursor: pointer;
@@ -1077,6 +1082,7 @@
   .account-menu summary::after {
     width: 4px;
     height: 4px;
+    flex: none;
     border-radius: 50%;
     background: rgba(148, 163, 184, 0.45);
     content: "";
@@ -1086,8 +1092,8 @@
   .account-menu[open] summary::after {
     background: var(--muted);
   }
-  .account-menu summary:focus-visible {
-    border-radius: 999px;
+  .account-menu summary:focus-visible,
+  .track-menu summary:focus-visible {
     outline: 1px solid var(--border);
   }
   .account-menu-panel {
@@ -2394,7 +2400,7 @@
   function workoutCalendarDaySummaries(dayEntries) {
     const entries = dayEntries.filter(entry => workoutSummarySports().includes(entry.sport));
     const summaries = entries.slice(0, 2).map(entry =>
-      `<div class="cal-workout-summary ${{ natacion: "swim", carrera: "run", cuerda: "rope", press: "press" }[entry.sport]}">${escapeHtml(workoutSummaryText(entry))}</div>`
+      `<div class="cal-workout-summary ${{ natacion: "swim", carrera: "run", cuerda: "rope", press: "press" }[entry.sport]}"${entry.sport === "press" && calConfig.sport === "press" ? ` style="color:${pressGrade(entry.repetitions).color}"` : ""}>${escapeHtml(workoutSummaryText(entry))}</div>`
     ).join("");
     const more = entries.length > 2 ? `<div class="cal-workout-more" title="Selecciona el día para ver todos los entrenamientos">+${entries.length - 2}</div>` : "";
     return summaries + more;

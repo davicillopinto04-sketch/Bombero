@@ -418,6 +418,7 @@ test("acceso al calendario general distingue clic, pulsación larga y desplazami
 test("resúmenes del calendario muestran series y metros solo para natación y carrera", () => {
   const app = setup();
   const code = html.slice(html.indexOf("  function workoutCalendarSupportsSummaries("), html.indexOf("  function getActiveTestIds("));
+  app.context.pressGrade = () => ({ color: "red" });
   app.context.calConfig = { mode: "workout", sport: "natacion" };
   vm.runInContext(code, app.context);
   for (const sport of ["natacion", "carrera", "all"]) {
