@@ -181,6 +181,10 @@
     overflow: hidden;
     background: #0b1120;
   }
+  .square-btn .photo-box picture {
+    position: absolute;
+    inset: 0;
+  }
   .square-btn .photo-box img {
     width: 100%;
     height: 100%;
@@ -879,7 +883,7 @@
     .workout-grid .square-btn .title,
     .extra-workout-grid .square-btn .title { font-size: clamp(0.9rem, 4vw, 1.15rem); }
     #home .square-btn .photo-box img.swim-photo { object-position: center 28%; }
-    #home .square-btn .photo-box img.run-photo { object-position: center 52%; }
+    #home .square-btn .photo-box img.run-photo { object-position: center 63%; }
     .square-btn .photo-box img.rope-photo {
       object-position: center 35%;
       transform: none;
@@ -1342,7 +1346,10 @@
 
       <button class="square-btn" onclick="showView('carrera')">
         <span class="photo-box">
-          <img id="img-run" class="run-photo" src="BA113C5C-0109-4F5F-A542-3C2CBF750D61.jpeg" alt="Carrera">
+          <picture>
+            <source media="(max-width: 640px)" srcset="CEA92604-9A5D-4EB5-A5BF-4F4F57FC47D6.jpeg">
+            <img id="img-run" class="run-photo" src="BA113C5C-0109-4F5F-A542-3C2CBF750D61.jpeg" alt="Carrera">
+          </picture>
           <span class="photo-overlay card-labels-desktop">
             <span class="title">Carrera</span>
           </span>
