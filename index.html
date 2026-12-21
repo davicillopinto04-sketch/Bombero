@@ -1356,7 +1356,7 @@
         <span class="workout-icon" aria-hidden="true"></span>
         <span>Entrenamiento</span>
       </button>
-      <button id="home-calendar-btn" class="icon-btn" type="button" aria-label="Calendario de marcas. Para el calendario general, mantén pulsado tres segundos, usa clic derecho o pulsa Mayús e Intro." title="Clic derecho o pulsación de tres segundos: calendario general">
+      <button id="home-calendar-btn" class="icon-btn" type="button" aria-label="Calendario de marcas. Para el calendario general, mantén pulsado dos segundos, usa clic derecho o pulsa Mayús e Intro." title="Clic derecho o pulsación de dos segundos: calendario general">
         <span class="cal-img-icon" data-icon="cal" aria-hidden="true"></span>
         <span>Calendario</span>
       </button>
@@ -2255,7 +2255,7 @@
         timer = null;
         longPress = true;
         openCalendar({ mode: "general" }, "home");
-      }, 3000);
+      }, 2000);
     }, { passive: true });
 
     button.addEventListener("touchmove", event => {

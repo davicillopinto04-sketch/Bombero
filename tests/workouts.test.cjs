@@ -384,7 +384,7 @@ test("acceso al calendario general distingue clic, pulsación larga y desplazami
   assert.deepEqual(calls, [["all", "home"], ["general", "home"], ["general", "home"]]);
 
   handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
-  assert.equal([...timers.values()][0].delay, 3000);
+  assert.equal([...timers.values()][0].delay, 2000);
   const mobileMenu = event({ pointerType: "touch" });
   handlers.contextmenu(mobileMenu);
   assert.equal(calls.length, 3);
@@ -401,12 +401,12 @@ test("acceso al calendario general distingue clic, pulsación larga y desplazami
 
   handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
   handlers.touchmove(event({ touches: [touch(20)] }));
-  assert.equal([...timers.values()].some(timer => timer.delay === 3000), false);
+  assert.equal([...timers.values()].some(timer => timer.delay === 2000), false);
   handlers.touchend(event({ changedTouches: [touch(20)] }));
   assert.equal(calls.length, 4);
   handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
   handlers.touchcancel(event({ changedTouches: [touch()] }));
-  assert.equal([...timers.values()].some(timer => timer.delay === 3000), false);
+  assert.equal([...timers.values()].some(timer => timer.delay === 2000), false);
   handlers.contextmenu(event({}));
   assert.equal(calls.length, 4);
 });
