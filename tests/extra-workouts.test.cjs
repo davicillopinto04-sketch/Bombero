@@ -79,14 +79,14 @@ test("cuerda guarda cada tiempo y admite descanso sin especificar", async () => 
   invalid.inputs[1].value = "1:60";
   await invalid.context.saveExtraWorkout({ preventDefault() {} });
   assert.equal(invalid.saved.length, 0);
-  assert.match(invalid.alerts[0], /tiempo válido/);
+  assert.match(invalid.alerts[0], /deben ser válidos/);
   const rest = setup();
   rest.fields["rope-rest"].value = "1:60";
   await rest.context.saveExtraWorkout({ preventDefault() {} });
   assert.equal(rest.saved.length, 0);
 });
 
-test("cuerda normaliza unidades y sigue exigiendo todos los tiempos", async () => {
+test("cuerda normaliza unidades y admite subidas sin tiempo pero no tiempos inválidos", async () => {
   const app = setup();
   app.inputs[0].value = "12,5 segundos";
   app.inputs[1].value = "0,25 min";
@@ -96,7 +96,19 @@ test("cuerda normaliza unidades y sigue exigiendo todos los tiempos", async () =
   assert.equal(app.saved[0].rest, "2:00");
   assert.equal(app.fields["rope-count"].value, "");
 
-  for (const input of ["", "12 seg extra", "0 seg"]) {
+  const partial = setup();
+  partial.inputs[0].value = "";
+  partial.inputs[1].value = "12";
+  await partial.context.saveExtraWorkout({ preventDefault() {} });
+  assert.equal(partial.saved[0].times, ";12");
+  const blank = setup();
+  blank.inputs[0].value = "";
+  blank.inputs[1].value = "";
+  await blank.context.saveExtraWorkout({ preventDefault() {} });
+  assert.equal(blank.saved[0].times, ";");
+  assert.match(blank.context.workoutDetailsHtml(blank.saved[0], false), /1: - · 2: -/);
+
+  for (const input of ["12 seg extra", "0 seg"]) {
     const invalid = setup();
     invalid.inputs[1].value = input;
     await invalid.context.saveExtraWorkout({ preventDefault() {} });

@@ -2809,7 +2809,7 @@
           ${metric("Descanso", entry.rest || "-")}
           ${entry.ballast ? metric("Con lastre", entry.ballastKg !== undefined ? `${String(entry.ballastKg).replace(".", ",")} kg` : "Sí") : ""}
         </div>
-        <div class="workout-times">${metric("Tiempos por subida", times.map((time, index) => `${index + 1}: ${time}`).join(" · "))}</div>`;
+        <div class="workout-times">${metric("Tiempos por subida", times.map((time, index) => `${index + 1}: ${time || "-"}`).join(" · "))}</div>`;
     }
     if (entry.sport === "press") {
       const grade = pressGrade(entry.repetitions);
@@ -2957,7 +2957,7 @@
     if (entry.sport !== "cuerda" || typeof entry.times !== "string" || typeof entry.rest !== "string") return false;
     const times = entry.times.split(";");
     return times.length >= 1 && times.length <= 999
-      && times.every(time => workoutTimeValid(time, false))
+      && times.every(time => time === "" || workoutTimeValid(time, false))
       && (!entry.rest || workoutTimeValid(entry.rest, true))
       && (entry.ballast === undefined || entry.ballast === true)
       && (entry.ballastKg === undefined || (entry.ballast === true
@@ -2987,7 +2987,6 @@
       time.inputMode = "text";
       time.maxLength = 20;
       time.placeholder = "Ej: 12.50";
-      time.required = true;
       label.appendChild(time);
       container.appendChild(label);
     }
@@ -3069,7 +3068,7 @@
     if (sport === "cuerda") {
       const count = document.getElementById("rope-count").value;
       if (!/^\d+$/.test(count) || Number(count) !== values.times.split(";").length || !extraWorkoutValid(entry)) {
-        return alert("Introduce un tiempo válido para cada subida y, si lo deseas, un descanso válido.");
+        return alert("Los tiempos de las subidas y el descanso son opcionales, pero los que rellenes deben ser válidos.");
       }
     } else if (document.getElementById("press-repetitions").value.trim() === "" || !extraWorkoutValid(entry)) {
       return alert("Introduce un número entero de repeticiones entre 0 y 9999.");
