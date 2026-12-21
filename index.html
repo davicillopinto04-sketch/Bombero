@@ -1492,11 +1492,11 @@
         <div class="workout-total workout-wide" id="workout-total">Distancia total: —</div>
         <details class="workout-series-times" id="workout-average-details">
           <summary>Tiempo medio</summary>
-          <div class="workout-time-field"><input id="workout-average" aria-label="Tiempo medio" type="text" inputmode="text" maxlength="20" placeholder="Ej: 1:05 o 65.5"></div>
+          <div class="workout-time-field"><input id="workout-average" aria-label="Tiempo medio" type="text" inputmode="text" maxlength="40" placeholder="Ej: 1:05 o 65.5"></div>
         </details>
         <details class="workout-series-times" id="workout-rest-details">
           <summary>Descanso</summary>
-          <div class="workout-time-field"><input id="workout-rest" aria-label="Descanso" type="text" inputmode="text" maxlength="20" placeholder="Ej: 2:00 o 90"></div>
+          <div class="workout-time-field"><input id="workout-rest" aria-label="Descanso" type="text" inputmode="text" maxlength="40" placeholder="Ej: 2:00 o 90"></div>
         </details>
         <details class="workout-series-times" id="workout-series-times">
           <summary>Tiempos por serie</summary>
@@ -1535,7 +1535,7 @@
         <div id="rope-times" class="rope-times workout-wide"></div>
         <details id="rope-rest-label" class="workout-series-times">
           <summary>Descanso</summary>
-          <div class="workout-time-field"><input id="rope-rest" aria-label="Descanso" type="text" maxlength="20" placeholder="Ej: 2:00 o 90"></div>
+          <div class="workout-time-field"><input id="rope-rest" aria-label="Descanso" type="text" maxlength="40" placeholder="Ej: 2:00 o 90"></div>
         </details>
         <div id="rope-ballast" class="rope-ballast workout-wide">
           <label class="rope-ballast-toggle"><input id="rope-ballast-toggle" type="checkbox" aria-controls="rope-ballast-weight"> Con lastre</label>
@@ -1851,10 +1851,17 @@
 
   function normalizeTimeInput(value) {
     const text = value.trim().replace(",", ".");
-    const match = /^(\d+)(?:\.(\d{1,3}))?\s*(seg|segundos?|min|minutos?)$/i.exec(text);
-    if (!match || text.length > 20) return text;
-    let milliseconds = BigInt(match[1]) * 1000n + BigInt((match[2] || "").padEnd(3, "0"));
-    if (match[3].toLowerCase().startsWith("min")) milliseconds *= 60n;
+    if (text.length > 40) return text;
+    const combined = /^(\d{1,6})\s*(?:min|minutos?)(?:\s+y\s+|\s*)(\d{1,6})(?:\.(\d{1,3}))?\s*(?:seg|segundos?)$/i.exec(text);
+    const match = combined || /^(\d+)(?:\.(\d{1,3}))?\s*(seg|segundos?|min|minutos?)$/i.exec(text);
+    if (!match || (!combined && text.length > 20)) return text;
+    let milliseconds;
+    if (combined) {
+      milliseconds = BigInt(combined[1]) * 60000n + BigInt(combined[2]) * 1000n + BigInt((combined[3] || "").padEnd(3, "0"));
+    } else {
+      milliseconds = BigInt(match[1]) * 1000n + BigInt((match[2] || "").padEnd(3, "0"));
+      if (match[3].toLowerCase().startsWith("min")) milliseconds *= 60n;
+    }
     const minutes = milliseconds / 60000n;
     const seconds = (milliseconds % 60000n) / 1000n;
     const fraction = (milliseconds % 1000n).toString().padStart(3, "0").replace(/0+$/, "");
@@ -2725,7 +2732,7 @@
       label.textContent = `Serie ${index}`;
       const input = document.createElement("input");
       input.type = "text";
-      input.maxLength = 20;
+      input.maxLength = 40;
       input.placeholder = "Ej: 1:05";
       input.value = existing[index - 1] || "";
       label.appendChild(input);
@@ -2985,7 +2992,7 @@
       const time = document.createElement("input");
       time.type = "text";
       time.inputMode = "text";
-      time.maxLength = 20;
+      time.maxLength = 40;
       time.placeholder = "Ej: 12.50";
       label.appendChild(time);
       container.appendChild(label);

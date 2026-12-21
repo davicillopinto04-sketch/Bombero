@@ -76,7 +76,10 @@ test("las marcas aceptan unidades y guardan el tiempo normalizado", async () => 
     ["m60", "0,14 minutos", "8.4"],
     ["natacion", "60 segundos", "1:00"],
     ["m300", "1,25 min", "1:15"],
-    ["m2000", "7.001 minutos", "7:00.06"]
+    ["m2000", "7.001 minutos", "7:00.06"],
+    ["m2000", "6 minutos y 30 segundos", "6:30"],
+    ["natacion", "1 minuto 25 segundos", "1:25"],
+    ["m300", "0 min y 45,5 seg", "45.5"]
   ]) {
     const result = await save(testId, input);
     assert.equal(result.saved[0]?.time, expected, input);
@@ -86,7 +89,8 @@ test("las marcas aceptan unidades y guardan el tiempo normalizado", async () => 
     ["cuerda", "1 min"], ["natacion", "49 segundos"],
     ["m300", "1.5 min"], ["m2000", "59 seg"],
     ["m60", "8 segundos extra"], ["m60", "8.1234 seg"],
-    ["m60", "1:02 min"], ["m60", "-2 seg"]
+    ["m60", "1:02 min"], ["m60", "-2 seg"],
+    ["m2000", "6 minutos y 30"], ["m2000", "6 minutos y y 30 segundos"]
   ]) {
     const result = await save(testId, input);
     assert.equal(result.saved.length, 0, input);
