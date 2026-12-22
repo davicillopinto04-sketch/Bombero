@@ -667,7 +667,13 @@
     transition: opacity 0.15s;
   }
   .cal-legend-filter.dimmed { opacity: 0.4; }
-  .cal-legend-filter.active { font-weight: 700; color: var(--text); }
+  .cal-legend-filter { border-radius: 999px; padding: 3px 9px; border: 1px solid transparent; }
+  .cal-legend-filter.active {
+    font-weight: 700;
+    color: var(--text);
+    background: color-mix(in srgb, var(--pill, currentColor) 18%, transparent);
+    border-color: color-mix(in srgb, var(--pill, currentColor) 55%, transparent);
+  }
   .cal-legend-item {
     display: inline-flex;
     align-items: center;
@@ -2528,7 +2534,7 @@
       const present = type === "sport"
         ? dayEntries.some(entry => entry.sport === sport)
         : group && dayEntries.some(entry => entry.testId && tests[entry.testId].group === group);
-      if (present) labels.push(`${name}: ${type === "sport" ? "entrenamiento" : "prueba"}`);
+      if (present) labels.push(`${name}: ${type === "sport" ? "entrenamiento" : "marca"}`);
       return `<span class="cal-general-${type === "sport" ? "bar" : "dot"}${present ? "" : " cal-general-empty"}" style="background:${color}"></span>`;
     }).join(""));
     return labels.length ? `<div class="cal-general-markers" role="img" aria-label="${labels.join(", ")}">${rows.join("")}</div>` : "";
@@ -2542,13 +2548,13 @@
       const sportItem = sport => {
         const { color } = sportTagInfo[sport];
         const name = sportTagInfo[sport].name;
-        return `<button type="button" class="cal-legend-item cal-legend-filter${active === sport ? " active" : ""}${active && active !== sport ? " dimmed" : ""}" aria-pressed="${active === sport}" onclick="toggleCalendarSportFilter('${sport}')"><span class="cal-dot" style="background:${color}"></span>${name}</button>`;
+        return `<button type="button" class="cal-legend-item cal-legend-filter${active === sport ? " active" : ""}${active && active !== sport ? " dimmed" : ""}" style="--pill:${color}" aria-pressed="${active === sport}" onclick="toggleCalendarSportFilter('${sport}')"><span class="cal-dot" style="background:${color}"></span>${name}</button>`;
       };
       const kind = calConfig.kindFilter;
       const kindItem = (value, name, shape) => `<button type="button" class="cal-legend-item cal-legend-filter${kind === value ? " active" : ""}${kind && kind !== value ? " dimmed" : ""}" aria-pressed="${kind === value}" onclick="toggleCalendarKindFilter('${value}')"><span class="cal-general-${shape}" style="background:currentColor"></span>${name}</button>`;
       legend.innerHTML = `
         <div class="cal-legend-line">
-          ${kindItem("prueba", "Prueba", "dot")}
+          ${kindItem("prueba", "Marca", "dot")}
           ${kindItem("entrenamiento", "Entrenamiento", "bar")}
         </div>
         <div class="cal-legend-line">${["natacion", "carrera", "cuerda", "press"].map(sportItem).join("")}</div>
@@ -2593,7 +2599,7 @@
     const testTitle = document.getElementById("cal-test-title");
     testTitle.textContent = calConfig.mode === "workout" ? (calConfig.sport === "all" ? (calConfig.sports && calConfig.sports.length === 2 ? "Natación y carrera" : "Entrenamientos") : `Entrenamiento · ${{ natacion: "Natación", carrera: "Carrera", cuerda: "Cuerda", press: "Press de banca" }[calConfig.sport]}`)
       : calConfig.mode === "single" ? tests[calConfig.testId].name
-      : calConfig.mode === "running" ? "Carrera" : calConfig.mode === "general" ? "Pruebas y entrenamientos" : "";
+      : calConfig.mode === "running" ? "Carrera" : calConfig.mode === "general" ? "Marcas y entrenamientos" : "";
     const titleSport = calConfig.mode === "workout" ? calConfig.sport
       : calConfig.mode === "single" ? testSport(calConfig.testId)
       : calConfig.mode === "running" ? "carrera" : null;
@@ -2699,16 +2705,16 @@
         : workoutState === "error" ? '<p class="workout-status">No se pudieron cargar los entrenamientos. Comprueba la conexión y recarga la página o vuelve a iniciar sesión.</p>'
         : workoutStatusNotice();
       if (!dateStr) {
-        box.innerHTML = `${notice}<h3>Toca un día para ver las pruebas y entrenamientos</h3>`;
+        box.innerHTML = `${notice}<h3>Toca un día para ver las marcas y entrenamientos</h3>`;
         return;
       }
       const items = byDate[dateStr] || [];
       const marks = items.filter(item => item.testId);
       const training = items.filter(item => item.sport);
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>
-        ${marks.length ? `<h3 class="cal-section-title">Pruebas</h3>${marks.map(calendarMarkHtml).join("")}` : ""}
+        ${marks.length ? `<h3 class="cal-section-title">Marcas</h3>${marks.map(calendarMarkHtml).join("")}` : ""}
         ${training.length ? `<h3 class="cal-section-title">Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div>${sportTagHtml(item.sport)}${workoutDetailsHtml(item, false, false, false)}</div></div>`).join("")}` : ""}
-        ${!items.length && workoutState === "ready" ? '<div class="empty">Sin pruebas ni entrenamientos registrados este día</div>' : ""}`;
+        ${!items.length && workoutState === "ready" ? '<div class="empty">Sin marcas ni entrenamientos registrados este día</div>' : ""}`;
       return;
     }
     if (calConfig.mode === "workout") {

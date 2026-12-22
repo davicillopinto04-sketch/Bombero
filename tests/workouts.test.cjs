@@ -338,16 +338,16 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   ]);
   assert.equal((markers.match(/class="cal-general-dot"/g) || []).length, 3);
   assert.equal((markers.match(/class="cal-general-bar"/g) || []).length, 4);
-  assert.match(markers, /Natación: prueba/);
-  assert.match(markers, /Carrera: prueba/);
-  assert.match(markers, /Cuerda: prueba/);
+  assert.match(markers, /Natación: marca/);
+  assert.match(markers, /Carrera: marca/);
+  assert.match(markers, /Cuerda: marca/);
   assert.match(markers, /Press de banca: entrenamiento/);
   for (const color of ["#38bdf8", "#b52e2b", "#eab308", "#a78bfa"]) {
     assert.ok(markers.includes(`style="background:${color}"`), color);
   }
   assert.equal(app.context.generalCalendarDayMarkers([]), "");
   app.context.renderLegend();
-  for (const label of ["Natación", "Carrera", "Cuerda", "Press de banca", "Prueba", "Entrenamiento"]) {
+  for (const label of ["Natación", "Carrera", "Cuerda", "Press de banca", "Marca", "Entrenamiento"]) {
     assert.ok(fields["cal-legend"].innerHTML.includes(label), label);
   }
   app.context.calConfig.sportFilter = "natacion";
@@ -357,7 +357,7 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   assert.equal(JSON.stringify(app.context.getEntriesByDate()["19/12/2026"].map(entry => entry.sport)), '["press"]');
   app.context.calConfig.sportFilter = null;
   app.context.renderCalendarDetail("19/12/2026", byDate);
-  for (const text of ["Pruebas", "1:23", "Entrenamientos", "4 × 100 m", "8 × 200 m", "2 subidas", "20 repeticiones"]) {
+  for (const text of ["Marcas", "1:23", "Entrenamientos", "4 × 100 m", "8 × 200 m", "2 subidas", "20 repeticiones"]) {
     assert.ok(fields["cal-detail"].innerHTML.includes(text), text);
   }
   app.context.workouts = [];
@@ -367,7 +367,7 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   assert.match(fields["cal-detail"].innerHTML, /1:23/);
   app.context.workoutState = "ready";
   app.context.renderCalendarDetail("18/12/2026", {});
-  assert.match(fields["cal-detail"].innerHTML, /Sin pruebas ni entrenamientos/);
+  assert.match(fields["cal-detail"].innerHTML, /Sin marcas ni entrenamientos/);
 });
 
 test("acceso al calendario general distingue clic, pulsación larga y desplazamiento", () => {
