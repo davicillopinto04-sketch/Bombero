@@ -655,7 +655,8 @@
   .cal-legend-row.general .cal-legend { flex-basis: 100%; font-size: 0.72rem; row-gap: 18px; }
   .cal-legend-row.general .cal-summary-toggle { position: absolute; top: -19px; right: 0; margin: 0; }
   .cal-legend-line { display: flex; flex-wrap: wrap; gap: 6px 8px; flex: 0 0 100%; }
-  .cal-legend-row.general .cal-legend-line:last-child { justify-content: space-between; }
+  .cal-legend-row.general .cal-legend-line:last-child { justify-content: space-between; flex-wrap: nowrap; gap: 2px; }
+  .cal-legend-row.general .cal-legend-line:last-child .cal-legend-filter { padding: 3px 6px; white-space: nowrap; gap: 4px; }
   .cal-legend-row.general .cal-legend-line:first-child { column-gap: 22px; }
   .cal-legend-filter {
     border: 0;
@@ -2547,7 +2548,7 @@
       const active = calConfig.sportFilter;
       const sportItem = sport => {
         const { color } = sportTagInfo[sport];
-        const name = sportTagInfo[sport].name;
+        const name = sport === "press" ? "Press banca" : sportTagInfo[sport].name;
         return `<button type="button" class="cal-legend-item cal-legend-filter${active === sport ? " active" : ""}${active && active !== sport ? " dimmed" : ""}" style="--pill:${color}" aria-pressed="${active === sport}" onclick="toggleCalendarSportFilter('${sport}')"><span class="cal-dot" style="background:${color}"></span>${name}</button>`;
       };
       const kind = calConfig.kindFilter;
