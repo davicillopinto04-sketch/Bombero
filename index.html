@@ -650,6 +650,18 @@
     color: var(--muted);
   }
   .cal-summary-toggle { margin-left: auto; }
+  .cal-legend-line { display: flex; flex-wrap: wrap; gap: 12px; flex: 0 0 100%; }
+  .cal-legend-filter {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .cal-legend-filter.dimmed { opacity: 0.4; }
+  .cal-legend-filter.active { font-weight: 700; color: var(--text); }
   .cal-legend-item {
     display: inline-flex;
     align-items: center;
@@ -2266,7 +2278,7 @@
         timer = null;
         longPress = true;
         openCalendar({ mode: "general" }, "home");
-      }, 2000);
+      }, 1500);
     }, { passive: true });
 
     button.addEventListener("touchmove", event => {
@@ -2366,7 +2378,7 @@
   }
 
   function markCalendarSupportsTimes() {
-    return ["all", "single", "running"].includes(calConfig.mode);
+    return ["all", "single", "running", "general"].includes(calConfig.mode);
   }
 
   function workoutCalendarSupportsSummaries() {
@@ -2427,13 +2439,14 @@
   function getEntriesByDate() {
     const map = {};
     if (calConfig.mode === "workout" || calConfig.mode === "general") {
-      sortEntriesByDate(workouts.filter(entry => calConfig.mode === "general" || (calConfig.sport === "all" ? (!calConfig.sports || calConfig.sports.includes(entry.sport)) : entry.sport === calConfig.sport))).forEach(entry => {
+      sortEntriesByDate(workouts.filter(entry => calConfig.mode === "general" ? !calConfig.sportFilter || entry.sport === calConfig.sportFilter : (calConfig.sport === "all" ? (!calConfig.sports || calConfig.sports.includes(entry.sport)) : entry.sport === calConfig.sport))).forEach(entry => {
         if (!map[entry.date]) map[entry.date] = [];
         map[entry.date].push(entry);
       });
       if (calConfig.mode === "workout") return map;
     }
     getActiveTestIds().forEach(id => {
+      if (calConfig.mode === "general" && calConfig.sportFilter && testSport(id) !== calConfig.sportFilter) return;
       (data[id] || []).forEach(e => {
         if (!map[e.date]) map[e.date] = [];
         map[e.date].push({ testId: id, time: e.time, date: e.date });
@@ -2512,13 +2525,17 @@
   function renderLegend() {
     const legend = document.getElementById("cal-legend");
     if (calConfig.mode === "general") {
+      const active = calConfig.sportFilter;
+      const sportItem = sport => {
+        const { name, color } = sportTagInfo[sport];
+        return `<button type="button" class="cal-legend-item cal-legend-filter${active === sport ? " active" : ""}${active && active !== sport ? " dimmed" : ""}" aria-pressed="${active === sport}" onclick="toggleCalendarSportFilter('${sport}')"><span class="cal-dot" style="background:${color}"></span>${name}</button>`;
+      };
       legend.innerHTML = `
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRunningColor}"></span>Carrera</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#eab308"></span>Cuerda</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#a78bfa"></span>Press de banca</span>
-        <span class="cal-legend-item"><span class="cal-general-dot" style="background:currentColor"></span>Prueba</span>
-        <span class="cal-legend-item"><span class="cal-general-bar" style="background:currentColor"></span>Entrenamiento</span>
+        <div class="cal-legend-line">
+          <span class="cal-legend-item"><span class="cal-general-dot" style="background:currentColor"></span>Prueba</span>
+          <span class="cal-legend-item"><span class="cal-general-bar" style="background:currentColor"></span>Entrenamiento</span>
+        </div>
+        <div class="cal-legend-line">${["natacion", "carrera", "cuerda", "press"].map(sportItem).join("")}</div>
       `;
     } else if (calConfig.mode === "workout" && calConfig.sport === "all") {
       legend.innerHTML = `
@@ -2642,6 +2659,11 @@
     document.getElementById("cal-days").innerHTML = html;
     renderLegend();
     renderCalendarDetail(selectedDateStr, byDate);
+  }
+
+  function toggleCalendarSportFilter(sport) {
+    calConfig.sportFilter = calConfig.sportFilter === sport ? null : sport;
+    renderCalendar();
   }
 
   function selectCalendarDay(dateStr) {

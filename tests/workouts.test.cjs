@@ -350,6 +350,12 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   for (const label of ["Natación", "Carrera", "Cuerda", "Press de banca", "Prueba", "Entrenamiento"]) {
     assert.ok(fields["cal-legend"].innerHTML.includes(label), label);
   }
+  app.context.calConfig.sportFilter = "natacion";
+  const filtered = app.context.getEntriesByDate()["19/12/2026"];
+  assert.equal(JSON.stringify(filtered.map(entry => entry.sport || entry.testId)), '["natacion","natacion"]');
+  app.context.calConfig.sportFilter = "press";
+  assert.equal(JSON.stringify(app.context.getEntriesByDate()["19/12/2026"].map(entry => entry.sport)), '["press"]');
+  app.context.calConfig.sportFilter = null;
   app.context.renderCalendarDetail("19/12/2026", byDate);
   for (const text of ["Pruebas", "1:23", "Entrenamientos", "4 × 100 m", "8 × 200 m", "2 subidas", "20 repeticiones"]) {
     assert.ok(fields["cal-detail"].innerHTML.includes(text), text);
@@ -388,7 +394,7 @@ test("acceso al calendario general distingue clic, pulsación larga y desplazami
   assert.deepEqual(calls, [["all", "home"], ["general", "home"], ["general", "home"]]);
 
   handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
-  assert.equal([...timers.values()][0].delay, 2000);
+  assert.equal([...timers.values()][0].delay, 1500);
   const mobileMenu = event({ pointerType: "touch" });
   handlers.contextmenu(mobileMenu);
   assert.equal(calls.length, 3);
@@ -405,12 +411,12 @@ test("acceso al calendario general distingue clic, pulsación larga y desplazami
 
   handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
   handlers.touchmove(event({ touches: [touch(20)] }));
-  assert.equal([...timers.values()].some(timer => timer.delay === 2000), false);
+  assert.equal([...timers.values()].some(timer => timer.delay === 1500), false);
   handlers.touchend(event({ changedTouches: [touch(20)] }));
   assert.equal(calls.length, 4);
   handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
   handlers.touchcancel(event({ changedTouches: [touch()] }));
-  assert.equal([...timers.values()].some(timer => timer.delay === 2000), false);
+  assert.equal([...timers.values()].some(timer => timer.delay === 1500), false);
   handlers.contextmenu(event({}));
   assert.equal(calls.length, 4);
 });
@@ -461,10 +467,12 @@ test("el botón Tiempos solo aplica a los calendarios de marcas y muestra los ti
     app.context.calConfig = { mode };
     assert.equal(app.context.markCalendarSupportsTimes(), true);
   }
-  for (const config of [{ mode: "general" }, { mode: "workout", sport: "natacion" }]) {
+  for (const config of [{ mode: "workout", sport: "natacion" }]) {
     app.context.calConfig = config;
     assert.equal(app.context.markCalendarSupportsTimes(), false);
   }
+  app.context.calConfig = { mode: "general" };
+  assert.equal(app.context.markCalendarSupportsTimes(), true);
   app.context.calConfig = { mode: "single" };
   app.context.toggleWorkoutCalendarSummaries();
   assert.equal(storage["bombero-calendar-times"], "true");
