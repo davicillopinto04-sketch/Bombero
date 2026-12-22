@@ -347,7 +347,7 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   }
   assert.equal(app.context.generalCalendarDayMarkers([]), "");
   app.context.renderLegend();
-  for (const label of ["Natación", "Carrera", "Cuerda", "Press de banca", "Prueba", "Entrenamiento"]) {
+  for (const label of ["Natación", "Carrera", "Cuerda", "Press banca", "Prueba", "Entrenamiento"]) {
     assert.ok(fields["cal-legend"].innerHTML.includes(label), label);
   }
   app.context.calConfig.sportFilter = "natacion";
@@ -394,7 +394,7 @@ test("acceso al calendario general distingue clic, pulsación larga y desplazami
   assert.deepEqual(calls, [["all", "home"], ["general", "home"], ["general", "home"]]);
 
   handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
-  assert.equal([...timers.values()][0].delay, 1500);
+  assert.equal([...timers.values()][0].delay, 1300);
   const mobileMenu = event({ pointerType: "touch" });
   handlers.contextmenu(mobileMenu);
   assert.equal(calls.length, 3);
@@ -411,12 +411,12 @@ test("acceso al calendario general distingue clic, pulsación larga y desplazami
 
   handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
   handlers.touchmove(event({ touches: [touch(20)] }));
-  assert.equal([...timers.values()].some(timer => timer.delay === 1500), false);
+  assert.equal([...timers.values()].some(timer => timer.delay === 1300), false);
   handlers.touchend(event({ changedTouches: [touch(20)] }));
   assert.equal(calls.length, 4);
   handlers.touchstart(event({ touches: [touch()], changedTouches: [touch()] }));
   handlers.touchcancel(event({ changedTouches: [touch()] }));
-  assert.equal([...timers.values()].some(timer => timer.delay === 1500), false);
+  assert.equal([...timers.values()].some(timer => timer.delay === 1300), false);
   handlers.contextmenu(event({}));
   assert.equal(calls.length, 4);
 });

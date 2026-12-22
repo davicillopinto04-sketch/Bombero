@@ -650,7 +650,10 @@
     color: var(--muted);
   }
   .cal-summary-toggle { margin-left: auto; }
-  .cal-legend-line { display: flex; flex-wrap: wrap; gap: 12px; flex: 0 0 100%; }
+  .cal-legend-row.general { position: relative; }
+  .cal-legend-row.general .cal-legend { flex-basis: 100%; }
+  .cal-legend-row.general .cal-summary-toggle { position: absolute; top: -6px; right: 0; margin: 0; }
+  .cal-legend-line { display: flex; flex-wrap: wrap; gap: 6px 10px; flex: 0 0 100%; }
   .cal-legend-filter {
     border: 0;
     background: none;
@@ -2278,7 +2281,7 @@
         timer = null;
         longPress = true;
         openCalendar({ mode: "general" }, "home");
-      }, 1500);
+      }, 1300);
     }, { passive: true });
 
     button.addEventListener("touchmove", event => {
@@ -2420,13 +2423,19 @@
   }
 
   function markCalendarDayTimes(dayEntries) {
-    const entries = dayEntries.filter(entry => entry.testId && entry.time);
-    const times = entries.slice(0, 2).map(entry => {
+    const general = calConfig.mode === "general";
+    const entries = general
+      ? [...dayEntries.filter(entry => entry.testId && entry.time), ...dayEntries.filter(entry => entry.sport)]
+      : dayEntries.filter(entry => entry.testId && entry.time);
+    const limit = general ? 3 : 2;
+    const classes = { natacion: "swim", carrera: "run", cuerda: "rope", press: "press" };
+    const times = entries.slice(0, limit).map(entry => {
+      if (entry.sport) return `<div class="cal-workout-summary ${classes[entry.sport]}">${escapeHtml(workoutSummaryText(entry))}</div>`;
       const sport = testSport(entry.testId);
       const gradeColor = calConfig.mode === "single" ? ` style="color:${getGradeInfo(entry.testId, entry.time).color}"` : "";
-      return `<div class="cal-workout-summary ${sport === "natacion" ? "swim" : sport === "cuerda" ? "rope" : "run"}"${gradeColor}>${escapeHtml(entry.time)}</div>`;
+      return `<div class="cal-workout-summary ${classes[sport]}"${gradeColor}>${escapeHtml(entry.time)}</div>`;
     }).join("");
-    const more = entries.length > 2 ? `<div class="cal-workout-more" title="Selecciona el día para ver todas las marcas">+${entries.length - 2}</div>` : "";
+    const more = entries.length > limit ? `<div class="cal-workout-more" title="Selecciona el día para ver todo">+${entries.length - limit}</div>` : "";
     return times + more;
   }
 
@@ -2524,10 +2533,12 @@
 
   function renderLegend() {
     const legend = document.getElementById("cal-legend");
+    legend.parentElement?.classList.toggle("general", calConfig.mode === "general");
     if (calConfig.mode === "general") {
       const active = calConfig.sportFilter;
       const sportItem = sport => {
-        const { name, color } = sportTagInfo[sport];
+        const { color } = sportTagInfo[sport];
+        const name = sport === "press" ? "Press banca" : sportTagInfo[sport].name;
         return `<button type="button" class="cal-legend-item cal-legend-filter${active === sport ? " active" : ""}${active && active !== sport ? " dimmed" : ""}" aria-pressed="${active === sport}" onclick="toggleCalendarSportFilter('${sport}')"><span class="cal-dot" style="background:${color}"></span>${name}</button>`;
       };
       legend.innerHTML = `
