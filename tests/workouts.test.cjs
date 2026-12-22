@@ -347,7 +347,7 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   }
   assert.equal(app.context.generalCalendarDayMarkers([]), "");
   app.context.renderLegend();
-  for (const label of ["Natación", "Carrera", "Cuerda", "Press banca", "Prueba", "Entrenamiento"]) {
+  for (const label of ["Natación", "Carrera", "Cuerda", "Press de banca", "Prueba", "Entrenamiento"]) {
     assert.ok(fields["cal-legend"].innerHTML.includes(label), label);
   }
   app.context.calConfig.sportFilter = "natacion";
