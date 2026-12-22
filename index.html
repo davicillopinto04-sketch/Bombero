@@ -650,9 +650,9 @@
     color: var(--muted);
   }
   .cal-summary-toggle { margin-left: auto; }
-  .cal-legend-row.general { position: relative; margin-top: 28px; }
+  .cal-legend-row.general { position: relative; margin-top: 34px; }
   .cal-legend-row.general .cal-legend { flex-basis: 100%; font-size: 0.72rem; row-gap: 18px; }
-  .cal-legend-row.general .cal-summary-toggle { position: absolute; top: -13px; right: 0; margin: 0; }
+  .cal-legend-row.general .cal-summary-toggle { position: absolute; top: -19px; right: 0; margin: 0; }
   .cal-legend-line { display: flex; flex-wrap: wrap; gap: 6px 8px; flex: 0 0 100%; }
   .cal-legend-row.general .cal-legend-line:last-child { justify-content: space-between; }
   .cal-legend-filter {
@@ -2449,14 +2449,14 @@
   function getEntriesByDate() {
     const map = {};
     if (calConfig.mode === "workout" || calConfig.mode === "general") {
-      sortEntriesByDate(workouts.filter(entry => calConfig.mode === "general" ? !calConfig.sportFilter || entry.sport === calConfig.sportFilter : (calConfig.sport === "all" ? (!calConfig.sports || calConfig.sports.includes(entry.sport)) : entry.sport === calConfig.sport))).forEach(entry => {
+      sortEntriesByDate(workouts.filter(entry => calConfig.mode === "general" ? calConfig.kindFilter !== "prueba" && (!calConfig.sportFilter || entry.sport === calConfig.sportFilter) : (calConfig.sport === "all" ? (!calConfig.sports || calConfig.sports.includes(entry.sport)) : entry.sport === calConfig.sport))).forEach(entry => {
         if (!map[entry.date]) map[entry.date] = [];
         map[entry.date].push(entry);
       });
       if (calConfig.mode === "workout") return map;
     }
     getActiveTestIds().forEach(id => {
-      if (calConfig.mode === "general" && calConfig.sportFilter && testSport(id) !== calConfig.sportFilter) return;
+      if (calConfig.mode === "general" && (calConfig.kindFilter === "entrenamiento" || (calConfig.sportFilter && testSport(id) !== calConfig.sportFilter))) return;
       (data[id] || []).forEach(e => {
         if (!map[e.date]) map[e.date] = [];
         map[e.date].push({ testId: id, time: e.time, date: e.date });
@@ -2542,10 +2542,12 @@
         const name = sportTagInfo[sport].name;
         return `<button type="button" class="cal-legend-item cal-legend-filter${active === sport ? " active" : ""}${active && active !== sport ? " dimmed" : ""}" aria-pressed="${active === sport}" onclick="toggleCalendarSportFilter('${sport}')"><span class="cal-dot" style="background:${color}"></span>${name}</button>`;
       };
+      const kind = calConfig.kindFilter;
+      const kindItem = (value, name, shape) => `<button type="button" class="cal-legend-item cal-legend-filter${kind === value ? " active" : ""}${kind && kind !== value ? " dimmed" : ""}" aria-pressed="${kind === value}" onclick="toggleCalendarKindFilter('${value}')"><span class="cal-general-${shape}" style="background:currentColor"></span>${name}</button>`;
       legend.innerHTML = `
         <div class="cal-legend-line">
-          <span class="cal-legend-item"><span class="cal-general-dot" style="background:currentColor"></span>Prueba</span>
-          <span class="cal-legend-item"><span class="cal-general-bar" style="background:currentColor"></span>Entrenamiento</span>
+          ${kindItem("prueba", "Prueba", "dot")}
+          ${kindItem("entrenamiento", "Entrenamiento", "bar")}
         </div>
         <div class="cal-legend-line">${["natacion", "carrera", "cuerda", "press"].map(sportItem).join("")}</div>
       `;
@@ -2675,6 +2677,11 @@
 
   function toggleCalendarSportFilter(sport) {
     calConfig.sportFilter = calConfig.sportFilter === sport ? null : sport;
+    renderCalendar();
+  }
+
+  function toggleCalendarKindFilter(kind) {
+    calConfig.kindFilter = calConfig.kindFilter === kind ? null : kind;
     renderCalendar();
   }
 
