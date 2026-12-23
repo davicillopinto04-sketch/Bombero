@@ -2555,7 +2555,7 @@
   function renderLegend() {
     const legend = document.getElementById("cal-legend");
     legend.parentElement?.classList.toggle("general", calConfig.mode === "general");
-    legend.parentElement?.classList.toggle("marks", calConfig.mode === "all");
+    legend.parentElement?.classList.toggle("marks", calConfig.mode === "all" || calConfig.mode === "running");
     legend.parentElement?.classList.toggle("workout-four", calConfig.mode === "workout" && calConfig.sport === "all" && calConfig.sports?.length === 4);
     if (calConfig.mode === "general") {
       const active = calConfig.sportFilter;
