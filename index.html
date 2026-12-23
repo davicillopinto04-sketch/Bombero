@@ -654,6 +654,10 @@
   .cal-legend-row.general { position: relative; margin-top: 34px; }
   .cal-legend-row.general .cal-legend { flex-basis: 100%; font-size: 0.72rem; row-gap: 18px; }
   .cal-legend-row.general .cal-summary-toggle { position: absolute; top: -19px; right: 0; margin: 0; }
+  .cal-legend-row.workout-four { gap: 8px; }
+  .cal-legend-row.workout-four .cal-summary-toggle { order: -1; margin-left: auto; }
+  .cal-legend-row.workout-four .cal-legend { flex-basis: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 2px; font-size: 0.72rem; }
+  .cal-legend-row.workout-four .cal-legend-filter { padding: 3px 6px; white-space: nowrap; gap: 4px; }
   .cal-legend-line { display: flex; flex-wrap: wrap; gap: 6px 8px; flex: 0 0 100%; }
   .cal-legend-row.general .cal-legend-line:last-child { justify-content: space-between; flex-wrap: nowrap; gap: 2px; }
   .cal-legend-row.general .cal-legend-line:last-child .cal-legend-filter { padding: 3px 6px; white-space: nowrap; gap: 4px; }
@@ -2451,14 +2455,14 @@
 
   function getActiveTestIds() {
     if (calConfig.mode === "single") return [calConfig.testId];
-    if (calConfig.mode === "running") return ["m60", "m300", "m2000"];
+    if (calConfig.mode === "running") return calConfig.legendFilter ? [calConfig.legendFilter] : ["m60", "m300", "m2000"];
     return Object.keys(tests);
   }
 
   function getEntriesByDate() {
     const map = {};
     if (calConfig.mode === "workout" || calConfig.mode === "general") {
-      sortEntriesByDate(workouts.filter(entry => calConfig.mode === "general" ? calConfig.kindFilter !== "prueba" && (!calConfig.sportFilter || entry.sport === calConfig.sportFilter) : (calConfig.sport === "all" ? (!calConfig.sports || calConfig.sports.includes(entry.sport)) : entry.sport === calConfig.sport))).forEach(entry => {
+      sortEntriesByDate(workouts.filter(entry => calConfig.mode === "general" ? calConfig.kindFilter !== "prueba" && (!calConfig.sportFilter || entry.sport === calConfig.sportFilter) : (calConfig.sport === "all" ? (!calConfig.sports || calConfig.sports.includes(entry.sport)) && (!calConfig.legendFilter || entry.sport === calConfig.legendFilter) : entry.sport === calConfig.sport))).forEach(entry => {
         if (!map[entry.date]) map[entry.date] = [];
         map[entry.date].push(entry);
       });
@@ -2541,9 +2545,15 @@
     return labels.length ? `<div class="cal-general-markers" role="img" aria-label="${labels.join(", ")}">${rows.join("")}</div>` : "";
   }
 
+  function legendFilterItem(value, name, color) {
+    const active = calConfig.legendFilter;
+    return `<button type="button" class="cal-legend-item cal-legend-filter${active === value ? " active" : ""}${active && active !== value ? " dimmed" : ""}" style="--pill:${color}" aria-pressed="${active === value}" onclick="toggleCalendarLegendFilter('${value}')"><span class="cal-dot" style="background:${color}"></span>${name}</button>`;
+  }
+
   function renderLegend() {
     const legend = document.getElementById("cal-legend");
     legend.parentElement?.classList.toggle("general", calConfig.mode === "general");
+    legend.parentElement?.classList.toggle("workout-four", calConfig.mode === "workout" && calConfig.sport === "all" && !!calConfig.sports && calConfig.sports.length === 4);
     if (calConfig.mode === "general") {
       const active = calConfig.sportFilter;
       const sportItem = sport => {
@@ -2561,12 +2571,9 @@
         <div class="cal-legend-line">${["natacion", "carrera", "cuerda", "press"].map(sportItem).join("")}</div>
       `;
     } else if (calConfig.mode === "workout" && calConfig.sport === "all") {
-      legend.innerHTML = `
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRunningColor}"></span>Carrera</span>
-        ${!calConfig.sports || calConfig.sports.includes("cuerda") ? `<span class="cal-legend-item"><span class="cal-dot" style="background:#facc15"></span>Cuerda</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:#a78bfa"></span>Press de banca</span>` : ""}
-      `;
+      legend.innerHTML = ["natacion", "carrera", "cuerda", "press"]
+        .filter(sport => !calConfig.sports || calConfig.sports.includes(sport))
+        .map(sport => legendFilterItem(sport, sport === "press" ? "Press banca" : sportTagInfo[sport].name, sportTagInfo[sport].color)).join("");
     } else if (calConfig.mode === "all") {
       legend.innerHTML = `
         <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
@@ -2574,11 +2581,8 @@
         <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRopeColor}"></span>Cuerda</span>
       `;
     } else if (calConfig.mode === "running") {
-      legend.innerHTML = `
-        <span class="cal-legend-item"><span class="cal-dot" style="background:${runningCalendarColors.m60}"></span>60 m</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:${runningCalendarColors.m300}"></span>300 m</span>
-        <span class="cal-legend-item"><span class="cal-dot" style="background:${runningCalendarColors.m2000}"></span>2.000 m</span>
-      `;
+      legend.innerHTML = [["m60", "60 m"], ["m300", "300 m"], ["m2000", "2.000 m"]]
+        .map(([id, name]) => legendFilterItem(id, name, runningCalendarColors[id])).join("");
     } else {
       legend.innerHTML = "";
     }
@@ -2686,6 +2690,11 @@
 
   function toggleCalendarSportFilter(sport) {
     calConfig.sportFilter = calConfig.sportFilter === sport ? null : sport;
+    renderCalendar();
+  }
+
+  function toggleCalendarLegendFilter(value) {
+    calConfig.legendFilter = calConfig.legendFilter === value ? null : value;
     renderCalendar();
   }
 
