@@ -39,7 +39,7 @@ function setup({ fail = false } = {}) {
     workoutState: "ready",
     workoutFromCache: false,
     invalidWorkouts: 0,
-    sportTagInfo: { natacion: { color: "#38bdf8" }, carrera: { color: "#b52e2b" }, cuerda: { color: "#eab308" }, press: { color: "#a78bfa" } },
+    sportTagInfo: { natacion: { color: "#38bdf8" }, carrera: { color: "#b52e2b" }, cuerda: { color: "#facc15" }, press: { color: "#a78bfa" } },
     alert: message => alerts.push(message),
     confirm: () => true,
     console: { error() {} },
@@ -256,7 +256,7 @@ test("calendarios filtran cada disciplina, muestran detalles y respetan estados 
     { sport: "carrera", series: 4, distance: 300, date: "19/12/2026", average: "1:05", rest: "2:00" }
   ];
   app.context.generalRunningColor = "#b52e2b";
-  app.context.sportTagInfo = { natacion: { color: "#38bdf8" }, carrera: { color: "#b52e2b" }, cuerda: { color: "#eab308" }, press: { color: "#a78bfa" } };
+  app.context.sportTagInfo = { natacion: { color: "#38bdf8" }, carrera: { color: "#b52e2b" }, cuerda: { color: "#facc15" }, press: { color: "#a78bfa" } };
   app.context.runningCalendarColors = { m60: "#ffd6d6", m300: "#ff7777", m2000: "#ed0000" };
   const calendarCode = html.slice(html.indexOf("  function getActiveTestIds("), html.indexOf("  function getTrackList("));
   vm.runInContext(calendarCode, app.context);
@@ -342,7 +342,7 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   assert.match(markers, /Carrera: marca/);
   assert.match(markers, /Cuerda: marca/);
   assert.match(markers, /Press de banca: entrenamiento/);
-  for (const color of ["#38bdf8", "#b52e2b", "#eab308", "#a78bfa"]) {
+  for (const color of ["#38bdf8", "#b52e2b", "#facc15", "#a78bfa"]) {
     assert.ok(markers.includes(`style="background:${color}"`), color);
   }
   assert.equal(app.context.generalCalendarDayMarkers([]), "");
@@ -357,7 +357,7 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   assert.equal(JSON.stringify(app.context.getEntriesByDate()["19/12/2026"].map(entry => entry.sport)), '["press"]');
   app.context.calConfig.sportFilter = null;
   app.context.renderCalendarDetail("19/12/2026", byDate);
-  for (const text of ["Marcas", "1:23", "Entrenamientos", "4 × 100 m", "8 × 200 m", "2 subidas", "20 repeticiones"]) {
+  for (const text of ["Marcas", "1:23", "Entrenamientos", "4 × 100 m", "8 × 200 m", "2 series", "20 repeticiones"]) {
     assert.ok(fields["cal-detail"].innerHTML.includes(text), text);
   }
   app.context.workouts = [];
@@ -432,7 +432,7 @@ test("resúmenes del calendario muestran series y metros solo para natación y c
     assert.equal(app.context.workoutCalendarSupportsSummaries(), true);
   }
   app.context.calConfig.sport = "cuerda";
-  assert.match(app.context.workoutCalendarDaySummaries([{ sport: "cuerda", times: "1;2;3" }, { sport: "press", repetitions: 9 }]), /rope">3 sub\./);
+  assert.match(app.context.workoutCalendarDaySummaries([{ sport: "cuerda", times: "1;2;3" }, { sport: "press", repetitions: 9 }]), /rope">3 series/);
   app.context.calConfig.sport = "press";
   const press = app.context.workoutCalendarDaySummaries([{ sport: "cuerda", times: "1" }, { sport: "press", repetitions: 60 }]);
   assert.match(press, /press"[^>]*>60 rep\./);
@@ -485,11 +485,11 @@ test("el botón Tiempos solo aplica a los calendarios de marcas y muestra los ti
   assert.match(times, /rope">8/);
   assert.match(times, />\+1</);
   assert.doesNotMatch(times, /style=/);
-  app.context.getGradeInfo = (id, time) => ({ color: time === "1:23" ? "#22c55e" : "#eab308" });
+  app.context.getGradeInfo = (id, time) => ({ color: time === "1:23" ? "#22c55e" : "#facc15" });
   app.context.calConfig = { mode: "single" };
   const graded = app.context.markCalendarDayTimes([{ testId: "natacion", time: "1:23" }, { testId: "natacion", time: "1:40" }]);
   assert.match(graded, /style="color:#22c55e">1:23/);
-  assert.match(graded, /style="color:#eab308">1:40/);
+  assert.match(graded, /style="color:#facc15">1:40/);
 });
 
 test("recuerda la vista del calendario y avisa si no puede guardarla", () => {

@@ -197,13 +197,13 @@ test("press se guarda separado, rechaza fracciones y conserva datos si falla", a
 
 test("el historial muestra datos propios y no permite borrar otras disciplinas", async () => {
   const app = setup("cuerda");
-  app.context.sportTagInfo = { natacion: { color: "#38bdf8" }, carrera: { color: "#b52e2b" }, cuerda: { color: "#eab308" }, press: { color: "#a78bfa" } };
+  app.context.sportTagInfo = { natacion: { color: "#38bdf8" }, carrera: { color: "#b52e2b" }, cuerda: { color: "#facc15" }, press: { color: "#a78bfa" } };
   app.context.workouts = [
     { id: "rope", sport: "cuerda", date: "20/12/2026", times: "12;13.5", rest: "" },
     { id: "press", sport: "press", date: "20/12/2026", repetitions: 55 }
   ];
   app.context.renderExtraWorkouts();
-  assert.match(app.fields["extra-history"].innerHTML, /2 subidas/);
+  assert.match(app.fields["extra-history"].innerHTML, /2 series/);
   assert.match(app.fields["extra-history"].innerHTML, /Descanso<\/span>\s*<span[^>]*>-</);
   assert.doesNotMatch(app.fields["extra-history"].innerHTML, /55 repeticiones/);
   await app.context.deleteExtraWorkout("press");
@@ -224,7 +224,7 @@ test("calendario conjunto incluye ambas disciplinas sin mezclarlas con marcas", 
   vm.runInContext(part("  function getActiveTestIds(", "  function getTrackList("), app.context);
   const dates = app.context.getEntriesByDate();
   assert.equal(dates["20/12/2026"].length, 2);
-  assert.deepEqual([...app.context.getDayDots(dates["20/12/2026"])], ["#eab308", "#a78bfa"]);
+  assert.deepEqual([...app.context.getDayDots(dates["20/12/2026"])], ["#facc15", "#a78bfa"]);
   app.context.renderCalendarDetail("20/12/2026", dates);
   assert.match(fields["cal-detail"].innerHTML, /Cuerda/);
   assert.match(fields["cal-detail"].innerHTML, /Press de banca/);

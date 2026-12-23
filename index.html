@@ -595,7 +595,7 @@
   html[data-theme="light"] .cal-workout-summary.swim { color: #00678e; }
   .cal-workout-summary.run { color: #ef6b68; }
   html[data-theme="light"] .cal-workout-summary.run { color: #b52e2b; }
-  .cal-workout-summary.rope { color: #eab308; }
+  .cal-workout-summary.rope { color: #facc15; }
   html[data-theme="light"] .cal-workout-summary.rope { color: #8a6a00; }
   .cal-workout-summary.press { color: #a78bfa; }
   html[data-theme="light"] .cal-workout-summary.press { color: #6d4fc2; }
@@ -1578,7 +1578,7 @@
         <label class="workout-wide">Fecha
           <input id="extra-date" type="date" min="1000-01-01" max="9999-12-31" required>
         </label>
-        <label id="rope-count-label" class="workout-wide">Número de subidas
+        <label id="rope-count-label" class="workout-wide">Número de series
           <input id="rope-count" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="Ej: 4">
         </label>
         <div id="rope-times" class="rope-times workout-wide"></div>
@@ -1827,14 +1827,14 @@
 
   const tests = {
     natacion: { id: "natacion", name: "Natación 100 m", min: "1:40.00", max: "1:05.00", group: "swim", color: "#38bdf8" },
-    cuerda:   { id: "cuerda",   name: "Cuerda 6 m",     min: "14.65",   max: "6.50",    group: "rope", color: "#fde047" },
+    cuerda:   { id: "cuerda",   name: "Cuerda 6 m",     min: "14.65",   max: "6.50",    group: "rope", color: "#facc15" },
     m60:      { id: "m60",      name: "Carrera 60 m",   min: "10.00",   max: "7.50",    group: "run",  color: "#fb7185" },
     m300:     { id: "m300",     name: "Carrera 300 m",  min: "50.00",   max: "38.00",   group: "run",  color: "#fb923c" },
     m2000:    { id: "m2000",    name: "Carrera 2.000 m",min: "7:40.00", max: "6:20.00", group: "run",  color: "#a78bfa" }
   };
 
   const generalRunningColor = "#b52e2b";
-  const generalRopeColor = "#ffff00";
+  const generalRopeColor = "#facc15";
   const runningCalendarColors = {
     m60: "#ffd6d6",
     m300: "#ff7777",
@@ -2418,7 +2418,7 @@
   }
 
   function workoutSummaryText(entry) {
-    if (entry.sport === "cuerda") return `${entry.times.split(";").length} sub.`;
+    if (entry.sport === "cuerda") return `${entry.times.split(";").length} series`;
     if (entry.sport === "press") return `${entry.repetitions} rep.`;
     return `${entry.series} × ${entry.distance}`;
   }
@@ -2482,11 +2482,11 @@
         const colors = [];
         if (dayEntries.some(entry => entry.sport === "natacion")) colors.push("#38bdf8");
         if (dayEntries.some(entry => entry.sport === "carrera")) colors.push(generalRunningColor);
-        if (dayEntries.some(entry => entry.sport === "cuerda")) colors.push("#eab308");
+        if (dayEntries.some(entry => entry.sport === "cuerda")) colors.push("#facc15");
         if (dayEntries.some(entry => entry.sport === "press")) colors.push("#a78bfa");
         return colors;
       }
-      return [{ natacion: "#38bdf8", carrera: generalRunningColor, cuerda: "#eab308", press: "#a78bfa" }[calConfig.sport]];
+      return [{ natacion: "#38bdf8", carrera: generalRunningColor, cuerda: "#facc15", press: "#a78bfa" }[calConfig.sport]];
     }
     if (calConfig.mode === "all") {
       const groupsPresent = [];
@@ -2510,7 +2510,7 @@
   const sportTagInfo = {
     natacion: { name: "Natación", color: "#38bdf8" },
     carrera: { name: "Carrera", color: generalRunningColor },
-    cuerda: { name: "Cuerda", color: "#eab308" },
+    cuerda: { name: "Cuerda", color: "#facc15" },
     press: { name: "Press de banca", color: "#a78bfa" }
   };
 
@@ -2527,7 +2527,7 @@
     const sports = [
       { sport: "natacion", group: "swim", name: "Natación", color: "#38bdf8" },
       { sport: "carrera", group: "run", name: "Carrera", color: generalRunningColor },
-      { sport: "cuerda", group: "rope", name: "Cuerda", color: "#eab308" },
+      { sport: "cuerda", group: "rope", name: "Cuerda", color: "#facc15" },
       { sport: "press", group: null, name: "Press de banca", color: "#a78bfa" }
     ];
     const labels = [];
@@ -2564,7 +2564,7 @@
       legend.innerHTML = `
         <span class="cal-legend-item"><span class="cal-dot" style="background:#38bdf8"></span>Natación</span>
         <span class="cal-legend-item"><span class="cal-dot" style="background:${generalRunningColor}"></span>Carrera</span>
-        ${!calConfig.sports || calConfig.sports.includes("cuerda") ? `<span class="cal-legend-item"><span class="cal-dot" style="background:#eab308"></span>Cuerda</span>
+        ${!calConfig.sports || calConfig.sports.includes("cuerda") ? `<span class="cal-legend-item"><span class="cal-dot" style="background:#facc15"></span>Cuerda</span>
         <span class="cal-legend-item"><span class="cal-dot" style="background:#a78bfa"></span>Press de banca</span>` : ""}
       `;
     } else if (calConfig.mode === "all") {
@@ -2926,13 +2926,13 @@
     </div>`;
     if (entry.sport === "cuerda") {
       const times = entry.times.split(";");
-      return `${heading(`${times.length} ${times.length === 1 ? "subida" : "subidas"}`)}
+      return `${heading(`${times.length} ${times.length === 1 ? "serie" : "series"}`)}
         ${date}
         <div class="workout-metrics">
           ${metric("Descanso", entry.rest || "-")}
           ${entry.ballast ? metric("Con lastre", entry.ballastKg !== undefined ? `${String(entry.ballastKg).replace(".", ",")} kg` : "Sí") : ""}
         </div>
-        <div class="workout-times">${metric("Tiempos por subida", times.map((time, index) => `${index + 1}: <strong>${escapeHtml(time || "-")}</strong>`).join(" · "), "", true)}</div>`;
+        <div class="workout-times">${metric("Tiempos por serie", times.map((time, index) => `${index + 1}: <strong>${escapeHtml(time || "-")}</strong>`).join(" · "), "", true)}</div>`;
     }
     if (entry.sport === "press") {
       const grade = pressGrade(entry.repetitions);
@@ -3104,7 +3104,7 @@
     while (container.children.length < desired) {
       const index = container.children.length + 1;
       const label = document.createElement("label");
-      label.textContent = `Subida ${index}`;
+      label.textContent = `Serie ${index}`;
       const time = document.createElement("input");
       time.type = "text";
       time.inputMode = "text";
@@ -3191,7 +3191,7 @@
     if (sport === "cuerda") {
       const count = document.getElementById("rope-count").value;
       if (!/^\d+$/.test(count) || Number(count) !== values.times.split(";").length || !extraWorkoutValid(entry)) {
-        return alert("Los tiempos de las subidas y el descanso son opcionales, pero los que rellenes deben ser válidos.");
+        return alert("Los tiempos de las series y el descanso son opcionales, pero los que rellenes deben ser válidos.");
       }
     } else if (document.getElementById("press-repetitions").value.trim() === "" || !extraWorkoutValid(entry)) {
       return alert("Introduce un número entero de repeticiones entre 0 y 9999.");
