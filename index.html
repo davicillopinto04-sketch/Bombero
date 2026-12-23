@@ -2418,7 +2418,8 @@
   }
 
   function workoutSummarySports() {
-    return ["cuerda", "press"].includes(calConfig.sport) ? [calConfig.sport] : ["natacion", "carrera"];
+    if (["cuerda", "press"].includes(calConfig.sport)) return [calConfig.sport];
+    return calConfig.sport === "all" && calConfig.sports ? calConfig.sports : ["natacion", "carrera"];
   }
 
   function workoutSummaryText(entry) {
