@@ -20,8 +20,8 @@ preferencia se guarda en el navegador de cada dispositivo.
 ## Entrenamientos
 
 Los entrenamientos de natación y carrera se guardan por separado de las marcas,
-sin nota, y se sincronizan entre dispositivos. La distancia total se calcula
-automáticamente a partir del número de series y los metros por serie.
+sin nota, y se sincronizan entre dispositivos. El campo «Distancia (m)» indica
+los metros por serie; la distancia total se calcula a partir de ese valor y el número de series.
 El calendario conjunto de entrenamientos muestra solo natación y carrera, y los cuatro entrenamientos si se han desplegado cuerda y press banca. Hay además uno para cada disciplina, separados del
 calendario de marcas.
 Para abrir el calendario general con todas las pruebas y los cuatro tipos de
