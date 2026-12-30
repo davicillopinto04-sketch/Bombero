@@ -59,8 +59,29 @@ test("las tablas de natación y 2.000 m muestran segundos enteros", () => {
   const times = id => [...context.buildScaleHtml(id).matchAll(/<span class="t">([^<]+)<\/span>/g)].map(match => match[1]);
   assert.deepEqual(times("natacion"), ["1:40", "1:33", "1:26", "1:19", "1:12", "1:05"]);
   assert.deepEqual(times("m2000"), ["7:40", "7:24", "7:08", "6:52", "6:36", "6:20"]);
-  assert.equal(times("m60")[0], "10.00");
+  assert.equal(times("m60")[0], "10.00 s");
+  assert.ok(times("cuerda").every(time => time.endsWith(" s")));
+  assert.ok(times("m300").every(time => time.endsWith(" s")));
   assert.equal(context.getGradeInfo("natacion", "1:33.50").noteLabel, "~5.9");
+});
+
+test("las marcas muestran segundos con unidad sin cambiar los valores guardados", () => {
+  const tests = html.slice(html.indexOf("  const tests = {"), html.indexOf("  const generalRunningColor"));
+  const functions = html.slice(html.indexOf("  function timeToSeconds("), html.indexOf("  function showView("));
+  const escape = html.slice(html.indexOf("  function escapeHtml("), html.indexOf("  function workoutTimeValid("));
+  const fields = { detail: {} };
+  const context = vm.createContext({
+    data: { cuerda: [{ time: "8.40", date: "19/12/2026" }] },
+    document: { getElementById: id => fields[id] }
+  });
+  vm.runInContext(tests + functions + escape, context);
+  context.renderDetail("cuerda", "detail");
+  assert.match(fields.detail.innerHTML, /class="best[^"]*"[^>]*>8\.40 s</);
+  assert.match(fields.detail.innerHTML, /class="entry-time[^"]*"[^>]*>8\.40 s</);
+  assert.equal(context.data.cuerda[0].time, "8.40");
+  for (const [input, expected] of [["55", "55 s"], ["55.2", "55.2 s"], ["22.33", "22.33 s"], ["1:05", "1:05"], ["-", "-"]]) {
+    assert.equal(context.formatTimeDisplay(input), expected);
+  }
 });
 
 test("las marcas guardadas conservan las centésimas", async () => {
@@ -73,6 +94,8 @@ test("las marcas guardadas conservan las centésimas", async () => {
 test("las marcas aceptan unidades y guardan el tiempo normalizado", async () => {
   for (const [testId, input, expected] of [
     ["cuerda", "14,65 SEG", "14.65"],
+    ["cuerda", "14.43 s", "14.43"],
+    ["m300", "54 S", "54"],
     ["m60", "0,14 minutos", "8.4"],
     ["natacion", "60 segundos", "1:00"],
     ["m300", "1,25 min", "1:15"],

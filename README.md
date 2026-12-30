@@ -39,7 +39,9 @@ press siguen indicados con puntos.
 En natación y carrera solo son obligatorios las series y los metros por serie;
 el tiempo medio, el descanso y los tiempos por serie son opcionales.
 En las marcas y los campos de tiempo de los entrenamientos también se pueden
-escribir unidades, por ejemplo «2 min», «1,5 minutos», «12 seg» o «12 segundos».
+escribir unidades, por ejemplo «2 min», «1,5 minutos», «12 s», «12 seg» o «12 segundos».
+Los tiempos expresados solo en segundos se muestran con «s»; los valores
+guardados no cambian.
 Se convierten al formato habitual antes de guardarlos.
 
 Los entrenamientos de natación y carrera permiten desplegar «Tiempos por serie»

@@ -172,10 +172,23 @@ test("lastre se muestra en historial y calendario sin alterar registros anterior
   assert.doesNotMatch(app.context.workoutDetailsHtml(entry, true), /lastre/);
   assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true }, true), /Con lastre/);
   assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true, ballastKg: 5.5 }, false), /Con lastre<\/span>\s*<span[^>]*>5,5 kg/);
-  assert.match(app.context.workoutDetailsHtml(entry, true), /1: <strong>12<\/strong> · 2: <strong>13<\/strong>/);
+  assert.match(app.context.workoutDetailsHtml(entry, true), /1: <strong>12 s<\/strong> · 2: <strong>13 s<\/strong>/);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballastKg: 5 }), false);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 0 }), false);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 1001 }), false);
+});
+
+test("cuerda acepta s y muestra unidades sin cambiar los datos", async () => {
+  const app = setup();
+  app.inputs[0].value = "12.5 s";
+  app.inputs[1].value = "13 S";
+  app.fields["rope-rest"].value = "30 s";
+  await app.context.saveExtraWorkout({ preventDefault() {} });
+  assert.equal(app.saved[0].times, "12.5;13");
+  assert.equal(app.saved[0].rest, "30");
+  const details = app.context.workoutDetailsHtml(app.saved[0], true);
+  assert.match(details, /Descanso<\/span>\s*<span[^>]*>30 s</);
+  assert.match(details, /1: <strong>12\.5 s<\/strong> · 2: <strong>13 s<\/strong>/);
 });
 
 test("press se guarda separado, rechaza fracciones y conserva datos si falla", async () => {

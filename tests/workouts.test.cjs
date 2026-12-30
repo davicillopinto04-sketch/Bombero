@@ -122,6 +122,18 @@ test("muestra los datos de natación y carrera en columnas sin perder tiempos", 
   }
 });
 
+test("los tiempos de entrenamiento muestran la unidad solo para segundos", () => {
+  const { context } = setup();
+  for (const sport of ["natacion", "carrera"]) {
+    const entry = { sport, series: 2, distance: 100, average: "55.2", rest: "1:05", times: "54.43;1:02" };
+    const html = context.workoutDetailsHtml(entry, false);
+    assert.match(html, /Tiempo medio<\/span>\s*<span[^>]*>55\.2 s</);
+    assert.match(html, /Descanso<\/span>\s*<span[^>]*>1:05</);
+    assert.match(html, /1: 54\.43 s · 2: 1:02/);
+    assert.equal(entry.times, "54.43;1:02");
+  }
+});
+
 test("al abrir natación los desplegables de tiempo vuelven a cerrarse", () => {
   const app = setup();
   app.fields["extra-save"] = { disabled: false };
@@ -175,6 +187,19 @@ test("normaliza unidades en tiempo medio, descanso y cada serie", async () => {
     assert.equal(invalid.saved.length, 0, input);
     assert.equal(invalid.alerts.length, 1, input);
   }
+});
+
+test("acepta segundos con s en todos los campos de entrenamiento", async () => {
+  const app = setup();
+  app.fields["workout-average"].value = "54.43 s";
+  app.fields["workout-rest"].value = "0 s";
+  app.context.document.querySelectorAll = () => [
+    { value: "55 s" }, { value: "55.2s" }, { value: "1:06" }, { value: "59 S" }
+  ];
+  await app.context.saveWorkout({ preventDefault() {} });
+  assert.equal(app.saved[0].average, "54.43");
+  assert.equal(app.saved[0].rest, "0");
+  assert.equal(app.saved[0].times, "55;55.2;1:06;59");
 });
 
 test("separación por deporte, historial escapado y borrado limitado", async () => {
@@ -365,6 +390,15 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   app.context.renderCalendarDetail("19/12/2026", app.context.getEntriesByDate());
   assert.match(fields["cal-detail"].innerHTML, /No se pudieron cargar los entrenamientos/);
   assert.match(fields["cal-detail"].innerHTML, /1:23/);
+  app.context.renderCalendarDetail("19/12/2026", {
+    "19/12/2026": [
+      { testId: "m60", time: "8.40" },
+      { sport: "cuerda", times: "5;6", rest: "30" }
+    ]
+  });
+  assert.match(fields["cal-detail"].innerHTML, /8\.40 s</);
+  assert.match(fields["cal-detail"].innerHTML, /<strong>5 s<\/strong>/);
+  assert.match(fields["cal-detail"].innerHTML, />30 s</);
   app.context.workoutState = "ready";
   app.context.renderCalendarDetail("18/12/2026", {});
   assert.match(fields["cal-detail"].innerHTML, /Sin marcas ni entrenamientos/);
@@ -482,7 +516,7 @@ test("el botón Tiempos solo aplica a los calendarios de marcas y muestra los ti
     { testId: "natacion", time: "1:23" }, { testId: "cuerda", time: "8" }, { testId: "m60", time: "9.5" }
   ]);
   assert.match(times, /swim">1:23/);
-  assert.match(times, /rope">8/);
+  assert.match(times, /rope">8 s</);
   assert.match(times, />\+1</);
   assert.doesNotMatch(times, /style=/);
   app.context.getGradeInfo = (id, time) => ({ color: time === "1:23" ? "#22c55e" : "#facc15" });
