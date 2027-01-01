@@ -106,7 +106,7 @@ test("cuerda normaliza unidades y admite subidas sin tiempo pero no tiempos inv�
   blank.inputs[1].value = "";
   await blank.context.saveExtraWorkout({ preventDefault() {} });
   assert.equal(blank.saved[0].times, ";");
-  assert.match(blank.context.workoutDetailsHtml(blank.saved[0], false), /1: <strong>-<\/strong> · 2: <strong>-<\/strong>/);
+  assert.equal((blank.context.workoutDetailsHtml(blank.saved[0], false).match(/workout-series-value">-<\/strong>/g) || []).length, 2);
 
   for (const input of ["12 seg extra", "0 seg"]) {
     const invalid = setup();
@@ -172,7 +172,9 @@ test("lastre se muestra en historial y calendario sin alterar registros anterior
   assert.doesNotMatch(app.context.workoutDetailsHtml(entry, true), /lastre/);
   assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true }, true), /Con lastre/);
   assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true, ballastKg: 5.5 }, false), /Con lastre<\/span>\s*<span[^>]*>5,5 kg/);
-  assert.match(app.context.workoutDetailsHtml(entry, true), /1: <strong>12 s<\/strong> · 2: <strong>13 s<\/strong>/);
+  assert.match(app.context.workoutDetailsHtml(entry, true), /workout-series-number">1<\/span> <strong class="workout-series-value">12s<\/strong>/);
+  assert.match(app.context.workoutDetailsHtml(entry, true), /workout-series-number">2<\/span> <strong class="workout-series-value">13s<\/strong>/);
+  assert.match(app.context.workoutDetailsHtml(entry, false, false, false, false), /1: <strong>12 s<\/strong> · 2: <strong>13 s<\/strong>/);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballastKg: 5 }), false);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 0 }), false);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 1001 }), false);
@@ -188,7 +190,8 @@ test("cuerda acepta s y muestra unidades sin cambiar los datos", async () => {
   assert.equal(app.saved[0].rest, "30");
   const details = app.context.workoutDetailsHtml(app.saved[0], true);
   assert.match(details, /Descanso<\/span>\s*<span[^>]*>30 s</);
-  assert.match(details, /1: <strong>12\.5 s<\/strong> · 2: <strong>13 s<\/strong>/);
+  assert.match(details, /workout-series-number">1<\/span> <strong class="workout-series-value">12\.5s<\/strong>/);
+  assert.match(details, /workout-series-number">2<\/span> <strong class="workout-series-value">13s<\/strong>/);
 });
 
 test("press se guarda separado, rechaza fracciones y conserva datos si falla", async () => {

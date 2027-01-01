@@ -115,9 +115,10 @@ test("muestra los datos de natación y carrera en columnas sin perder tiempos", 
     const history = context.workoutDetailsHtml(entry, true);
     assert.match(history, /19\/12\/2026/);
     assert.match(history, /Distancia<\/span>\s*<span[^>]*>200 m/);
-    assert.match(history, /Tiempo medio<\/span>\s*<span[^>]*>-/);
+    assert.match(history, /T\. Medio<\/span>\s*<span[^>]*>-/);
     assert.match(history, /Descanso<\/span>\s*<span[^>]*>-/);
-    assert.match(history, /1: 1:05 · 2: 1:10/);
+    assert.match(history, /workout-series-number">1<\/span> <strong class="workout-series-value">1:05<\/strong>/);
+    assert.match(history, /workout-series-number">2<\/span> <strong class="workout-series-value">1:10<\/strong>/);
     assert.doesNotMatch(context.workoutDetailsHtml(entry, false), /19\/12\/2026/);
   }
 });
@@ -129,9 +130,21 @@ test("los tiempos de entrenamiento muestran la unidad solo para segundos", () =>
     const html = context.workoutDetailsHtml(entry, false);
     assert.match(html, /Tiempo medio<\/span>\s*<span[^>]*>55\.2 s</);
     assert.match(html, /Descanso<\/span>\s*<span[^>]*>1:05</);
-    assert.match(html, /1: 54\.43 s · 2: 1:02/);
+    assert.match(html, /workout-series-number">1<\/span> <strong class="workout-series-value">54\.43s<\/strong>/);
+    assert.match(html, /workout-series-number">2<\/span> <strong class="workout-series-value">1:02<\/strong>/);
+    const general = context.workoutDetailsHtml(entry, false, false, false, false);
+    assert.match(general, /1: 54\.43 s · 2: 1:02/);
+    assert.doesNotMatch(general, /workout-series-chip/);
     assert.equal(entry.times, "54.43;1:02");
   }
+});
+
+test("los tiempos en pastillas escapan datos y conservan series sin tiempo", () => {
+  const { context } = setup();
+  const html = context.workoutDetailsHtml({ sport: "carrera", series: 3, distance: 100, times: "7;;<1:05>" }, true);
+  assert.match(html, /workout-series-value">7s<\/strong>/);
+  assert.match(html, /workout-series-number">2<\/span> <strong class="workout-series-value">-<\/strong>/);
+  assert.match(html, /workout-series-value">&lt;1:05&gt;<\/strong>/);
 });
 
 test("al abrir natación los desplegables de tiempo vuelven a cerrarse", () => {

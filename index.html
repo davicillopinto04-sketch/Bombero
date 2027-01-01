@@ -909,6 +909,11 @@
   .workout-metric-value { display: block; margin-top: 4px; color: var(--text); font-size: 1rem; }
   .workout-average { font-weight: 700; }
   .workout-times { margin-top: 12px; }
+  .workout-series-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .workout-series-chip { display: inline-flex; align-items: baseline; gap: 5px; max-width: 100%; padding: 4px 10px; border-radius: 9999px; background: var(--border); }
+  html[data-theme="light"] .workout-series-chip { background: #f1f1f1; }
+  .workout-series-number { color: var(--muted); font-size: 0.8rem; }
+  .workout-series-value { min-width: 0; overflow-wrap: anywhere; color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
   @media (max-width: 360px) {
     .workout-metrics .workout-metric-label { min-height: 2.4em; }
   }
@@ -2726,7 +2731,7 @@
       const training = items.filter(item => item.sport);
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>
         ${marks.length ? `<h3 class="cal-section-title">Marcas</h3>${marks.map(calendarMarkHtml).join("")}` : ""}
-        ${training.length ? `<h3 class="cal-section-title">Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div>${sportTagHtml(item.sport)}${workoutDetailsHtml(item, false, false, false)}</div></div>`).join("")}` : ""}
+        ${training.length ? `<h3 class="cal-section-title">Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div>${sportTagHtml(item.sport)}${workoutDetailsHtml(item, false, false, false, false)}</div></div>`).join("")}` : ""}
         ${!items.length && workoutState === "ready" ? '<div class="empty">Sin marcas ni entrenamientos registrados este día</div>' : ""}`;
       return;
     }
@@ -2927,7 +2932,7 @@
       + (invalidWorkouts ? '<p class="workout-status">Algunos entrenamientos tienen datos incorrectos y no se pueden mostrar.</p>' : "");
   }
 
-  function workoutDetailsHtml(entry, includeDate, withBar = false, colorGrade = true) {
+  function workoutDetailsHtml(entry, includeDate, withBar = false, colorGrade = true, trainingStyle = true) {
     const heading = text => withBar
       ? `<strong class="sport-tag"><span class="sport-tag-bar" style="background:${sportTagInfo[entry.sport].color}"></span>${text}</strong>`
       : `<strong>${text}</strong>`;
@@ -2936,6 +2941,13 @@
       <span class="workout-metric-label">${label}</span>
       <span class="workout-metric-value${valueClass ? ` ${valueClass}` : ""}">${valueIsHtml ? value : escapeHtml(value)}</span>
     </div>`;
+    const seriesTimes = times => trainingStyle
+      ? `<div class="workout-times"><span class="workout-metric-label">Tiempos por serie</span><div class="workout-series-chips">${times.map((time, index) =>
+        `<span class="workout-series-chip"><span class="workout-series-number">${index + 1}</span> <strong class="workout-series-value">${escapeHtml(time ? formatTimeDisplay(time).replace(/ s$/, "s") : "-")}</strong></span>`
+      ).join("")}</div></div>`
+      : `<div class="workout-times">${metric("Tiempos por serie", times.map((time, index) => entry.sport === "cuerda"
+        ? `${index + 1}: <strong>${escapeHtml(time ? formatTimeDisplay(time) : "-")}</strong>`
+        : `${index + 1}: ${escapeHtml(formatTimeDisplay(time))}`).join(" · "), "", true)}</div>`;
     if (entry.sport === "cuerda") {
       const times = entry.times.split(";");
       return `${heading(`${times.length} ${times.length === 1 ? "serie" : "series"}`)}
@@ -2944,7 +2956,7 @@
           ${metric("Descanso", entry.rest ? formatTimeDisplay(entry.rest) : "-")}
           ${entry.ballast ? metric("Con lastre", entry.ballastKg !== undefined ? `${String(entry.ballastKg).replace(".", ",")} kg` : "Sí") : ""}
         </div>
-        <div class="workout-times">${metric("Tiempos por serie", times.map((time, index) => `${index + 1}: <strong>${escapeHtml(time ? formatTimeDisplay(time) : "-")}</strong>`).join(" · "), "", true)}</div>`;
+        ${seriesTimes(times)}`;
     }
     if (entry.sport === "press") {
       const grade = pressGrade(entry.repetitions);
@@ -2961,11 +2973,11 @@
       ${date}
       <div class="workout-metrics">
         ${metric("Distancia", `${total === null ? "—" : total.toLocaleString("es-ES")} m`)}
-        ${metric("Tiempo medio", entry.average ? formatTimeDisplay(entry.average) : "-", "workout-average")}
+        ${metric(trainingStyle && includeDate ? "T. Medio" : "Tiempo medio", entry.average ? formatTimeDisplay(entry.average) : "-", "workout-average")}
         ${metric("Descanso", entry.rest ? formatTimeDisplay(entry.rest) : "-")}
       </div>
       ${typeof entry.times === "string" && entry.times
-        ? `<div class="workout-times">${metric("Tiempos por serie", entry.times.split(";").map((time, index) => `${index + 1}: ${formatTimeDisplay(time)}`).join(" · "))}</div>`
+        ? seriesTimes(entry.times.split(";"))
         : ""}
     `;
   }
