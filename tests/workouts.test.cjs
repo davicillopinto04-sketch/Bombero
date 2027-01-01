@@ -132,9 +132,6 @@ test("los tiempos de entrenamiento muestran la unidad solo para segundos", () =>
     assert.match(html, /Descanso<\/span>\s*<span[^>]*>1:05</);
     assert.match(html, /workout-series-number">1<\/span> <strong class="workout-series-value">54\.43s<\/strong>/);
     assert.match(html, /workout-series-number">2<\/span> <strong class="workout-series-value">1:02<\/strong>/);
-    const general = context.workoutDetailsHtml(entry, false, false, false, false);
-    assert.match(general, /1: 54\.43 s · 2: 1:02/);
-    assert.doesNotMatch(general, /workout-series-chip/);
     assert.equal(entry.times, "54.43;1:02");
   }
 });
@@ -359,9 +356,9 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   app.context.runningCalendarColors = { m60: "#ffd6d6", m300: "#ff7777", m2000: "#ed0000" };
   app.context.data = { natacion: [{ date: "19/12/2026", time: "1:23" }] };
   app.context.workouts = [
-    { sport: "natacion", series: 4, distance: 100, date: "19/12/2026" },
-    { sport: "carrera", series: 8, distance: 200, date: "19/12/2026" },
-    { sport: "cuerda", times: "5;6", date: "19/12/2026" },
+    { sport: "natacion", series: 4, distance: 100, average: "55", times: "54.43;1:02", date: "19/12/2026" },
+    { sport: "carrera", series: 8, distance: 200, times: "30;40", date: "19/12/2026" },
+    { sport: "cuerda", times: "5;", date: "19/12/2026" },
     { sport: "press", repetitions: 20, date: "19/12/2026" }
   ];
   app.context.getGradeInfo = () => ({ color: "red", noteLabel: "~5" });
@@ -398,6 +395,10 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
   for (const text of ["Marcas", "1:23", "Entrenamientos", "4 × 100 m", "8 × 200 m", "2 series", "20 repeticiones"]) {
     assert.ok(fields["cal-detail"].innerHTML.includes(text), text);
   }
+  assert.match(fields["cal-detail"].innerHTML, /T\. Medio<\/span>\s*<span class="workout-metric-value workout-average">55 s<\/span>/);
+  for (const time of ["54.43s", "1:02", "30s", "40s", "5s", "-"]) {
+    assert.ok(fields["cal-detail"].innerHTML.includes(`class="workout-series-value">${time}</strong>`), time);
+  }
   app.context.workouts = [];
   app.context.workoutState = "error";
   app.context.renderCalendarDetail("19/12/2026", app.context.getEntriesByDate());
@@ -410,7 +411,7 @@ test("calendario general combina pruebas y todos los entrenamientos sin ocultar 
     ]
   });
   assert.match(fields["cal-detail"].innerHTML, /8\.40 s</);
-  assert.match(fields["cal-detail"].innerHTML, /<strong>5 s<\/strong>/);
+  assert.match(fields["cal-detail"].innerHTML, /class="workout-series-value">5s<\/strong>/);
   assert.match(fields["cal-detail"].innerHTML, />30 s</);
   app.context.workoutState = "ready";
   app.context.renderCalendarDetail("18/12/2026", {});

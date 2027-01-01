@@ -2740,7 +2740,7 @@
       const training = items.filter(item => item.sport);
       box.innerHTML = `${notice}<h3 class="cal-detail-date">${escapeHtml(dateStr)}</h3>
         ${marks.length ? `<h3 class="cal-section-title">Marcas</h3>${marks.map(calendarMarkHtml).join("")}` : ""}
-        ${training.length ? `<h3 class="cal-section-title">Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div>${sportTagHtml(item.sport)}${workoutDetailsHtml(item, false, false, false, false)}</div></div>`).join("")}` : ""}
+        ${training.length ? `<h3 class="cal-section-title">Entrenamientos</h3>${training.map(item => `<div class="workout-entry"><div>${sportTagHtml(item.sport)}${workoutDetailsHtml(item, false, false, false, true)}</div></div>`).join("")}` : ""}
         ${!items.length && workoutState === "ready" ? '<div class="empty">Sin marcas ni entrenamientos registrados este día</div>' : ""}`;
       return;
     }
@@ -2941,22 +2941,19 @@
       + (invalidWorkouts ? '<p class="workout-status">Algunos entrenamientos tienen datos incorrectos y no se pueden mostrar.</p>' : "");
   }
 
-  function workoutDetailsHtml(entry, includeDate, withBar = false, colorGrade = true, trainingStyle = true) {
+  function workoutDetailsHtml(entry, includeDate, withBar = false, colorGrade = true, compactAverage = false) {
     const heading = text => withBar
       ? `<strong class="sport-tag"><span class="sport-tag-bar" style="background:${sportTagInfo[entry.sport].color}"></span>${text}</strong>`
       : `<strong>${text}</strong>`;
     const date = includeDate ? `<p>${escapeHtml(entry.date)}</p>` : "";
-    const metric = (label, value, valueClass = "", valueIsHtml = false) => `<div class="workout-metric">
+    const metric = (label, value, valueClass = "") => `<div class="workout-metric">
       <span class="workout-metric-label">${label}</span>
-      <span class="workout-metric-value${valueClass ? ` ${valueClass}` : ""}">${valueIsHtml ? value : escapeHtml(value)}</span>
+      <span class="workout-metric-value${valueClass ? ` ${valueClass}` : ""}">${escapeHtml(value)}</span>
     </div>`;
-    const seriesTimes = times => trainingStyle
-      ? `<div class="workout-times"><span class="workout-metric-label">Tiempos por serie</span><div class="workout-series-chips">${times.map((time, index) =>
+    const seriesTimes = times =>
+      `<div class="workout-times"><span class="workout-metric-label">Tiempos por serie</span><div class="workout-series-chips">${times.map((time, index) =>
         `<span class="workout-series-chip"><span class="workout-series-number">${index + 1}</span> <strong class="workout-series-value">${escapeHtml(time ? formatTimeDisplay(time).replace(/ s$/, "s") : "-")}</strong></span>`
-      ).join("")}</div></div>`
-      : `<div class="workout-times">${metric("Tiempos por serie", times.map((time, index) => entry.sport === "cuerda"
-        ? `${index + 1}: <strong>${escapeHtml(time ? formatTimeDisplay(time) : "-")}</strong>`
-        : `${index + 1}: ${escapeHtml(formatTimeDisplay(time))}`).join(" · "), "", true)}</div>`;
+      ).join("")}</div></div>`;
     if (entry.sport === "cuerda") {
       const times = entry.times.split(";");
       return `${heading(`${times.length} ${times.length === 1 ? "serie" : "series"}`)}
@@ -2982,7 +2979,7 @@
       ${date}
       <div class="workout-metrics">
         ${metric("Distancia", `${total === null ? "—" : total.toLocaleString("es-ES")} m`)}
-        ${metric(trainingStyle && includeDate ? "T. Medio" : "Tiempo medio", entry.average ? formatTimeDisplay(entry.average) : "-", "workout-average")}
+        ${metric(includeDate || compactAverage ? "T. Medio" : "Tiempo medio", entry.average ? formatTimeDisplay(entry.average) : "-", "workout-average")}
         ${metric("Descanso", entry.rest ? formatTimeDisplay(entry.rest) : "-")}
       </div>
       ${typeof entry.times === "string" && entry.times

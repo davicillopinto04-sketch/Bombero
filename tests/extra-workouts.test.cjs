@@ -174,7 +174,6 @@ test("lastre se muestra en historial y calendario sin alterar registros anterior
   assert.match(app.context.workoutDetailsHtml({ ...entry, ballast: true, ballastKg: 5.5 }, false), /Con lastre<\/span>\s*<span[^>]*>5,5 kg/);
   assert.match(app.context.workoutDetailsHtml(entry, true), /workout-series-number">1<\/span> <strong class="workout-series-value">12s<\/strong>/);
   assert.match(app.context.workoutDetailsHtml(entry, true), /workout-series-number">2<\/span> <strong class="workout-series-value">13s<\/strong>/);
-  assert.match(app.context.workoutDetailsHtml(entry, false, false, false, false), /1: <strong>12 s<\/strong> · 2: <strong>13 s<\/strong>/);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballastKg: 5 }), false);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 0 }), false);
   assert.equal(app.context.extraWorkoutValid({ ...entry, ballast: true, ballastKg: 1001 }), false);
